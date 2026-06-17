@@ -4,6 +4,7 @@
  */
 package com.foodreservation.services;
 
+import com.foodreservation.model.User;
 import javax.jws.WebService;
 import javax.jws.WebMethod;
 import javax.jws.WebParam;
@@ -18,8 +19,29 @@ public class FoodReservationServices {
     /**
      * This is a sample web service operation
      */
-    @WebMethod(operationName = "hello")
-    public String hello(@WebParam(name = "name") String txt) {
-        return "Hello " + txt + " !";
+@WebMethod(operationName = "register")
+    public String register(
+            @WebParam(name = "nama") String nama,
+            @WebParam(name = "email") String email,
+            @WebParam(name = "username") String username,
+            @WebParam(name = "password") String password,
+            @WebParam(name = "role") String role) {
+        
+        try {
+            User newUser = new User(nama, email, username, password, role);
+            newUser.insertData();
+            return "REGISTER_SUCCESS";
+        } catch (Exception e) {
+            return "REGISTER_FAILED: " + e.getMessage();
+        }
+    }
+
+    @WebMethod(operationName = "login")
+    public String login(
+            @WebParam(name = "username") String username,
+            @WebParam(name = "password") String password) {
+        
+        User userObj = new User();
+        return userObj.checkLogin(username, password); // Menghasilkan 'Admin', 'Customer', atau 'NONE'
     }
 }
