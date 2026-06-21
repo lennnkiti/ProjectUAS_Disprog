@@ -28,19 +28,22 @@ public abstract class MyModel {
 
     public Connection getConnection() {
         if (conn == null) {
-        } else {
             try {
                 Class.forName("com.mysql.cj.jdbc.Driver").newInstance();
-                String url = "jdbc:mysql//localhost:3306/foodreservation_uas";
-                conn = DriverManager.getConnection(url, "root", " ");
+                String url = "jdbc:mysql://localhost/foodreservation_uas";
+                conn = DriverManager.getConnection(url, "root", "");
             } catch (Exception e) {
                 System.out.println("Error di connection : " + e.getMessage());
             }
         }
-           return conn;
+        return conn;
     }
+
     public abstract void insertData();
+
     public abstract void updateData();
+
     public abstract void deleteData();
+
     public abstract ArrayList<Object> viewListData();
 }
