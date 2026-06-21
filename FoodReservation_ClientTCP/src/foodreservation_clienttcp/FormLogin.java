@@ -147,11 +147,11 @@ public class FormLogin extends javax.swing.JFrame {
 
             if (response.equals("Admin")) {
                 JOptionPane.showMessageDialog(this, "Login Berhasil sebagai Admin!");
-                // new AdminMainForm().setVisible(true); // Akan dibuka setelah modul Admin dibuat
+                new FormAdminMain().setVisible(true); // Akan dibuka setelah modul Admin dibuat
                 this.dispose();
             } else if (response.equals("Customer")) {
                 JOptionPane.showMessageDialog(this, "Login Berhasil sebagai Customer!");
-                // new CustomerMainForm().setVisible(true); // Akan dibuka setelah modul Customer dibuat
+                new FormCustomerMain().setVisible(true); // Akan dibuka setelah modul Customer dibuat
                 this.dispose();
             } else {
                 JOptionPane.showMessageDialog(this, "Username atau Password salah! (Status: " + response + ")");
