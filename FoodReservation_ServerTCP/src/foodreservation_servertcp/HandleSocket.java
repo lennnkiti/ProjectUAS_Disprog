@@ -14,7 +14,8 @@ import java.net.Socket;
  *
  * @author Valent
  */
-public class HandleSocket extends Thread{
+public class HandleSocket extends Thread {
+
     FormServer parent;
     Socket client;
     DataOutputStream out;
@@ -46,7 +47,9 @@ public class HandleSocket extends Thread{
             try {
                 // Menerima payload dari Client
                 String msg = in.readLine();
-                if (msg == null) break;
+                if (msg == null) {
+                    break;
+                }
 
                 // Tampilkan log di UI Server
                 parent.txtLog.append("Request masuk: " + msg + "\n");
@@ -63,10 +66,10 @@ public class HandleSocket extends Thread{
                         // Memanggil Web Service Login
                         com.foodreservation.services.FoodReservationServices_Service service = new com.foodreservation.services.FoodReservationServices_Service();
                         com.foodreservation.services.FoodReservationServices port = service.getFoodReservationServicesPort();
-                        
+
                         // Eksekusi fungsi login asli ke database
-                        String result = port.login(username, password); 
-                        
+                        String result = port.login(username, password);
+
                         sendChat(result); // Balas "Admin", "Customer", atau "NONE" ke Client
                         parent.txtLog.append("Respon DB dikirim: " + result + "\n");
                     } catch (Exception e) {
@@ -85,17 +88,129 @@ public class HandleSocket extends Thread{
                         // Memanggil Web Service Register
                         com.foodreservation.services.FoodReservationServices_Service service = new com.foodreservation.services.FoodReservationServices_Service();
                         com.foodreservation.services.FoodReservationServices port = service.getFoodReservationServicesPort();
-                        
+
                         // Eksekusi fungsi register asli ke database
                         String result = port.register(nama, email, username, password, role);
-                        
+
                         sendChat(result); // Balas "REGISTER_SUCCESS" atau "FAILED" ke Client
                         parent.txtLog.append("Respon DB dikirim: " + result + "\n");
                     } catch (Exception e) {
                         sendChat("ERROR_DB");
                         parent.txtLog.append("Gagal konek DB: " + e.getMessage() + "\n");
                     }
+
+                } else if (command.equals("ADD_MENU")) {
+                    // Format dari client: ADD_MENU;Nasi Goreng;15000;Makanan
+                    String namaMenu = data[1];
+                    int harga = Integer.parseInt(data[2]); // Konversi ke integer untuk harga
+                    String kategori = data[3];
+                    int stok = Integer.parseInt(data[4]);
+
+                    try {
+                        com.foodreservation.services.FoodReservationServices_Service service = new com.foodreservation.services.FoodReservationServices_Service();
+                        com.foodreservation.services.FoodReservationServices port = service.getFoodReservationServicesPort();
+
+                        // Eksekusi fungsi addMenu ke Web Service
+                        String result = port.addMenu(namaMenu, harga, kategori, stok);
+
+                        sendChat(result);
+                        parent.txtLog.append("Respon DB dikirim: " + result + "\n");
+                    } catch (Exception e) {
+                        sendChat("ERROR_DB");
+                        parent.txtLog.append("Gagal konek DB: " + e.getMessage() + "\n");
+                    }
+
+                } else if (command.equals("VIEW_MENU")) {
+                    // Format dari client: VIEW_MENU
+                    try {
+                        com.foodreservation.services.FoodReservationServices_Service service = new com.foodreservation.services.FoodReservationServices_Service();
+                        com.foodreservation.services.FoodReservationServices port = service.getFoodReservationServicesPort();
+
+                        // Eksekusi fungsi viewMenu ke Web Service
+                        String result = port.viewMenu();
+
+                        sendChat(result); // Balas string panjang berisi data menu ke Client
+                        parent.txtLog.append("Respon DB dikirim: Sukses ambil data menu\n");
+                    } catch (Exception e) {
+                        sendChat("ERROR_DB");
+                        parent.txtLog.append("Gagal konek DB: " + e.getMessage() + "\n");
+                    }
+                } else if (command.equals("UPDATE_MENU")) {
+                    // Format dari client: UPDATE_MENU;idMenu;namaMenu;harga;kategori
+                    int idMenu = Integer.parseInt(data[1]);
+                    String namaMenu = data[2];
+                    int harga = Integer.parseInt(data[3]);
+                    String kategori = data[4];
+                    int stok = Integer.parseInt(data[5]);
+
+                    try {
+                        com.foodreservation.services.FoodReservationServices_Service service = new com.foodreservation.services.FoodReservationServices_Service();
+                        com.foodreservation.services.FoodReservationServices port = service.getFoodReservationServicesPort();
+
+                        String result = port.updateMenu(idMenu, namaMenu, harga, kategori, stok);
+
+                        sendChat(result);
+                        parent.txtLog.append("Respon DB dikirim: " + result + "\n");
+                    } catch (Exception e) {
+                        sendChat("ERROR_DB");
+                        parent.txtLog.append("Gagal konek DB: " + e.getMessage() + "\n");
+                    }
+
+                } else if (command.equals("DELETE_MENU")) {
+                    // Format dari client: DELETE_MENU;idMenu
+                    int idMenu = Integer.parseInt(data[1]);
+
+                    try {
+                        com.foodreservation.services.FoodReservationServices_Service service = new com.foodreservation.services.FoodReservationServices_Service();
+                        com.foodreservation.services.FoodReservationServices port = service.getFoodReservationServicesPort();
+
+                        String result = port.deleteMenu(idMenu);
+
+                        sendChat(result);
+                        parent.txtLog.append("Respon DB dikirim: " + result + "\n");
+                    } catch (Exception e) {
+                        sendChat("ERROR_DB");
+                        parent.txtLog.append("Gagal konek DB: " + e.getMessage() + "\n");
+                    }
+
+                } else if (command.equals("GET_PROFILE")) {
+                    String username = data[1];
+                    try {
+                        com.foodreservation.services.FoodReservationServices_Service service = new com.foodreservation.services.FoodReservationServices_Service();
+                        com.foodreservation.services.FoodReservationServices port = service.getFoodReservationServicesPort();
+                        String result = port.getProfile(username);
+                        sendChat(result);
+                    } catch (Exception e) {
+                        sendChat("ERROR_DB");
+                    }
+
+                } else if (command.equals("UPDATE_PROFILE")) {
+                    // Format Payload: UPDATE_PROFILE;nama;email;oldUsername;newUsername;password
+                    String nama = data[1];
+                    String email = data[2];
+                    String oldUsername = data[3];
+                    String newUsername = data[4];
+                    String password = data[5];
+                    try {
+                        com.foodreservation.services.FoodReservationServices_Service service = new com.foodreservation.services.FoodReservationServices_Service();
+                        com.foodreservation.services.FoodReservationServices port = service.getFoodReservationServicesPort();
+                        
+                        String result = port.updateProfile(nama, email, oldUsername, newUsername, password);
+                        sendChat(result);
+                    } catch (Exception e) { sendChat("ERROR_DB"); }
+
+                } else if (command.equals("DELETE_ACCOUNT")) {
+                    String username = data[1];
+                    try {
+                        com.foodreservation.services.FoodReservationServices_Service service = new com.foodreservation.services.FoodReservationServices_Service();
+                        com.foodreservation.services.FoodReservationServices port = service.getFoodReservationServicesPort();
+                        String result = port.deleteAccount(username);
+                        sendChat(result);
+                    } catch (Exception e) {
+                        sendChat("ERROR_DB");
+                    }
                 }
+
             } catch (Exception ex) {
                 parent.txtLog.append("Seorang client terputus.\n");
                 break;

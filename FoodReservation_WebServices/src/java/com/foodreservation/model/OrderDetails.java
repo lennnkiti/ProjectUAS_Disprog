@@ -26,13 +26,13 @@ public class OrderDetails extends MyModel {
     public void insertData() {
         try {
             String query = "INSERT INTO orderdetails (idOrderDetails, idOrders, idMenu, quantity, subtotal) VALUES (?, ?, ?, ?, ?)";
-            PreparedStatement ps = conn.prepareStatement(query);
-            ps.setInt(1, this.idOrderDetails);
-            ps.setInt(2, this.idOrders);
-            ps.setInt(3, this.idMenu);
-            ps.setInt(4, this.quantity);
-            ps.setInt(5, this.subtotal);
-            ps.executeUpdate();
+            PreparedStatement sql = conn.prepareStatement(query);
+            sql.setInt(1, this.idOrderDetails);
+            sql.setInt(2, this.idOrders);
+            sql.setInt(3, this.idMenu);
+            sql.setInt(4, this.quantity);
+            sql.setInt(5, this.subtotal);
+            sql.executeUpdate();
         } catch (Exception e) {
             System.out.println("Error Insert Order Detail: " + e.getMessage());
         }

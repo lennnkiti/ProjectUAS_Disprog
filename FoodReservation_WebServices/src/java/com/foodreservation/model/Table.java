@@ -32,11 +32,11 @@ public class Table extends MyModel {
     public void insertData() {
         try {
             String query = "INSERT INTO tables (nomorMeja, kapasitas, status) VALUES (?, ?, ?)";
-            PreparedStatement ps = conn.prepareStatement(query);
-            ps.setInt(1, this.nomorMeja);
-            ps.setInt(2, this.kapasitas);
-            ps.setString(3, this.status);
-            ps.executeUpdate();
+            PreparedStatement sql = conn.prepareStatement(query);
+            sql.setInt(1, this.nomorMeja);
+            sql.setInt(2, this.kapasitas);
+            sql.setString(3, this.status);
+            sql.executeUpdate();
         } catch (Exception e) {
             System.out.println("Error Insert Table: " + e.getMessage());
         }
@@ -46,12 +46,12 @@ public class Table extends MyModel {
     public void updateData() {
         try {
             String query = "UPDATE tables SET nomorMeja = ?, kapasitas = ?, status = ? WHERE idTables = ?";
-            PreparedStatement ps = conn.prepareStatement(query);
-            ps.setInt(1, this.nomorMeja);
-            ps.setInt(2, this.kapasitas);
-            ps.setString(3, this.status);
-            ps.setInt(4, this.idTables);
-            ps.executeUpdate();
+            PreparedStatement sql = conn.prepareStatement(query);
+            sql.setInt(1, this.nomorMeja);
+            sql.setInt(2, this.kapasitas);
+            sql.setString(3, this.status);
+            sql.setInt(4, this.idTables);
+            sql.executeUpdate();
         } catch (Exception e) {
             System.out.println("Error Update Table: " + e.getMessage());
         }

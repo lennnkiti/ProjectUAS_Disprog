@@ -84,9 +84,11 @@ public class FormRegister extends javax.swing.JFrame {
             }
         });
 
-        txtPassword.setText("jPasswordField1");
-
-        txtReenterPassword.setText("jPasswordField1");
+        txtPassword.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtPasswordActionPerformed(evt);
+            }
+        });
 
         jLabel7.setText("Re Enter Password : ");
 
@@ -214,6 +216,10 @@ public class FormRegister extends javax.swing.JFrame {
         new FormLogin().setVisible(true); // Buka kembali form login
         this.dispose(); // Tutup form register ini
     }//GEN-LAST:event_btnBackToLoginActionPerformed
+
+    private void txtPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPasswordActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtPasswordActionPerformed
 
     /**
      * @param args the command line arguments

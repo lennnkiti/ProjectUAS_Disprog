@@ -23,7 +23,6 @@ public class FormServer extends javax.swing.JFrame implements Runnable {
     public FormServer() {
         initComponents();
         try {
-            // Port 12345 disamakan dengan Socket di FormLogin Client-mu
             s = new ServerSocket(12345);
             if (t == null) {
                 t = new Thread(this, "Food Reservation Server");

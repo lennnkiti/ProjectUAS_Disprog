@@ -75,13 +75,13 @@ public class Reservation extends MyModel {
     public void insertData() {
         try {
             String query = "INSERT INTO reservations (idUser, idTables, waktuReservasi, jumlahTamu, statusReservasi) VALUES (?, ?, ?, ?, ?)";
-            PreparedStatement ps = conn.prepareStatement(query);
-            ps.setInt(1, this.idUser);
-            ps.setInt(2, this.idTables);
-            ps.setString(3, this.waktuReservasi);
-            ps.setInt(4, this.jumlahTamu);
-            ps.setString(5, this.statusReservasi);
-            ps.executeUpdate();
+            PreparedStatement sql = conn.prepareStatement(query);
+            sql.setInt(1, this.idUser);
+            sql.setInt(2, this.idTables);
+            sql.setString(3, this.waktuReservasi);
+            sql.setInt(4, this.jumlahTamu);
+            sql.setString(5, this.statusReservasi);
+            sql.executeUpdate();
         } catch (Exception e) {
             System.out.println("Error Insert Reservation: " + e.getMessage());
         }

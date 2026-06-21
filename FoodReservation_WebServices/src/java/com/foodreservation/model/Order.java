@@ -25,12 +25,12 @@ public class Order extends MyModel {
     public void insertData() {
         try {
             String query = "INSERT INTO orders (idOrders, idReservasi, totalHarga, statusPesanan) VALUES (?, ?, ?, ?)";
-            PreparedStatement ps = conn.prepareStatement(query);
-            ps.setInt(1, this.idOrders);
-            ps.setInt(2, this.idReservasi);
-            ps.setInt(3, this.totalHarga);
-            ps.setString(4, this.statusPesanan);
-            ps.executeUpdate();
+            PreparedStatement sql = conn.prepareStatement(query);
+            sql.setInt(1, this.idOrders);
+            sql.setInt(2, this.idReservasi);
+            sql.setInt(3, this.totalHarga);
+            sql.setString(4, this.statusPesanan);
+            sql.executeUpdate();
         } catch (Exception e) {
             System.out.println("Error Insert Order: " + e.getMessage());
         }

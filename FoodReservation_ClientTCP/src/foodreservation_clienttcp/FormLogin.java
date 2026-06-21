@@ -65,8 +65,6 @@ public class FormLogin extends javax.swing.JFrame {
             }
         });
 
-        txtPassword.setText("jPasswordField1");
-
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -147,11 +145,11 @@ public class FormLogin extends javax.swing.JFrame {
 
             if (response.equals("Admin")) {
                 JOptionPane.showMessageDialog(this, "Login Berhasil sebagai Admin!");
-                new FormAdminMain().setVisible(true); // Akan dibuka setelah modul Admin dibuat
+                new FormAdminMain(username).setVisible(true); // Akan dibuka setelah modul Admin dibuat
                 this.dispose();
             } else if (response.equals("Customer")) {
                 JOptionPane.showMessageDialog(this, "Login Berhasil sebagai Customer!");
-                new FormCustomerMain().setVisible(true); // Akan dibuka setelah modul Customer dibuat
+                new FormCustomerMain(username).setVisible(true); // Akan dibuka setelah modul Customer dibuat
                 this.dispose();
             } else {
                 JOptionPane.showMessageDialog(this, "Username atau Password salah! (Status: " + response + ")");

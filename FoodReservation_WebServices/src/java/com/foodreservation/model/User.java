@@ -95,16 +95,16 @@ public class User extends MyModel {
     public void insertData() {
         try {
             String query = "INSERT INTO users (nama, email, username, password, role) VALUES (?, ?, ?, ?, ?)";
-            PreparedStatement ps = conn.prepareStatement(query);
-            ps.setString(1, this.nama);
-            ps.setString(2, this.email);
-            ps.setString(3, this.username);
-            ps.setString(4, this.password);
-            ps.setString(5, this.role);
-            ps.executeUpdate();
+            PreparedStatement sql = conn.prepareStatement(query);
+            sql.setString(1, this.nama);
+            sql.setString(2, this.email);
+            sql.setString(3, this.username);
+            sql.setString(4, this.password);
+            sql.setString(5, this.role);
+            sql.executeUpdate();
         } catch (Exception e) {
             System.out.println("Error Insert User: " + e.getMessage());
-            throw new RuntimeException(e. getMessage());
+            throw new RuntimeException(e.getMessage());
         }
     }
 
@@ -112,10 +112,10 @@ public class User extends MyModel {
     public String checkLogin(String username, String password) {
         try {
             String query = "SELECT role FROM users WHERE username = ? AND password = ?";
-            PreparedStatement ps = conn.prepareStatement(query);
-            ps.setString(1, username);
-            ps.setString(2, password);
-            result = ps.executeQuery();
+            PreparedStatement sql = conn.prepareStatement(query);
+            sql.setString(1, username);
+            sql.setString(2, password);
+            result = sql.executeQuery();
 
             if (result.next()) {
                 return result.getString("role"); // Mengembalikan 'Admin' atau 'Customer'
@@ -124,6 +124,53 @@ public class User extends MyModel {
             System.out.println("Error Login: " + e.getMessage());
         }
         return "NONE"; // Jika data tidak ditemukan
+    }
+// 1. Fungsi Ambil Data Profil
+
+    public String getProfile(String targetUsername) {
+        try {
+            String query = "SELECT nama, email, username, password FROM users WHERE username = ?";
+            java.sql.PreparedStatement ps = conn.prepareStatement(query);
+            ps.setString(1, targetUsername);
+            java.sql.ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                // Return format: nama,email,username,password
+                return rs.getString("nama") + "," + rs.getString("email") + "," + rs.getString("username") + "," + rs.getString("password");
+            }
+            return "NOT_FOUND";
+        } catch (Exception e) {
+            return "ERROR:" + e.getMessage();
+        }
+    }
+
+    /// 2. Fungsi Update Profil (Username bisa diubah)
+    public void updateProfile(String namaBaru, String emailBaru, String usernameLama, String usernameBaru, String passBaru) {
+        try {
+            // Tambahkan SET username = ?
+            String query = "UPDATE users SET nama = ?, email = ?, username = ?, password = ? WHERE username = ?";
+            java.sql.PreparedStatement ps = conn.prepareStatement(query);
+            ps.setString(1, namaBaru);
+            ps.setString(2, emailBaru);
+            ps.setString(3, usernameBaru); // Username baru untuk disimpan
+            ps.setString(4, passBaru);
+            ps.setString(5, usernameLama); // Username lama sebagai acuan pencarian
+            ps.executeUpdate();
+        } catch (Exception e) {
+            throw new RuntimeException("Error Update Profil: " + e.getMessage());
+        }
+    }
+
+    // 3. Fungsi Hapus Akun
+    public void deleteAccount(String targetUsername) {
+        try {
+            String query = "DELETE FROM users WHERE username = ?";
+            java.sql.PreparedStatement ps = conn.prepareStatement(query);
+            ps.setString(1, targetUsername);
+            ps.executeUpdate();
+        } catch (Exception e) {
+            throw new RuntimeException("Error Delete Akun: " + e.getMessage());
+        }
     }
 
     @Override
