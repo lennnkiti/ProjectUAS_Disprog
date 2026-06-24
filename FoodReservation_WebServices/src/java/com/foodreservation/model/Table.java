@@ -12,10 +12,50 @@ import java.util.ArrayList;
  * @author Valent
  */
 public class Table extends MyModel {
-    private int idTables;
+
+    private int idMeja;
     private int nomorMeja;
     private int kapasitas;
     private String status; // 'Tersedia', 'Dipesan', 'Digunakan'
+
+    public Table(int idMeja, int nomorMeja, int kapasitas, String status) {
+        this.idMeja = idMeja;
+        this.nomorMeja = nomorMeja;
+        this.kapasitas = kapasitas;
+        this.status = status;
+    }
+
+    public int getIdMeja() {
+        return idMeja;
+    }
+
+    public void setIdMeja(int idMeja) {
+        this.idMeja = idMeja;
+    }
+
+    public int getNomorMeja() {
+        return nomorMeja;
+    }
+
+    public void setNomorMeja(int nomorMeja) {
+        this.nomorMeja = nomorMeja;
+    }
+
+    public int getKapasitas() {
+        return kapasitas;
+    }
+
+    public void setKapasitas(int kapasitas) {
+        this.kapasitas = kapasitas;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
 
     public Table() {
         super();
@@ -38,7 +78,7 @@ public class Table extends MyModel {
             sql.setString(3, this.status);
             sql.executeUpdate();
         } catch (Exception e) {
-            System.out.println("Error Insert Table: " + e.getMessage());
+            throw new RuntimeException("Error Insert Table: " + e.getMessage());
         }
     }
 
@@ -50,15 +90,24 @@ public class Table extends MyModel {
             sql.setInt(1, this.nomorMeja);
             sql.setInt(2, this.kapasitas);
             sql.setString(3, this.status);
-            sql.setInt(4, this.idTables);
+            sql.setInt(4, this.idMeja);
             sql.executeUpdate();
         } catch (Exception e) {
-            System.out.println("Error Update Table: " + e.getMessage());
+            throw new RuntimeException("Error Update Table: " + e.getMessage());
         }
     }
 
     @Override
-    public void deleteData() {}
+    public void deleteData() {
+        try {
+            String query = "DELETE FROM tables WHERE idTables = ?";
+            PreparedStatement ps = conn.prepareStatement(query);
+            ps.setInt(1, this.idMeja);
+            ps.executeUpdate();
+        } catch (Exception e) {
+            throw new RuntimeException("Error Delete Table: " + e.getMessage());
+        }
+    }
 
     @Override
     public ArrayList<Object> viewListData() {
@@ -69,14 +118,14 @@ public class Table extends MyModel {
             result = statement.executeQuery(query);
             while (result.next()) {
                 Table t = new Table();
-                t.idTables = result.getInt("idTables");
+                t.idMeja = result.getInt("idTables");
                 t.nomorMeja = result.getInt("nomorMeja");
                 t.kapasitas = result.getInt("kapasitas");
                 t.status = result.getString("status");
                 list.add(t);
             }
         } catch (Exception e) {
-            System.out.println("Error View Table List: " + e.getMessage());
+            throw new RuntimeException  ("Error View Table List: " + e.getMessage());
         }
         return list;
     }

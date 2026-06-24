@@ -10,11 +10,11 @@
 <message name="registerResponse">
 <part name="parameters" element="tns:registerResponse"/>
 </message>
-<message name="updateProfile">
-<part name="parameters" element="tns:updateProfile"/>
+<message name="login">
+<part name="parameters" element="tns:login"/>
 </message>
-<message name="updateProfileResponse">
-<part name="parameters" element="tns:updateProfileResponse"/>
+<message name="loginResponse">
+<part name="parameters" element="tns:loginResponse"/>
 </message>
 <message name="deleteAccount">
 <part name="parameters" element="tns:deleteAccount"/>
@@ -22,17 +22,17 @@
 <message name="deleteAccountResponse">
 <part name="parameters" element="tns:deleteAccountResponse"/>
 </message>
-<message name="getProfile">
-<part name="parameters" element="tns:getProfile"/>
+<message name="deleteMenu">
+<part name="parameters" element="tns:deleteMenu"/>
 </message>
-<message name="getProfileResponse">
-<part name="parameters" element="tns:getProfileResponse"/>
+<message name="deleteMenuResponse">
+<part name="parameters" element="tns:deleteMenuResponse"/>
 </message>
-<message name="login">
-<part name="parameters" element="tns:login"/>
+<message name="updateTable">
+<part name="parameters" element="tns:updateTable"/>
 </message>
-<message name="loginResponse">
-<part name="parameters" element="tns:loginResponse"/>
+<message name="updateTableResponse">
+<part name="parameters" element="tns:updateTableResponse"/>
 </message>
 <message name="viewMenu">
 <part name="parameters" element="tns:viewMenu"/>
@@ -40,17 +40,17 @@
 <message name="viewMenuResponse">
 <part name="parameters" element="tns:viewMenuResponse"/>
 </message>
-<message name="addMenu">
-<part name="parameters" element="tns:addMenu"/>
+<message name="viewTable">
+<part name="parameters" element="tns:viewTable"/>
 </message>
-<message name="addMenuResponse">
-<part name="parameters" element="tns:addMenuResponse"/>
+<message name="viewTableResponse">
+<part name="parameters" element="tns:viewTableResponse"/>
 </message>
-<message name="deleteMenu">
-<part name="parameters" element="tns:deleteMenu"/>
+<message name="updateProfile">
+<part name="parameters" element="tns:updateProfile"/>
 </message>
-<message name="deleteMenuResponse">
-<part name="parameters" element="tns:deleteMenuResponse"/>
+<message name="updateProfileResponse">
+<part name="parameters" element="tns:updateProfileResponse"/>
 </message>
 <message name="updateMenu">
 <part name="parameters" element="tns:updateMenu"/>
@@ -58,42 +58,82 @@
 <message name="updateMenuResponse">
 <part name="parameters" element="tns:updateMenuResponse"/>
 </message>
+<message name="getProfile">
+<part name="parameters" element="tns:getProfile"/>
+</message>
+<message name="getProfileResponse">
+<part name="parameters" element="tns:getProfileResponse"/>
+</message>
+<message name="addMenu">
+<part name="parameters" element="tns:addMenu"/>
+</message>
+<message name="addMenuResponse">
+<part name="parameters" element="tns:addMenuResponse"/>
+</message>
+<message name="addTable">
+<part name="parameters" element="tns:addTable"/>
+</message>
+<message name="addTableResponse">
+<part name="parameters" element="tns:addTableResponse"/>
+</message>
+<message name="deleteTable">
+<part name="parameters" element="tns:deleteTable"/>
+</message>
+<message name="deleteTableResponse">
+<part name="parameters" element="tns:deleteTableResponse"/>
+</message>
 <portType name="FoodReservationServices">
 <operation name="register">
 <input wsam:Action="http://services.foodreservation.com/FoodReservationServices/registerRequest" message="tns:register"/>
 <output wsam:Action="http://services.foodreservation.com/FoodReservationServices/registerResponse" message="tns:registerResponse"/>
 </operation>
-<operation name="updateProfile">
-<input wsam:Action="http://services.foodreservation.com/FoodReservationServices/updateProfileRequest" message="tns:updateProfile"/>
-<output wsam:Action="http://services.foodreservation.com/FoodReservationServices/updateProfileResponse" message="tns:updateProfileResponse"/>
+<operation name="login">
+<input wsam:Action="http://services.foodreservation.com/FoodReservationServices/loginRequest" message="tns:login"/>
+<output wsam:Action="http://services.foodreservation.com/FoodReservationServices/loginResponse" message="tns:loginResponse"/>
 </operation>
 <operation name="deleteAccount">
 <input wsam:Action="http://services.foodreservation.com/FoodReservationServices/deleteAccountRequest" message="tns:deleteAccount"/>
 <output wsam:Action="http://services.foodreservation.com/FoodReservationServices/deleteAccountResponse" message="tns:deleteAccountResponse"/>
 </operation>
-<operation name="getProfile">
-<input wsam:Action="http://services.foodreservation.com/FoodReservationServices/getProfileRequest" message="tns:getProfile"/>
-<output wsam:Action="http://services.foodreservation.com/FoodReservationServices/getProfileResponse" message="tns:getProfileResponse"/>
+<operation name="deleteMenu">
+<input wsam:Action="http://services.foodreservation.com/FoodReservationServices/deleteMenuRequest" message="tns:deleteMenu"/>
+<output wsam:Action="http://services.foodreservation.com/FoodReservationServices/deleteMenuResponse" message="tns:deleteMenuResponse"/>
 </operation>
-<operation name="login">
-<input wsam:Action="http://services.foodreservation.com/FoodReservationServices/loginRequest" message="tns:login"/>
-<output wsam:Action="http://services.foodreservation.com/FoodReservationServices/loginResponse" message="tns:loginResponse"/>
+<operation name="updateTable">
+<input wsam:Action="http://services.foodreservation.com/FoodReservationServices/updateTableRequest" message="tns:updateTable"/>
+<output wsam:Action="http://services.foodreservation.com/FoodReservationServices/updateTableResponse" message="tns:updateTableResponse"/>
 </operation>
 <operation name="viewMenu">
 <input wsam:Action="http://services.foodreservation.com/FoodReservationServices/viewMenuRequest" message="tns:viewMenu"/>
 <output wsam:Action="http://services.foodreservation.com/FoodReservationServices/viewMenuResponse" message="tns:viewMenuResponse"/>
 </operation>
-<operation name="addMenu">
-<input wsam:Action="http://services.foodreservation.com/FoodReservationServices/addMenuRequest" message="tns:addMenu"/>
-<output wsam:Action="http://services.foodreservation.com/FoodReservationServices/addMenuResponse" message="tns:addMenuResponse"/>
+<operation name="viewTable">
+<input wsam:Action="http://services.foodreservation.com/FoodReservationServices/viewTableRequest" message="tns:viewTable"/>
+<output wsam:Action="http://services.foodreservation.com/FoodReservationServices/viewTableResponse" message="tns:viewTableResponse"/>
 </operation>
-<operation name="deleteMenu">
-<input wsam:Action="http://services.foodreservation.com/FoodReservationServices/deleteMenuRequest" message="tns:deleteMenu"/>
-<output wsam:Action="http://services.foodreservation.com/FoodReservationServices/deleteMenuResponse" message="tns:deleteMenuResponse"/>
+<operation name="updateProfile">
+<input wsam:Action="http://services.foodreservation.com/FoodReservationServices/updateProfileRequest" message="tns:updateProfile"/>
+<output wsam:Action="http://services.foodreservation.com/FoodReservationServices/updateProfileResponse" message="tns:updateProfileResponse"/>
 </operation>
 <operation name="updateMenu">
 <input wsam:Action="http://services.foodreservation.com/FoodReservationServices/updateMenuRequest" message="tns:updateMenu"/>
 <output wsam:Action="http://services.foodreservation.com/FoodReservationServices/updateMenuResponse" message="tns:updateMenuResponse"/>
+</operation>
+<operation name="getProfile">
+<input wsam:Action="http://services.foodreservation.com/FoodReservationServices/getProfileRequest" message="tns:getProfile"/>
+<output wsam:Action="http://services.foodreservation.com/FoodReservationServices/getProfileResponse" message="tns:getProfileResponse"/>
+</operation>
+<operation name="addMenu">
+<input wsam:Action="http://services.foodreservation.com/FoodReservationServices/addMenuRequest" message="tns:addMenu"/>
+<output wsam:Action="http://services.foodreservation.com/FoodReservationServices/addMenuResponse" message="tns:addMenuResponse"/>
+</operation>
+<operation name="addTable">
+<input wsam:Action="http://services.foodreservation.com/FoodReservationServices/addTableRequest" message="tns:addTable"/>
+<output wsam:Action="http://services.foodreservation.com/FoodReservationServices/addTableResponse" message="tns:addTableResponse"/>
+</operation>
+<operation name="deleteTable">
+<input wsam:Action="http://services.foodreservation.com/FoodReservationServices/deleteTableRequest" message="tns:deleteTable"/>
+<output wsam:Action="http://services.foodreservation.com/FoodReservationServices/deleteTableResponse" message="tns:deleteTableResponse"/>
 </operation>
 </portType>
 <binding name="FoodReservationServicesPortBinding" type="tns:FoodReservationServices">
@@ -107,7 +147,7 @@
 <soap:body use="literal"/>
 </output>
 </operation>
-<operation name="updateProfile">
+<operation name="login">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>
@@ -125,7 +165,7 @@
 <soap:body use="literal"/>
 </output>
 </operation>
-<operation name="getProfile">
+<operation name="deleteMenu">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>
@@ -134,7 +174,7 @@
 <soap:body use="literal"/>
 </output>
 </operation>
-<operation name="login">
+<operation name="updateTable">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>
@@ -152,7 +192,7 @@
 <soap:body use="literal"/>
 </output>
 </operation>
-<operation name="addMenu">
+<operation name="viewTable">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>
@@ -161,7 +201,7 @@
 <soap:body use="literal"/>
 </output>
 </operation>
-<operation name="deleteMenu">
+<operation name="updateProfile">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>
@@ -171,6 +211,42 @@
 </output>
 </operation>
 <operation name="updateMenu">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="getProfile">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="addMenu">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="addTable">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="deleteTable">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>

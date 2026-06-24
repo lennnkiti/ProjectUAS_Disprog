@@ -194,10 +194,12 @@ public class HandleSocket extends Thread {
                     try {
                         com.foodreservation.services.FoodReservationServices_Service service = new com.foodreservation.services.FoodReservationServices_Service();
                         com.foodreservation.services.FoodReservationServices port = service.getFoodReservationServicesPort();
-                        
+
                         String result = port.updateProfile(nama, email, oldUsername, newUsername, password);
                         sendChat(result);
-                    } catch (Exception e) { sendChat("ERROR_DB"); }
+                    } catch (Exception e) {
+                        sendChat("ERROR_DB");
+                    }
 
                 } else if (command.equals("DELETE_ACCOUNT")) {
                     String username = data[1];
@@ -205,6 +207,56 @@ public class HandleSocket extends Thread {
                         com.foodreservation.services.FoodReservationServices_Service service = new com.foodreservation.services.FoodReservationServices_Service();
                         com.foodreservation.services.FoodReservationServices port = service.getFoodReservationServicesPort();
                         String result = port.deleteAccount(username);
+                        sendChat(result);
+                    } catch (Exception e) {
+                        sendChat("ERROR_DB");
+                    }
+                } else if (command.equals("ADD_TABLE")) {
+                    int nomorMeja = Integer.parseInt(data[1]);
+                    int kapasitas = Integer.parseInt(data[2]);
+                    String status = data[3];
+
+                    try {
+                        com.foodreservation.services.FoodReservationServices_Service service = new com.foodreservation.services.FoodReservationServices_Service();
+                        com.foodreservation.services.FoodReservationServices port = service.getFoodReservationServicesPort();
+                        String result = port.addTable(nomorMeja, kapasitas, status);
+                        sendChat(result);
+                    } catch (Exception e) {
+                        sendChat("ERROR_DB");
+                    }
+
+                } else if (command.equals("VIEW_TABLE")) {
+                    try {
+                        com.foodreservation.services.FoodReservationServices_Service service = new com.foodreservation.services.FoodReservationServices_Service();
+                        com.foodreservation.services.FoodReservationServices port = service.getFoodReservationServicesPort();
+                        String result = port.viewTable();
+                        sendChat(result);
+                    } catch (Exception e) {
+                        sendChat("ERROR_DB");
+                    }
+
+                } else if (command.equals("UPDATE_TABLE")) {
+                    int idMeja = Integer.parseInt(data[1]);
+                    int nomorMeja = Integer.parseInt(data[2]);
+                    int kapasitas = Integer.parseInt(data[3]);
+                    String status = data[4];
+
+                    try {
+                        com.foodreservation.services.FoodReservationServices_Service service = new com.foodreservation.services.FoodReservationServices_Service();
+                        com.foodreservation.services.FoodReservationServices port = service.getFoodReservationServicesPort();
+                        String result = port.updateTable(idMeja, nomorMeja, kapasitas, status);
+                        sendChat(result);
+                    } catch (Exception e) {
+                        sendChat("ERROR_DB");
+                    }
+
+                } else if (command.equals("DELETE_TABLE")) {
+                    int idMeja = Integer.parseInt(data[1]);
+
+                    try {
+                        com.foodreservation.services.FoodReservationServices_Service service = new com.foodreservation.services.FoodReservationServices_Service();
+                        com.foodreservation.services.FoodReservationServices port = service.getFoodReservationServicesPort();
+                        String result = port.deleteTable(idMeja); // Ganti nama method sesuaikan yang kamu buat tadi (deleteTable / deleteMeja)
                         sendChat(result);
                     } catch (Exception e) {
                         sendChat("ERROR_DB");

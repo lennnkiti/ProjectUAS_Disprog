@@ -4,6 +4,10 @@
 
 <xs:element name="addMenuResponse" type="tns:addMenuResponse"/>
 
+<xs:element name="addTable" type="tns:addTable"/>
+
+<xs:element name="addTableResponse" type="tns:addTableResponse"/>
+
 <xs:element name="deleteAccount" type="tns:deleteAccount"/>
 
 <xs:element name="deleteAccountResponse" type="tns:deleteAccountResponse"/>
@@ -11,6 +15,10 @@
 <xs:element name="deleteMenu" type="tns:deleteMenu"/>
 
 <xs:element name="deleteMenuResponse" type="tns:deleteMenuResponse"/>
+
+<xs:element name="deleteTable" type="tns:deleteTable"/>
+
+<xs:element name="deleteTableResponse" type="tns:deleteTableResponse"/>
 
 <xs:element name="getProfile" type="tns:getProfile"/>
 
@@ -32,9 +40,17 @@
 
 <xs:element name="updateProfileResponse" type="tns:updateProfileResponse"/>
 
+<xs:element name="updateTable" type="tns:updateTable"/>
+
+<xs:element name="updateTableResponse" type="tns:updateTableResponse"/>
+
 <xs:element name="viewMenu" type="tns:viewMenu"/>
 
 <xs:element name="viewMenuResponse" type="tns:viewMenuResponse"/>
+
+<xs:element name="viewTable" type="tns:viewTable"/>
+
+<xs:element name="viewTableResponse" type="tns:viewTableResponse"/>
 
 <xs:complexType name="getProfile">
 <xs:sequence>
@@ -48,13 +64,16 @@
 </xs:sequence>
 </xs:complexType>
 
-<xs:complexType name="deleteAccount">
+<xs:complexType name="updateTable">
 <xs:sequence>
-<xs:element name="username" type="xs:string" minOccurs="0"/>
+<xs:element name="idMeja" type="xs:int"/>
+<xs:element name="nomorMeja" type="xs:int"/>
+<xs:element name="kapasitas" type="xs:int"/>
+<xs:element name="status" type="xs:string" minOccurs="0"/>
 </xs:sequence>
 </xs:complexType>
 
-<xs:complexType name="deleteAccountResponse">
+<xs:complexType name="updateTableResponse">
 <xs:sequence>
 <xs:element name="return" type="xs:string" minOccurs="0"/>
 </xs:sequence>
@@ -68,38 +87,6 @@
 </xs:complexType>
 
 <xs:complexType name="loginResponse">
-<xs:sequence>
-<xs:element name="return" type="xs:string" minOccurs="0"/>
-</xs:sequence>
-</xs:complexType>
-
-<xs:complexType name="register">
-<xs:sequence>
-<xs:element name="nama" type="xs:string" minOccurs="0"/>
-<xs:element name="email" type="xs:string" minOccurs="0"/>
-<xs:element name="username" type="xs:string" minOccurs="0"/>
-<xs:element name="password" type="xs:string" minOccurs="0"/>
-<xs:element name="role" type="xs:string" minOccurs="0"/>
-</xs:sequence>
-</xs:complexType>
-
-<xs:complexType name="registerResponse">
-<xs:sequence>
-<xs:element name="return" type="xs:string" minOccurs="0"/>
-</xs:sequence>
-</xs:complexType>
-
-<xs:complexType name="updateMenu">
-<xs:sequence>
-<xs:element name="idMenu" type="xs:int"/>
-<xs:element name="namaMenu" type="xs:string" minOccurs="0"/>
-<xs:element name="harga" type="xs:int"/>
-<xs:element name="kategori" type="xs:string" minOccurs="0"/>
-<xs:element name="stok" type="xs:int"/>
-</xs:sequence>
-</xs:complexType>
-
-<xs:complexType name="updateMenuResponse">
 <xs:sequence>
 <xs:element name="return" type="xs:string" minOccurs="0"/>
 </xs:sequence>
@@ -153,6 +140,86 @@
 </xs:complexType>
 
 <xs:complexType name="addMenuResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="deleteTable">
+<xs:sequence>
+<xs:element name="idMeja" type="xs:int"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="deleteTableResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="deleteAccount">
+<xs:sequence>
+<xs:element name="username" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="deleteAccountResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="register">
+<xs:sequence>
+<xs:element name="nama" type="xs:string" minOccurs="0"/>
+<xs:element name="email" type="xs:string" minOccurs="0"/>
+<xs:element name="username" type="xs:string" minOccurs="0"/>
+<xs:element name="password" type="xs:string" minOccurs="0"/>
+<xs:element name="role" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="registerResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="addTable">
+<xs:sequence>
+<xs:element name="nomorMeja" type="xs:int"/>
+<xs:element name="kapasitas" type="xs:int"/>
+<xs:element name="status" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="addTableResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="updateMenu">
+<xs:sequence>
+<xs:element name="idMenu" type="xs:int"/>
+<xs:element name="namaMenu" type="xs:string" minOccurs="0"/>
+<xs:element name="harga" type="xs:int"/>
+<xs:element name="kategori" type="xs:string" minOccurs="0"/>
+<xs:element name="stok" type="xs:int"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="updateMenuResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="viewTable">
+<xs:sequence/>
+</xs:complexType>
+
+<xs:complexType name="viewTableResponse">
 <xs:sequence>
 <xs:element name="return" type="xs:string" minOccurs="0"/>
 </xs:sequence>

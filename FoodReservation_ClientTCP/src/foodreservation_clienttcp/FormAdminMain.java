@@ -4,27 +4,19 @@
  */
 package foodreservation_clienttcp;
 
-import java.io.BufferedReader;
-import java.io.DataOutputStream;
-import java.io.InputStreamReader;
-import java.net.Socket;
-import javax.swing.JOptionPane;
-import javax.swing.table.DefaultTableModel;
-
 /**
  *
  * @author Valent
  */
 public class FormAdminMain extends javax.swing.JFrame {
-
+public String usernameAktif;
     /**
      * Creates new form FormAdminMain
      */
-    public String usernameAktif;
     public FormAdminMain(String username) {
         initComponents();
-        tampilData();
         this.usernameAktif = username;
+        lblNama.setText(this.usernameAktif);
     }
 
     /**
@@ -36,79 +28,46 @@ public class FormAdminMain extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jLabel1 = new javax.swing.JLabel();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        tDaftarMenu = new javax.swing.JTable();
+        btnKelolaMeja = new javax.swing.JButton();
+        btnKelolaMenu = new javax.swing.JButton();
+        btnKelolaReservasi = new javax.swing.JButton();
+        btnLogout = new javax.swing.JButton();
+        lblNama = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
-        txtNamaMenu = new javax.swing.JTextField();
-        txtHarga = new javax.swing.JTextField();
-        cmbKategori = new javax.swing.JComboBox<>();
-        btnTambah = new javax.swing.JButton();
-        txtID = new javax.swing.JTextField();
-        jLabel5 = new javax.swing.JLabel();
-        btnUbah = new javax.swing.JButton();
-        btnHapus = new javax.swing.JButton();
-        jLabel6 = new javax.swing.JLabel();
-        txtStok = new javax.swing.JTextField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        jLabel1.setText("Admin");
-
-        tDaftarMenu.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null}
-            },
-            new String [] {
-                "ID Menu", "Nama Menu", "Harga", "Kategori", "Stok"
-            }
-        ));
-        tDaftarMenu.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                tDaftarMenuMouseClicked(evt);
-            }
-        });
-        jScrollPane1.setViewportView(tDaftarMenu);
-
-        jLabel2.setText("Nama Menu : ");
-
-        jLabel3.setText("Harga : ");
-
-        jLabel4.setText("Kategori : ");
-
-        cmbKategori.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Makanan", "Minuman" }));
-
-        btnTambah.setText("Tambah");
-        btnTambah.addActionListener(new java.awt.event.ActionListener() {
+        btnKelolaMeja.setText("Kelola Meja");
+        btnKelolaMeja.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnTambahActionPerformed(evt);
+                btnKelolaMejaActionPerformed(evt);
             }
         });
 
-        txtID.setEnabled(false);
-
-        jLabel5.setText("ID Menu : ");
-
-        btnUbah.setText("Ubah");
-        btnUbah.addActionListener(new java.awt.event.ActionListener() {
+        btnKelolaMenu.setText("Kelola Menu");
+        btnKelolaMenu.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnUbahActionPerformed(evt);
+                btnKelolaMenuActionPerformed(evt);
             }
         });
 
-        btnHapus.setText("Hapus");
-        btnHapus.addActionListener(new java.awt.event.ActionListener() {
+        btnKelolaReservasi.setText("Kelola Reservasi");
+        btnKelolaReservasi.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnHapusActionPerformed(evt);
+                btnKelolaReservasiActionPerformed(evt);
             }
         });
 
-        jLabel6.setText("Stok : ");
+        btnLogout.setText("Logout");
+        btnLogout.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnLogoutActionPerformed(evt);
+            }
+        });
+
+        lblNama.setText("Nama");
+
+        jLabel2.setText("Selamat Datang,");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -116,244 +75,71 @@ public class FormAdminMain extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnLogout))
                     .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGap(39, 39, 39)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                             .addGroup(layout.createSequentialGroup()
-                                .addGap(195, 195, 195)
-                                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(layout.createSequentialGroup()
-                                .addGap(26, 26, 26)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                        .addComponent(jLabel2)
-                                        .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.TRAILING))
-                                    .addComponent(jLabel5)
-                                    .addComponent(jLabel6)
-                                    .addComponent(jLabel4))
+                                .addComponent(btnKelolaMeja)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addComponent(txtNamaMenu)
-                                    .addComponent(txtHarga, javax.swing.GroupLayout.DEFAULT_SIZE, 193, Short.MAX_VALUE)
-                                    .addComponent(cmbKategori, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addComponent(txtID)
-                                    .addComponent(txtStok, javax.swing.GroupLayout.DEFAULT_SIZE, 193, Short.MAX_VALUE))))
-                        .addGap(0, 0, Short.MAX_VALUE)))
+                                .addComponent(btnKelolaMenu)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnKelolaReservasi))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(lblNama, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(0, 38, Short.MAX_VALUE)))
                 .addContainerGap())
-            .addGroup(layout.createSequentialGroup()
-                .addGap(66, 66, 66)
-                .addComponent(btnUbah)
-                .addGap(42, 42, 42)
-                .addComponent(btnTambah)
-                .addGap(49, 49, 49)
-                .addComponent(btnHapus)
-                .addContainerGap(75, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel1)
-                .addGap(4, 4, 4)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addGap(19, 19, 19)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(txtID, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel5))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(lblNama)
+                    .addComponent(jLabel2))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 165, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel2)
-                    .addComponent(txtNamaMenu, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel3)
-                    .addComponent(txtHarga, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel6)
-                    .addComponent(txtStok, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 7, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(cmbKategori, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel4))
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnUbah)
-                    .addComponent(btnTambah)
-                    .addComponent(btnHapus))
-                .addGap(18, 18, 18)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 109, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(42, 42, 42))
+                    .addComponent(btnKelolaMeja)
+                    .addComponent(btnKelolaMenu)
+                    .addComponent(btnKelolaReservasi))
+                .addGap(32, 32, 32)
+                .addComponent(btnLogout)
+                .addGap(22, 22, 22))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
+    private void btnKelolaMejaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKelolaMejaActionPerformed
         // TODO add your handling code here:
-        String nama = txtNamaMenu.getText();
-        String harga = txtHarga.getText();
-        String kategori = cmbKategori.getSelectedItem().toString();
-        String stok = txtStok.getText();
+        FormKelolaMeja formMeja = new FormKelolaMeja(this.usernameAktif);
+        formMeja.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnKelolaMejaActionPerformed
 
-        if (nama.isEmpty() || harga.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Nama dan Harga wajib diisi!");
-            return;
-        }
-
-        try {
-            Socket socket = new Socket("localhost", 12345);
-            DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
-            String payload = "ADD_MENU;" + nama + ";" + harga + ";" + kategori + ";" + stok;
-            out.writeBytes(payload + "\n");
-
-            String response = in.readLine();
-
-            if (response.equals("ADD_MENU_SUCCESS")) {
-                JOptionPane.showMessageDialog(this, "Menu Berhasil Ditambahkan!");
-                txtNamaMenu.setText("");
-                txtHarga.setText("");
-                txtStok.setText("");
-                tampilData(); // Langsung panggil tabel biar refresh
-            } else {
-                JOptionPane.showMessageDialog(this, "Gagal menambah menu: " + response);
-            }
-            socket.close();
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal terhubung ke Server: " + e.getMessage());
-        }
-    }//GEN-LAST:event_btnTambahActionPerformed
-
-    private void tDaftarMenuMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tDaftarMenuMouseClicked
+    private void btnKelolaMenuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKelolaMenuActionPerformed
         // TODO add your handling code here:
-        javax.swing.JTable target = (javax.swing.JTable) evt.getSource();
-        int row = target.getSelectedRow();
+        FormKelolaMenu formMenu = new FormKelolaMenu(this.usernameAktif);
+        formMenu.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnKelolaMenuActionPerformed
 
-        if (row != -1) {
-            // ID langsung masuk ke textbox sesuai ajaranmu
-            txtID.setText(target.getValueAt(row, 0).toString());
-            txtNamaMenu.setText(target.getValueAt(row, 1).toString());
-            txtHarga.setText(target.getValueAt(row, 2).toString());
-            cmbKategori.setSelectedItem(target.getValueAt(row, 3).toString());
-            txtStok.setText(target.getValueAt(row, 4).toString());
-        }
-    }//GEN-LAST:event_tDaftarMenuMouseClicked
-
-    private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
+    private void btnKelolaReservasiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKelolaReservasiActionPerformed
         // TODO add your handling code here:
-        String idMenu = txtID.getText();
-        if (idMenu.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Silakan klik data di tabel terlebih dahulu!");
-            return;
-        }
+    }//GEN-LAST:event_btnKelolaReservasiActionPerformed
 
-        String nama = txtNamaMenu.getText();
-        String harga = txtHarga.getText();
-        String kategori = cmbKategori.getSelectedItem().toString();
-        String stok = txtStok.getText();
-        try {
-            Socket socket = new Socket("localhost", 12345); // Sesuaikan port kamu
-            DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
-            // Payload mengambil idMenu dari textbox
-            String payload = "UPDATE_MENU;" + idMenu + ";" + nama + ";" + harga + ";" + kategori + ";" + stok;
-            out.writeBytes(payload + "\n");
-
-            String response = in.readLine();
-
-            if (response.equals("UPDATE_MENU_SUCCESS")) {
-                JOptionPane.showMessageDialog(this, "Data Menu Berhasil Diubah!");
-                txtID.setText(""); // Kosongkan textbox ID
-                txtNamaMenu.setText("");
-                txtHarga.setText("");
-                tampilData(); // Refresh tabel
-            } else {
-                JOptionPane.showMessageDialog(this, "Gagal mengubah menu: " + response);
-            }
-            socket.close();
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal terhubung ke Server: " + e.getMessage());
-        }
-    }//GEN-LAST:event_btnUbahActionPerformed
-
-    private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
+    private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
         // TODO add your handling code here:
-        String idMenu = txtID.getText();
-        String stokText = txtStok.getText();
-        if (idMenu.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Silakan klik data di tabel yang mau dihapus!");
-            return;
+        int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(this, "Yakin ingin Logout?", "Logout", javax.swing.JOptionPane.YES_NO_OPTION);
+        if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
+            new FormLogin().setVisible(true);
+            this.dispose();
         }
-
-        try {
-            // Konversi nilai stok ke Integer untuk divalidasi
-            int stok = Integer.parseInt(stokText.trim());
-
-            // JIKA STOK TIDAK 0, MAKA DIBLOKIR
-            if (stok != 0) {
-                JOptionPane.showMessageDialog(this, "Menu tidak bisa dihapus! Hanya menu dengan stok 0 (sudah tidak tersedia) yang boleh dihapus.");
-                return; // Keluar dari method, perintah DELETE tidak akan dikirim ke server
-            }
-
-            // Jika stoknya 0, baru lanjut ke konfirmasi hapus
-            int konfirmasi = JOptionPane.showConfirmDialog(this, "Yakin ingin menghapus menu ini?", "Konfirmasi Hapus", JOptionPane.YES_NO_OPTION);
-            if (konfirmasi == JOptionPane.YES_OPTION) {
-                Socket socket = new Socket("localhost", 12345); // Sesuaikan port kamu
-                DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
-                // Payload tetap cukup mengirim ID saja
-                String payload = "DELETE_MENU;" + idMenu;
-                out.writeBytes(payload + "\n");
-
-                String response = in.readLine();
-
-                if (response.equals("DELETE_MENU_SUCCESS")) {
-                    JOptionPane.showMessageDialog(this, "Data Menu Berhasil Dihapus!");
-                    txtID.setText("");
-                    txtNamaMenu.setText("");
-                    txtHarga.setText("");
-                    txtStok.setText("");
-                    tampilData(); // Refresh tabel
-                } else {
-                    JOptionPane.showMessageDialog(this, "Gagal menghapus menu: " + response);
-                }
-                socket.close();
-            }
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Format stok salah atau kosong!");
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal terhubung ke Server: " + e.getMessage());
-        }
-    }//GEN-LAST:event_btnHapusActionPerformed
-    private void tampilData() {
-        try {
-            Socket socket = new Socket("localhost", 12345); // Sesuaikan port kamu!
-            DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
-            out.writeBytes("VIEW_MENU\n");
-            String response = in.readLine();
-
-            // Memanggil tabel buatanmu, bukan bikin baru
-            DefaultTableModel model = (DefaultTableModel) tDaftarMenu.getModel();
-            model.setRowCount(0); // Kosongkan isi tabel sebelum di-refresh
-
-            if (!response.equals("KOSONG") && !response.startsWith("ERROR")) {
-                String[] baris = response.split(";");
-                for (String b : baris) {
-                    if (!b.trim().isEmpty()) {
-                        String[] kolom = b.split(",");
-                        model.addRow(kolom); // Masukkan data ke tabelmu
-                    }
-                }
-            }
-            socket.close();
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat data: " + e.getMessage());
-        }
-    }
+    }//GEN-LAST:event_btnLogoutActionPerformed
 
     /**
      * @param args the command line arguments
@@ -391,21 +177,11 @@ public class FormAdminMain extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnHapus;
-    private javax.swing.JButton btnTambah;
-    private javax.swing.JButton btnUbah;
-    private javax.swing.JComboBox<String> cmbKategori;
-    private javax.swing.JLabel jLabel1;
+    private javax.swing.JButton btnKelolaMeja;
+    private javax.swing.JButton btnKelolaMenu;
+    private javax.swing.JButton btnKelolaReservasi;
+    private javax.swing.JButton btnLogout;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable tDaftarMenu;
-    private javax.swing.JTextField txtHarga;
-    private javax.swing.JTextField txtID;
-    private javax.swing.JTextField txtNamaMenu;
-    private javax.swing.JTextField txtStok;
+    private javax.swing.JLabel lblNama;
     // End of variables declaration//GEN-END:variables
 }
