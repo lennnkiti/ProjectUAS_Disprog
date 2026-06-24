@@ -32,6 +32,10 @@
 
 <xs:element name="registerResponse" type="tns:registerResponse"/>
 
+<xs:element name="searchMenu" type="tns:searchMenu"/>
+
+<xs:element name="searchMenuResponse" type="tns:searchMenuResponse"/>
+
 <xs:element name="updateMenu" type="tns:updateMenu"/>
 
 <xs:element name="updateMenuResponse" type="tns:updateMenuResponse"/>
@@ -115,6 +119,19 @@
 </xs:complexType>
 
 <xs:complexType name="updateProfileResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="searchMenu">
+<xs:sequence>
+<xs:element name="keyword" type="xs:string" minOccurs="0"/>
+<xs:element name="kategori" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="searchMenuResponse">
 <xs:sequence>
 <xs:element name="return" type="xs:string" minOccurs="0"/>
 </xs:sequence>

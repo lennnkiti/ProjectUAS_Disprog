@@ -173,6 +173,24 @@ public class HandleSocket extends Thread {
                         parent.txtLog.append("Gagal konek DB: " + e.getMessage() + "\n");
                     }
 
+                } else if (command.equals("SEARCH_MENU")) {
+                    // Payload dari client nanti formatnya: SEARCH_MENU;keyword;kategori
+                    String keyword = "";
+                    String kategori = "Semua"; // Default jika kosong
+
+                    // Kita pakai pengamanan length supaya tidak error kalau keyword dikosongin
+                    if (data.length > 1) keyword = data[1];
+                    if (data.length > 2) kategori = data[2];
+
+                    try {
+                        com.foodreservation.services.FoodReservationServices_Service service = new com.foodreservation.services.FoodReservationServices_Service();
+                        com.foodreservation.services.FoodReservationServices port = service.getFoodReservationServicesPort();
+                        
+                        String result = port.searchMenu(keyword, kategori);
+                        sendChat(result);
+                    } catch (Exception e) { 
+                        sendChat("ERROR_DB: " + e.getMessage()); 
+                    }
                 } else if (command.equals("GET_PROFILE")) {
                     String username = data[1];
                     try {

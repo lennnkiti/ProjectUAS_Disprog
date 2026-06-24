@@ -4,6 +4,13 @@
  */
 package foodreservation_clienttcp;
 
+import java.io.BufferedReader;
+import java.io.DataOutputStream;
+import java.io.InputStreamReader;
+import java.net.Socket;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author Valent
@@ -14,10 +21,11 @@ public class FormCustomerMain extends javax.swing.JFrame {
      * Creates new form FormCustomerMain
      */
     String usernameAktif;
-    
+
     public FormCustomerMain(String username) {
         initComponents();
         this.usernameAktif = username;
+        lblNama.setText(usernameAktif);
     }
 
     /**
@@ -29,12 +37,18 @@ public class FormCustomerMain extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        jLabel1 = new javax.swing.JLabel();
+        jTextField1 = new javax.swing.JTextField();
+        lblNama = new javax.swing.JLabel();
         btnProfil = new javax.swing.JButton();
+        jLabel3 = new javax.swing.JLabel();
+        btnLihatMenu = new javax.swing.JButton();
+        btnPesanMeja = new javax.swing.JButton();
+
+        jTextField1.setText("jTextField1");
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        jLabel1.setText("Cumstomer");
+        lblNama.setText("Nama");
 
         btnProfil.setText("Profil");
         btnProfil.addActionListener(new java.awt.event.ActionListener() {
@@ -43,28 +57,58 @@ public class FormCustomerMain extends javax.swing.JFrame {
             }
         });
 
+        jLabel3.setText("Selamat datang, ");
+
+        btnLihatMenu.setText("Lihat Menu");
+        btnLihatMenu.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnLihatMenuActionPerformed(evt);
+            }
+        });
+
+        btnPesanMeja.setText("Pesan Meja");
+        btnPesanMeja.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPesanMejaActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap(210, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(266, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(196, 196, 196))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addComponent(btnProfil)
-                        .addGap(27, 27, 27))))
+                        .addGap(27, 27, 27))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(jLabel3)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblNama)
+                        .addGap(220, 220, 220))))
+            .addGroup(layout.createSequentialGroup()
+                .addGap(86, 86, 86)
+                .addComponent(btnLihatMenu)
+                .addGap(78, 78, 78)
+                .addComponent(btnPesanMeja)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel1)
                 .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblNama)
+                    .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 16, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnProfil)
-                .addContainerGap(394, Short.MAX_VALUE))
+                .addGap(88, 88, 88)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnLihatMenu)
+                    .addComponent(btnPesanMeja))
+                .addContainerGap(488, Short.MAX_VALUE))
         );
 
         pack();
@@ -77,10 +121,24 @@ public class FormCustomerMain extends javax.swing.JFrame {
         this.dispose();
     }//GEN-LAST:event_btnProfilActionPerformed
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
+    private void btnLihatMenuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLihatMenuActionPerformed
+        // TODO add your handling code here:
+        FormLihatMenu formLihatMenu = new FormLihatMenu(this.usernameAktif);
+        formLihatMenu.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnLihatMenuActionPerformed
+
+    private void btnPesanMejaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPesanMejaActionPerformed
+        // TODO add your handling code here:
+        FormCustomerReservasi formReservasi = new FormCustomerReservasi(this.usernameAktif);
+        formReservasi.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnPesanMejaActionPerformed
+
+/**
+ * @param args the command line arguments
+ */
+public static void main(String args[]) {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
         /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
@@ -91,16 +149,28 @@ public class FormCustomerMain extends javax.swing.JFrame {
                 if ("Nimbus".equals(info.getName())) {
                     javax.swing.UIManager.setLookAndFeel(info.getClassName());
                     break;
-                }
+
+}
             }
         } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(FormCustomerMain.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(FormCustomerMain.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(FormCustomerMain.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(FormCustomerMain.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(FormCustomerMain.class  
+
+.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+
+} catch (InstantiationException ex) {
+            java.util.logging.Logger.getLogger(FormCustomerMain.class  
+
+.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+
+} catch (IllegalAccessException ex) {
+            java.util.logging.Logger.getLogger(FormCustomerMain.class  
+
+.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+
+} catch (javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(FormCustomerMain.class  
+
+.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
         //</editor-fold>
 
@@ -113,7 +183,11 @@ public class FormCustomerMain extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnLihatMenu;
+    private javax.swing.JButton btnPesanMeja;
     private javax.swing.JButton btnProfil;
-    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JTextField jTextField1;
+    private javax.swing.JLabel lblNama;
     // End of variables declaration//GEN-END:variables
 }

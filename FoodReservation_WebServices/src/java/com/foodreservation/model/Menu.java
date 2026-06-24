@@ -89,7 +89,7 @@ public class Menu extends MyModel {
     @Override
     public void updateData() {
         try {
-            String query = "UPDATE menus SET namaMenu = ?, harga = ?, kategori = ?, stok = ?WHERE idMenu = ?";
+            String query = "UPDATE menus SET namaMenu = ?, harga = ?, kategori = ?, stok = ? WHERE idMenu = ?";
             PreparedStatement sql = conn.prepareStatement(query);
             sql.setString(1, this.namaMenu);
             sql.setInt(2, this.harga);
@@ -132,6 +132,35 @@ public class Menu extends MyModel {
             }
         } catch (Exception e) {
             System.out.println("Error View Menu List: " + e.getMessage());
+        }
+        return list;
+    }
+    // Fungsi khusus untuk Pencarian Menu
+    public ArrayList<Object> searchData(String keyword, String kategori) {
+        ArrayList<Object> list = new ArrayList<>();
+        try {
+            // Logika pintar: Kalau kategori "Semua" dipilih, kita pakai wildcard "%"
+            String filterKategori = kategori.equalsIgnoreCase("Semua") ? "%" : kategori;
+            
+            // Query mencari nama yang mengandung keyword DAN sesuai kategori
+            String query = "SELECT * FROM menus WHERE namaMenu LIKE ? AND kategori LIKE ?";
+            java.sql.PreparedStatement ps = conn.prepareStatement(query);
+            
+            // Menambahkan % di depan dan belakang keyword agar bisa cari di tengah kata
+            ps.setString(1, "%" + keyword + "%"); 
+            ps.setString(2, filterKategori);
+            
+            java.sql.ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Menu m = new Menu();
+                m.setIdMenu(rs.getInt("idMenu")); // Sesuaikan dengan nama kolom ID di database-mu
+                m.setNamaMenu(rs.getString("namaMenu"));
+                m.setHarga(rs.getInt("harga")); // Atau getInt jika harga pakai integer
+                m.setKategori(rs.getString("kategori"));
+                list.add(m);
+            }
+        } catch (Exception e) {
+            System.out.println("Error Search Menu: " + e.getMessage());
         }
         return list;
     }

@@ -149,6 +149,7 @@ public class FoodReservationServices {
             return "DELETE_ACCOUNT_FAILED: " + e.getMessage();
         }
     }
+
     @WebMethod(operationName = "addTable")
     public String addTable(
             @WebParam(name = "nomorMeja") int nomorMeja,
@@ -157,7 +158,7 @@ public class FoodReservationServices {
 
         try {
             // Memanggil class model Menu yang sudah pernah kita buat
-            com.foodreservation.model.Table newTable = new com.foodreservation.model.Table(nomorMeja,kapasitas, status);
+            com.foodreservation.model.Table newTable = new com.foodreservation.model.Table(nomorMeja, kapasitas, status);
             newTable.insertData();
             return "ADD_TABLE_SUCCESS";
         } catch (Exception e) {
@@ -177,7 +178,7 @@ public class FoodReservationServices {
             for (Object obj : listTable) {
                 com.foodreservation.model.Table t = (com.foodreservation.model.Table) obj;
                 // Format pemisah: id,nama,harga,kategori;
-                hasil += t.getIdMeja() + "," + t.getNomorMeja() + "," + t.getKapasitas() + "," + t.getStatus() + ";"; 
+                hasil += t.getIdMeja() + "," + t.getNomorMeja() + "," + t.getKapasitas() + "," + t.getStatus() + ";";
             }
 
             if (hasil.isEmpty()) {
@@ -215,6 +216,31 @@ public class FoodReservationServices {
             return "DELETE_TABLE_SUCCESS";
         } catch (Exception e) {
             return "DELETE_TABLE_FAILED: " + e.getMessage();
+        }
+    }
+
+    @WebMethod(operationName = "searchMenu")
+    public String searchMenu(
+            @WebParam(name = "keyword") String keyword,
+            @WebParam(name = "kategori") String kategori) {
+        try {
+            com.foodreservation.model.Menu menuModel = new com.foodreservation.model.Menu();
+            java.util.ArrayList<Object> listMenu = menuModel.searchData(keyword, kategori);
+
+            // Kita ubah list dari database menjadi format String panjang seperti viewMenu
+            String hasil = "";
+            for (Object obj : listMenu) {
+                com.foodreservation.model.Menu m = (com.foodreservation.model.Menu) obj;
+                // Format pemisah: id,nama,harga,kategori;
+                hasil += m.getIdMenu() + "," + m.getNamaMenu() + "," + m.getHarga() + "," + m.getKategori() + ";";
+            }
+
+            if (hasil.isEmpty()) {
+                return "KOSONG";
+            }
+            return hasil;
+        } catch (Exception e) {
+            return "ERROR: " + e.getMessage();
         }
     }
 }
