@@ -40,6 +40,12 @@
 <message name="cancelReservationResponse">
 <part name="parameters" element="tns:cancelReservationResponse"/>
 </message>
+<message name="getAllReservations">
+<part name="parameters" element="tns:getAllReservations"/>
+</message>
+<message name="getAllReservationsResponse">
+<part name="parameters" element="tns:getAllReservationsResponse"/>
+</message>
 <message name="checkoutOrder">
 <part name="parameters" element="tns:checkoutOrder"/>
 </message>
@@ -76,6 +82,10 @@
 <operation name="cancelReservation">
 <input wsam:Action="http://services.foodreservation.com/Reservation/cancelReservationRequest" message="tns:cancelReservation"/>
 <output wsam:Action="http://services.foodreservation.com/Reservation/cancelReservationResponse" message="tns:cancelReservationResponse"/>
+</operation>
+<operation name="getAllReservations">
+<input wsam:Action="http://services.foodreservation.com/Reservation/getAllReservationsRequest" message="tns:getAllReservations"/>
+<output wsam:Action="http://services.foodreservation.com/Reservation/getAllReservationsResponse" message="tns:getAllReservationsResponse"/>
 </operation>
 <operation name="checkoutOrder">
 <input wsam:Action="http://services.foodreservation.com/Reservation/checkoutOrderRequest" message="tns:checkoutOrder"/>
@@ -134,6 +144,15 @@
 </output>
 </operation>
 <operation name="cancelReservation">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="getAllReservations">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>

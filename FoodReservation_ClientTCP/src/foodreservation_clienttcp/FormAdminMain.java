@@ -157,7 +157,9 @@ public String usernameAktif;
 
     private void btnKelolaReservasiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKelolaReservasiActionPerformed
         // TODO add your handling code here:
-        
+        FormKelolaReservasi formRes = new FormKelolaReservasi(this.usernameAktif);
+        formRes.setVisible(true);
+        this.dispose();
     }//GEN-LAST:event_btnKelolaReservasiActionPerformed
 
     /**

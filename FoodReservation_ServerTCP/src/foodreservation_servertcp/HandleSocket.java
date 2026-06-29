@@ -271,6 +271,16 @@ public class HandleSocket extends Thread {
                     } catch (Exception e) {
                         sendChat("ERROR_SERVER_TCP");
                     }
+                }else if (command.equals("GET_ALL_RESERVASI")) {
+                    try {
+                        com.foodreservation.services.Reservation_Service service = new com.foodreservation.services.Reservation_Service();
+                        com.foodreservation.services.Reservation port = service.getReservationPort();
+                        
+                        String result = port.getAllReservations();
+                        sendChat(result);
+                    } catch (Exception e) { 
+                        sendChat("ERROR_SERVER_TCP"); 
+                    }
                 }
             } catch (Exception ex) {
                 parent.txtLog.append("Seorang client terputus.\n");

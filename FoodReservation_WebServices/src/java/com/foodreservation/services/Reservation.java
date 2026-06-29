@@ -82,4 +82,10 @@ public class Reservation {
         com.foodreservation.model.Reservation resModel = new com.foodreservation.model.Reservation();
         return resModel.updateStatusPesanan(idOrders, statusBaru);
     }
+    
+    @WebMethod(operationName = "getAllReservations")
+    public String getAllReservations() {
+        com.foodreservation.model.Reservation resModel = new com.foodreservation.model.Reservation();
+        return resModel.getAllReservations();
+    }
 }

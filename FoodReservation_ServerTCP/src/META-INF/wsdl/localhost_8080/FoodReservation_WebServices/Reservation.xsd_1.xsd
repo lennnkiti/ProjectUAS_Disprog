@@ -16,6 +16,10 @@
 
 <xs:element name="checkoutOrderResponse" type="tns:checkoutOrderResponse"/>
 
+<xs:element name="getAllReservations" type="tns:getAllReservations"/>
+
+<xs:element name="getAllReservationsResponse" type="tns:getAllReservationsResponse"/>
+
 <xs:element name="getAntreanDapur" type="tns:getAntreanDapur"/>
 
 <xs:element name="getAntreanDapurResponse" type="tns:getAntreanDapurResponse"/>
@@ -128,6 +132,16 @@
 </xs:complexType>
 
 <xs:complexType name="cekReservasiAktifResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="getAllReservations">
+<xs:sequence/>
+</xs:complexType>
+
+<xs:complexType name="getAllReservationsResponse">
 <xs:sequence>
 <xs:element name="return" type="xs:string" minOccurs="0"/>
 </xs:sequence>
