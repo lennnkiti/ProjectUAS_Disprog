@@ -23,6 +23,7 @@ public class FormLihatMenu extends javax.swing.JFrame {
     public FormLihatMenu(String username) {
         initComponents();
         this.usernameAktif = username;
+        tampilMenu("","Semua");
     }
 
     /**
@@ -40,6 +41,7 @@ public class FormLihatMenu extends javax.swing.JFrame {
         btnCari = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tDaftarMenu = new javax.swing.JTable();
+        btnKembali = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -78,11 +80,21 @@ public class FormLihatMenu extends javax.swing.JFrame {
         ));
         jScrollPane1.setViewportView(tDaftarMenu);
 
+        btnKembali.setText("Kembali ke Dashboard");
+        btnKembali.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnKembaliActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 476, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(319, Short.MAX_VALUE)
+                .addComponent(btnKembali)
+                .addContainerGap())
             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(layout.createSequentialGroup()
                     .addGap(12, 12, 12)
@@ -103,7 +115,10 @@ public class FormLihatMenu extends javax.swing.JFrame {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 379, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(330, Short.MAX_VALUE)
+                .addComponent(btnKembali)
+                .addGap(26, 26, 26))
             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(layout.createSequentialGroup()
                     .addGap(73, 73, 73)
@@ -143,6 +158,15 @@ public class FormLihatMenu extends javax.swing.JFrame {
         // Panggil method tampilMenu dengan filter tersebut
         tampilMenu(keyword, kategori);
     }//GEN-LAST:event_btnCariActionPerformed
+
+    private void btnKembaliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKembaliActionPerformed
+        // TODO add your handling code here:
+        int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(this, "Yakin ingin Kembali ke Dashboard?", "Kembali ke Dashboard", javax.swing.JOptionPane.YES_NO_OPTION);
+        if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
+            new FormCustomerMain(usernameAktif).setVisible(true);
+            this.dispose();
+        }
+    }//GEN-LAST:event_btnKembaliActionPerformed
     private void tampilMenu(String keyword, String kategori) {
         DefaultTableModel model = (DefaultTableModel) tDaftarMenu.getModel();
         model.setRowCount(0); // Bersihkan tabel sebelum diisi data baru
@@ -208,6 +232,7 @@ public class FormLihatMenu extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCari;
+    private javax.swing.JButton btnKembali;
     private javax.swing.JComboBox<String> cmbKategori;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JScrollPane jScrollPane1;

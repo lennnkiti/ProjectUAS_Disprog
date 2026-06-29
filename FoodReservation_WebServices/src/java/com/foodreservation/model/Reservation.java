@@ -18,6 +18,15 @@ public class Reservation extends MyModel {
     private String waktuReservasi; // Dikirim berwujud format String DATETIME YYYY-MM-DD HH:MM:SS
     private int jumlahTamu;
     private String statusReservasi; // 'Pending', 'Confirmed', 'Cancelled'
+    private String namaPemesan;
+    
+    public String getNamaPemesan() {
+        return namaPemesan;
+    }
+
+    public void setNamaPemesan(String namaPemesan) {
+        this.namaPemesan = namaPemesan;
+    }
 
     public int getIdReservasi() {
         return idReservasi;
@@ -105,4 +114,36 @@ public class Reservation extends MyModel {
 
     @Override
     public ArrayList<Object> viewListData() { return null; }
+    public String insertBooking(String username, String namaPemesan, String nomorMeja, String tanggal, String jam, String jumlahOrang) {
+        try {
+            // 1. Format gabungan tanggal dan jam (DATETIME)
+            String waktuRes = tanggal + " " + jam + ":00";
+            int noMeja = Integer.parseInt(nomorMeja);
+            int jmlTamu = Integer.parseInt(jumlahOrang);
+
+            // 2. Query Insert pakai trik Subquery
+            String q1 = "INSERT INTO reservations (idUser, idTables, waktuReservasi, jumlahTamu, statusReservasi, namaPemesan) "
+                      + "VALUES ((SELECT idUser FROM users WHERE username = ?), "
+                      + "(SELECT idTables FROM tables WHERE nomorMeja = ?), ?, ?, 'Menunggu', ?)";
+            
+            // Langsung pakai 'conn' bawaan dari MyModel!
+            PreparedStatement ps1 = conn.prepareStatement(q1);
+            ps1.setString(1, username);
+            ps1.setInt(2, noMeja);
+            ps1.setString(3, waktuRes);
+            ps1.setInt(4, jmlTamu);
+            ps1.setString(5, namaPemesan); // Sekarang index 5 ini ada pasangannya!
+            ps1.executeUpdate();
+
+            // 3. Update status meja menjadi Dipesan
+            String q2 = "UPDATE tables SET status = 'Dipesan' WHERE nomorMeja = ?";
+            PreparedStatement ps2 = conn.prepareStatement(q2);
+            ps2.setInt(1, noMeja);
+            ps2.executeUpdate();
+
+            return "SUCCESS";
+        } catch (Exception e) {
+            return "ERROR_DB_BOOKING: " + e.getMessage();
+        }
+    }
 }

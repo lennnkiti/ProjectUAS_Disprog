@@ -2,4 +2,12 @@
 <catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog" prefer="system">
     <system systemId="http://localhost:8080/FoodReservation_WebServices/FoodReservationServices?wsdl" uri="xml-resources/web-service-references/FoodReservationServices/wsdl/localhost_8080/FoodReservation_WebServices/FoodReservationServices.wsdl"/>
     <system systemId="http://localhost:8080/FoodReservation_WebServices/FoodReservationServices?xsd=1" uri="xml-resources/web-service-references/FoodReservationServices/wsdl/localhost_8080/FoodReservation_WebServices/FoodReservationServices.xsd_1.xsd"/>
+    <system systemId="http://localhost:8080/FoodReservation_WebServices/UserServices?wsdl" uri="xml-resources/web-service-references/UserServices/wsdl/localhost_8080/FoodReservation_WebServices/UserServices.wsdl"/>
+    <system systemId="http://localhost:8080/FoodReservation_WebServices/UserServices?xsd=1" uri="xml-resources/web-service-references/UserServices/wsdl/localhost_8080/FoodReservation_WebServices/UserServices.xsd_1.xsd"/>
+    <system systemId="http://localhost:8080/FoodReservation_WebServices/MenuServices?wsdl" uri="xml-resources/web-service-references/MenuServices/wsdl/localhost_8080/FoodReservation_WebServices/MenuServices.wsdl"/>
+    <system systemId="http://localhost:8080/FoodReservation_WebServices/MenuServices?xsd=1" uri="xml-resources/web-service-references/MenuServices/wsdl/localhost_8080/FoodReservation_WebServices/MenuServices.xsd_1.xsd"/>
+    <system systemId="http://localhost:8080/FoodReservation_WebServices/TableServices?wsdl" uri="xml-resources/web-service-references/TableServices/wsdl/localhost_8080/FoodReservation_WebServices/TableServices.wsdl"/>
+    <system systemId="http://localhost:8080/FoodReservation_WebServices/TableServices?xsd=1" uri="xml-resources/web-service-references/TableServices/wsdl/localhost_8080/FoodReservation_WebServices/TableServices.xsd_1.xsd"/>
+    <system systemId="http://localhost:8080/FoodReservation_WebServices/Reservation?wsdl" uri="xml-resources/web-service-references/Reservation/wsdl/localhost_8080/FoodReservation_WebServices/Reservation.wsdl"/>
+    <system systemId="http://localhost:8080/FoodReservation_WebServices/Reservation?xsd=1" uri="xml-resources/web-service-references/Reservation/wsdl/localhost_8080/FoodReservation_WebServices/Reservation.xsd_1.xsd"/>
 </catalog>

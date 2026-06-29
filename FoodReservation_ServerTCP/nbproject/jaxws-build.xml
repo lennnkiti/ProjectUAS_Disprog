@@ -16,22 +16,73 @@
             <classpath path="${libs.jaxws21.classpath}"/>
         </taskdef>
     </target>
-    <target name="wsimport-client-FoodReservationServices" depends="wsimport-init">
-        <mkdir dir="${build.generated.dir}/jax-wsCache/FoodReservationServices"/>
-        <property name="wsdl-FoodReservationServices" location="xml-resources/web-service-references/FoodReservationServices/wsdl/localhost_8080/FoodReservation_WebServices/FoodReservationServices.wsdl"/>
-        <wsimport sourcedestdir="${build.generated.dir}/jax-wsCache/FoodReservationServices" destdir="${build.generated.dir}/jax-wsCache/FoodReservationServices" wsdl="${wsdl-FoodReservationServices}" catalog="catalog.xml" encoding="${source.encoding}" extension="true" verbose="true" fork="false" wsdlLocation="http://localhost:8080/FoodReservation_WebServices/FoodReservationServices?wsdl" xnocompile="true" xendorsed="true">
-            <depends file="${wsdl-FoodReservationServices}"/>
-            <produces dir="${build.generated.dir}/jax-wsCache/FoodReservationServices"/>
+    <target name="wsimport-client-UserServices" depends="wsimport-init">
+        <mkdir dir="${build.generated.dir}/jax-wsCache/UserServices"/>
+        <property name="wsdl-UserServices" location="xml-resources/web-service-references/UserServices/wsdl/localhost_8080/FoodReservation_WebServices/UserServices.wsdl"/>
+        <wsimport sourcedestdir="${build.generated.dir}/jax-wsCache/UserServices" destdir="${build.generated.dir}/jax-wsCache/UserServices" wsdl="${wsdl-UserServices}" catalog="catalog.xml" encoding="${source.encoding}" extension="true" verbose="true" fork="false" wsdlLocation="http://localhost:8080/FoodReservation_WebServices/UserServices?wsdl" xnocompile="true" xendorsed="true">
+            <depends file="${wsdl-UserServices}"/>
+            <produces dir="${build.generated.dir}/jax-wsCache/UserServices"/>
         </wsimport>
         <copy todir="${build.generated.sources.dir}/jax-ws">
-            <fileset dir="${build.generated.dir}/jax-wsCache/FoodReservationServices">
+            <fileset dir="${build.generated.dir}/jax-wsCache/UserServices">
                 <include name="**/*.java"/>
             </fileset>
         </copy>
     </target>
-    <target name="wsimport-client-clean-FoodReservationServices" depends="-init-project">
-        <delete dir="${build.generated.dir}/jax-wsCache/FoodReservationServices"/>
+    <target name="wsimport-client-clean-UserServices" depends="-init-project">
+        <delete dir="${build.generated.dir}/jax-wsCache/UserServices"/>
         <delete dir="${build.generated.sources.dir}/jax-ws/com/foodreservation/services"/>
     </target>
-    <target name="wsimport-client-generate" depends="wsimport-client-FoodReservationServices"/>
+    <target name="wsimport-client-MenuServices" depends="wsimport-init">
+        <mkdir dir="${build.generated.dir}/jax-wsCache/MenuServices"/>
+        <property name="wsdl-MenuServices" location="xml-resources/web-service-references/MenuServices/wsdl/localhost_8080/FoodReservation_WebServices/MenuServices.wsdl"/>
+        <wsimport sourcedestdir="${build.generated.dir}/jax-wsCache/MenuServices" destdir="${build.generated.dir}/jax-wsCache/MenuServices" wsdl="${wsdl-MenuServices}" catalog="catalog.xml" encoding="${source.encoding}" extension="true" verbose="true" fork="false" wsdlLocation="http://localhost:8080/FoodReservation_WebServices/MenuServices?wsdl" xnocompile="true" xendorsed="true">
+            <depends file="${wsdl-MenuServices}"/>
+            <produces dir="${build.generated.dir}/jax-wsCache/MenuServices"/>
+        </wsimport>
+        <copy todir="${build.generated.sources.dir}/jax-ws">
+            <fileset dir="${build.generated.dir}/jax-wsCache/MenuServices">
+                <include name="**/*.java"/>
+            </fileset>
+        </copy>
+    </target>
+    <target name="wsimport-client-clean-MenuServices" depends="-init-project">
+        <delete dir="${build.generated.dir}/jax-wsCache/MenuServices"/>
+        <delete dir="${build.generated.sources.dir}/jax-ws/com/foodreservation/services"/>
+    </target>
+    <target name="wsimport-client-TableServices" depends="wsimport-init">
+        <mkdir dir="${build.generated.dir}/jax-wsCache/TableServices"/>
+        <property name="wsdl-TableServices" location="xml-resources/web-service-references/TableServices/wsdl/localhost_8080/FoodReservation_WebServices/TableServices.wsdl"/>
+        <wsimport sourcedestdir="${build.generated.dir}/jax-wsCache/TableServices" destdir="${build.generated.dir}/jax-wsCache/TableServices" wsdl="${wsdl-TableServices}" catalog="catalog.xml" encoding="${source.encoding}" extension="true" verbose="true" fork="false" wsdlLocation="http://localhost:8080/FoodReservation_WebServices/TableServices?wsdl" xnocompile="true" xendorsed="true">
+            <depends file="${wsdl-TableServices}"/>
+            <produces dir="${build.generated.dir}/jax-wsCache/TableServices"/>
+        </wsimport>
+        <copy todir="${build.generated.sources.dir}/jax-ws">
+            <fileset dir="${build.generated.dir}/jax-wsCache/TableServices">
+                <include name="**/*.java"/>
+            </fileset>
+        </copy>
+    </target>
+    <target name="wsimport-client-clean-TableServices" depends="-init-project">
+        <delete dir="${build.generated.dir}/jax-wsCache/TableServices"/>
+        <delete dir="${build.generated.sources.dir}/jax-ws/com/foodreservation/services"/>
+    </target>
+    <target name="wsimport-client-Reservation" depends="wsimport-init">
+        <mkdir dir="${build.generated.dir}/jax-wsCache/Reservation"/>
+        <property name="wsdl-Reservation" location="xml-resources/web-service-references/Reservation/wsdl/localhost_8080/FoodReservation_WebServices/Reservation.wsdl"/>
+        <wsimport sourcedestdir="${build.generated.dir}/jax-wsCache/Reservation" destdir="${build.generated.dir}/jax-wsCache/Reservation" wsdl="${wsdl-Reservation}" catalog="catalog.xml" encoding="${source.encoding}" extension="true" verbose="true" fork="false" wsdlLocation="http://localhost:8080/FoodReservation_WebServices/Reservation?wsdl" xnocompile="true" xendorsed="true">
+            <depends file="${wsdl-Reservation}"/>
+            <produces dir="${build.generated.dir}/jax-wsCache/Reservation"/>
+        </wsimport>
+        <copy todir="${build.generated.sources.dir}/jax-ws">
+            <fileset dir="${build.generated.dir}/jax-wsCache/Reservation">
+                <include name="**/*.java"/>
+            </fileset>
+        </copy>
+    </target>
+    <target name="wsimport-client-clean-Reservation" depends="-init-project">
+        <delete dir="${build.generated.dir}/jax-wsCache/Reservation"/>
+        <delete dir="${build.generated.sources.dir}/jax-ws/com/foodreservation/services"/>
+    </target>
+    <target name="wsimport-client-generate" depends="wsimport-client-UserServices, wsimport-client-MenuServices, wsimport-client-TableServices, wsimport-client-Reservation"/>
 </project>

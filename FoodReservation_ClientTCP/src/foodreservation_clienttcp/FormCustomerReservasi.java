@@ -4,18 +4,30 @@
  */
 package foodreservation_clienttcp;
 
+import java.io.BufferedReader;
+import java.io.DataOutputStream;
+import java.io.InputStreamReader;
+import java.net.Socket;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author Valent
  */
 public class FormCustomerReservasi extends javax.swing.JFrame {
+
     public String usernameAktif;
+
     /**
      * Creates new form FormPesanMeja
      */
     public FormCustomerReservasi(String username) {
         initComponents();
         this.usernameAktif = username;
+        javax.swing.JSpinner.DateEditor editor = new javax.swing.JSpinner.DateEditor(txtTanggal, "yyyy-MM-dd");
+        txtTanggal.setEditor(editor);
+        tampilMejaTersedia();
     }
 
     /**
@@ -31,7 +43,6 @@ public class FormCustomerReservasi extends javax.swing.JFrame {
         jTable1 = new javax.swing.JTable();
         jScrollPane1 = new javax.swing.JScrollPane();
         tMejaTersedia = new javax.swing.JTable();
-        jTextField1 = new javax.swing.JTextField();
         jLabel1 = new javax.swing.JLabel();
         txtNomorMejaDipilih = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
@@ -43,6 +54,7 @@ public class FormCustomerReservasi extends javax.swing.JFrame {
         txtNamaPemesan = new javax.swing.JTextField();
         btnBooking = new javax.swing.JButton();
         btnKembali = new javax.swing.JButton();
+        txtTanggal = new javax.swing.JSpinner();
 
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -61,15 +73,20 @@ public class FormCustomerReservasi extends javax.swing.JFrame {
 
         tMejaTersedia.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+                {null, null},
+                {null, null},
+                {null, null},
+                {null, null}
             },
             new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+                "Nomor Meja", "Kapasitas"
             }
         ));
+        tMejaTersedia.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tMejaTersediaMouseClicked(evt);
+            }
+        });
         jScrollPane1.setViewportView(tMejaTersedia);
 
         jLabel1.setText("Tanggal :");
@@ -82,11 +99,16 @@ public class FormCustomerReservasi extends javax.swing.JFrame {
 
         jLabel4.setText("Jam : ");
 
-        cmbJam.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cmbJam.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "10:00", "10:15", "10:30", "10:45", "11:00", "11:15", "11:30", "11:45", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00", "14:15", "14:30", "14:45", "15:00", "15:15", "15:30", "15:45", "16:00", "16:15", "16:30", "16:45", "17:00", "17:15", "17:30", "17:45", "18:00", "18:15", "18:30", "18:45", "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:15", "21:30", "21:45", "22:00" }));
 
         jLabel5.setText("Meja Dipilih : ");
 
         btnBooking.setText("BOOKING");
+        btnBooking.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnBookingActionPerformed(evt);
+            }
+        });
 
         btnKembali.setText("KEMBALI");
         btnKembali.addActionListener(new java.awt.event.ActionListener() {
@@ -94,6 +116,8 @@ public class FormCustomerReservasi extends javax.swing.JFrame {
                 btnKembaliActionPerformed(evt);
             }
         });
+
+        txtTanggal.setModel(new javax.swing.SpinnerDateModel());
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -106,30 +130,31 @@ public class FormCustomerReservasi extends javax.swing.JFrame {
                         .addComponent(btnKembali)
                         .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                     .addGroup(layout.createSequentialGroup()
+                        .addGap(0, 60, Short.MAX_VALUE)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                 .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                                     .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 57, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                     .addComponent(cmbJam, javax.swing.GroupLayout.PREFERRED_SIZE, 163, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                                     .addGroup(layout.createSequentialGroup()
                                         .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 57, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 163, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addComponent(txtTanggal))
                                     .addGroup(layout.createSequentialGroup()
                                         .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 57, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                         .addComponent(txtNamaPemesan, javax.swing.GroupLayout.PREFERRED_SIZE, 163, javax.swing.GroupLayout.PREFERRED_SIZE))))
                             .addGroup(layout.createSequentialGroup()
-                                .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(txtJumlahOrang, javax.swing.GroupLayout.PREFERRED_SIZE, 163, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                                .addComponent(jLabel5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(txtNomorMejaDipilih, javax.swing.GroupLayout.PREFERRED_SIZE, 163, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addGap(334, 334, 334))))
+                        .addGap(412, 412, 412))))
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
@@ -147,18 +172,18 @@ public class FormCustomerReservasi extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel2)
                     .addComponent(txtNamaPemesan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel1))
                 .addGap(9, 9, 9)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1)
+                    .addComponent(txtTanggal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(6, 6, 6)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel4)
                     .addComponent(cmbJam, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel3)
-                    .addComponent(txtJumlahOrang, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtJumlahOrang, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel3))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel5)
@@ -177,7 +202,102 @@ public class FormCustomerReservasi extends javax.swing.JFrame {
 
     private void btnKembaliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKembaliActionPerformed
         // TODO add your handling code here:
+        int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(this, "Yakin ingin Kembali ke Dashboard?", "Kembali ke Dashboard", javax.swing.JOptionPane.YES_NO_OPTION);
+        if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
+            new FormCustomerMain(usernameAktif).setVisible(true);
+            this.dispose();
+        }
     }//GEN-LAST:event_btnKembaliActionPerformed
+
+    private void btnBookingActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBookingActionPerformed
+        // TODO add your handling code here:
+       // 1. Ambil nilai dari UI
+       String namaPemesan = txtNamaPemesan.getText(); 
+        String nomorMeja = txtNomorMejaDipilih.getText();
+        String jumlahOrang = txtJumlahOrang.getText();
+        
+        // Ambil jam langsung dari 1 combo box yang kamu buat
+        String jam = cmbJam.getSelectedItem().toString(); 
+        
+        // Ambil tanggal dari JSpinner dan paksa formatnya jadi YYYY-MM-DD
+        java.util.Date tgl = (java.util.Date) txtTanggal.getValue();
+        String tanggal = new java.text.SimpleDateFormat("yyyy-MM-dd").format(tgl);
+
+        // 2. Validasi: Jangan sampai Customer nekat booking tanpa milih meja
+        if(nomorMeja.isEmpty() || jumlahOrang.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Mohon pilih meja dari tabel dan isi jumlah orang!");
+            return;
+        }
+
+        // 3. Kirim Data ke Server TCP
+        try {
+            java.net.Socket socket = new java.net.Socket("localhost", 12345);
+            java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
+            java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
+
+            // Payload baru nambah namaPemesan
+            String payload = "BOOKING;" + usernameAktif + ";" + namaPemesan + ";" + nomorMeja + ";" + tanggal + ";" + jam + ";" + jumlahOrang;
+            out.writeBytes(payload + "\n");
+            
+            String response = in.readLine();
+            
+            // 4. Tangani Balasan dari Server
+            if(response.equals("SUCCESS")) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Reservasi Berhasil! Meja telah diamankan.");
+                tampilMejaTersedia(); // Panggil method ini biar tabel otomatis me-refresh dan meja yang dipesan hilang
+                txtNomorMejaDipilih.setText("");
+                txtJumlahOrang.setText("");
+            } else {
+                javax.swing.JOptionPane.showMessageDialog(this, "Yah, Gagal Booking:\n" + response);
+            }
+            socket.close();
+        } catch (Exception e) {
+             javax.swing.JOptionPane.showMessageDialog(this, "Error koneksi Client: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btnBookingActionPerformed
+
+    private void tMejaTersediaMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tMejaTersediaMouseClicked
+        // TODO add your handling code here:
+        int baris = tMejaTersedia.getSelectedRow();
+        if (baris != -1) {
+            // Kolom indeks 0 sekarang adalah Nomor Meja, beralih dari ID database
+            String nomorMeja = tMejaTersedia.getValueAt(baris, 0).toString();
+            
+            // Set teks ke textfield Meja Dipilih kamu (sesuaikan nama variabelnya)
+            txtNomorMejaDipilih.setText(nomorMeja); 
+        }
+    }//GEN-LAST:event_tMejaTersediaMouseClicked
+   private void tampilMejaTersedia() {
+        DefaultTableModel model = (DefaultTableModel) tMejaTersedia.getModel();
+        model.setRowCount(0); // Bersihkan tabel
+
+        try {
+            Socket socket = new Socket("localhost", 12345);
+            DataOutputStream out = new DataOutputStream(socket.getOutputStream());
+            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+
+            // Minta data semua meja dari server
+            out.writeBytes("VIEW_TABLE\n");
+            String response = in.readLine();
+
+            if (response != null && !response.equals("KOSONG") && !response.startsWith("ERROR")) {
+                String[] baris = response.split(";");
+                for (String b : baris) {
+                    String[] kolom = b.split(","); // Format: idMeja, nomorMeja, kapasitas, status
+                    
+                    // Filter: Hanya masukkan yang statusnya "Tersedia"
+                    if (kolom.length >= 4 && kolom[3].equals("Tersedia")) {
+                        // Kita buat array baru berisi Nomor Meja (kolom[1]) dan Kapasitas (kolom[2])
+                        String[] dataTampil = { kolom[1], kolom[2] };
+                        model.addRow(dataTampil); 
+                    }
+                }
+            }
+            socket.close();
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Gagal memuat meja: " + e.getMessage());
+        }
+    }
 
     /**
      * @param args the command line arguments
@@ -227,10 +347,10 @@ public class FormCustomerReservasi extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JTable jTable1;
-    private javax.swing.JTextField jTextField1;
     private javax.swing.JTable tMejaTersedia;
     private javax.swing.JTextField txtJumlahOrang;
     private javax.swing.JTextField txtNamaPemesan;
     private javax.swing.JTextField txtNomorMejaDipilih;
+    private javax.swing.JSpinner txtTanggal;
     // End of variables declaration//GEN-END:variables
 }
