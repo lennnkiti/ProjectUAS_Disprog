@@ -43,6 +43,7 @@ public class FormCustomerMain extends javax.swing.JFrame {
         jLabel3 = new javax.swing.JLabel();
         btnLihatMenu = new javax.swing.JButton();
         btnPesanMeja = new javax.swing.JButton();
+        btnHistory = new javax.swing.JButton();
 
         jTextField1.setText("jTextField1");
 
@@ -73,6 +74,13 @@ public class FormCustomerMain extends javax.swing.JFrame {
             }
         });
 
+        btnHistory.setText("History");
+        btnHistory.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnHistoryActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -93,6 +101,8 @@ public class FormCustomerMain extends javax.swing.JFrame {
                 .addComponent(btnLihatMenu)
                 .addGap(78, 78, 78)
                 .addComponent(btnPesanMeja)
+                .addGap(86, 86, 86)
+                .addComponent(btnHistory)
                 .addGap(0, 0, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -107,7 +117,8 @@ public class FormCustomerMain extends javax.swing.JFrame {
                 .addGap(88, 88, 88)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnLihatMenu)
-                    .addComponent(btnPesanMeja))
+                    .addComponent(btnPesanMeja)
+                    .addComponent(btnHistory))
                 .addContainerGap(488, Short.MAX_VALUE))
         );
 
@@ -130,10 +141,39 @@ public class FormCustomerMain extends javax.swing.JFrame {
 
     private void btnPesanMejaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPesanMejaActionPerformed
         // TODO add your handling code here:
-        FormCustomerReservasi formReservasi = new FormCustomerReservasi(this.usernameAktif);
-        formReservasi.setVisible(true);
-        this.dispose();
+        try {
+            java.net.Socket socket = new java.net.Socket("localhost", 12345);
+            java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
+            java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
+
+            // Tanya server: Apakah user ini punya reservasi gantung?
+            out.writeBytes("CEK_RESERVASI;" + usernameAktif + "\n");
+            String response = in.readLine();
+            
+            if (response.startsWith("ADA")) {
+                // Langsung lempar ke halaman pesan makan
+                String[] parts = response.split(";");
+                int idRes = Integer.parseInt(parts[1]);
+                
+                javax.swing.JOptionPane.showMessageDialog(this, "Anda masih memiliki reservasi aktif! Melanjutkan ke pesanan menu...");
+                new FormPesanMenu(idRes, usernameAktif).setVisible(true);
+            } else {
+                // Lempar ke halaman pesan meja baru
+                new FormCustomerReservasi(usernameAktif).setVisible(true);
+            }
+            
+            this.dispose(); // Tutup dashboard
+            socket.close();
+        } catch (Exception e) {
+             javax.swing.JOptionPane.showMessageDialog(this, "Error koneksi: " + e.getMessage());
+        }
     }//GEN-LAST:event_btnPesanMejaActionPerformed
+
+    private void btnHistoryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHistoryActionPerformed
+        // TODO add your handling code here:
+        new FormHistoryReservasi(usernameAktif).setVisible(true);
+        this.dispose(); // Tutup dashboard utama
+    }//GEN-LAST:event_btnHistoryActionPerformed
 
 /**
  * @param args the command line arguments
@@ -183,6 +223,7 @@ public static void main(String args[]) {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnHistory;
     private javax.swing.JButton btnLihatMenu;
     private javax.swing.JButton btnPesanMeja;
     private javax.swing.JButton btnProfil;

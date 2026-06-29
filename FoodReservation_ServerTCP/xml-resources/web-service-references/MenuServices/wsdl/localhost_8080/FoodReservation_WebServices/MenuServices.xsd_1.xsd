@@ -8,6 +8,10 @@
 
 <xs:element name="deleteMenuResponse" type="tns:deleteMenuResponse"/>
 
+<xs:element name="getDaftarMenu" type="tns:getDaftarMenu"/>
+
+<xs:element name="getDaftarMenuResponse" type="tns:getDaftarMenuResponse"/>
+
 <xs:element name="hello" type="tns:hello"/>
 
 <xs:element name="helloResponse" type="tns:helloResponse"/>
@@ -97,6 +101,16 @@
 </xs:complexType>
 
 <xs:complexType name="helloResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="getDaftarMenu">
+<xs:sequence/>
+</xs:complexType>
+
+<xs:complexType name="getDaftarMenuResponse">
 <xs:sequence>
 <xs:element name="return" type="xs:string" minOccurs="0"/>
 </xs:sequence>

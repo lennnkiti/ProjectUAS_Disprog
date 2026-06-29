@@ -73,13 +73,13 @@ public class FormCustomerReservasi extends javax.swing.JFrame {
 
         tMejaTersedia.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null},
-                {null, null},
-                {null, null},
-                {null, null}
+                {null, null, null},
+                {null, null, null},
+                {null, null, null},
+                {null, null, null}
             },
             new String [] {
-                "Nomor Meja", "Kapasitas"
+                "Nomor Meja", "Kapasitas", "Status"
             }
         ));
         tMejaTersedia.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -211,48 +211,46 @@ public class FormCustomerReservasi extends javax.swing.JFrame {
 
     private void btnBookingActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBookingActionPerformed
         // TODO add your handling code here:
-       // 1. Ambil nilai dari UI
-       String namaPemesan = txtNamaPemesan.getText(); 
-        String nomorMeja = txtNomorMejaDipilih.getText();
+       String namaPemesan = txtNamaPemesan.getText();
         String jumlahOrang = txtJumlahOrang.getText();
-        
-        // Ambil jam langsung dari 1 combo box yang kamu buat
         String jam = cmbJam.getSelectedItem().toString(); 
         
-        // Ambil tanggal dari JSpinner dan paksa formatnya jadi YYYY-MM-DD
         java.util.Date tgl = (java.util.Date) txtTanggal.getValue();
         String tanggal = new java.text.SimpleDateFormat("yyyy-MM-dd").format(tgl);
 
-        // 2. Validasi: Jangan sampai Customer nekat booking tanpa milih meja
-        if(nomorMeja.isEmpty() || jumlahOrang.isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Mohon pilih meja dari tabel dan isi jumlah orang!");
+        if(namaPemesan.isEmpty() || jumlahOrang.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Mohon isi Nama Pemesan dan Jumlah Orang!");
             return;
         }
 
-        // 3. Kirim Data ke Server TCP
         try {
             java.net.Socket socket = new java.net.Socket("localhost", 12345);
             java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
             java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
 
-            // Payload baru nambah namaPemesan
-            String payload = "BOOKING;" + usernameAktif + ";" + namaPemesan + ";" + nomorMeja + ";" + tanggal + ";" + jam + ";" + jumlahOrang;
+            // Payload kirim: BOOKING;username;namaPemesan;tanggal;jam;jumlahOrang
+            String payload = "BOOKING;" + usernameAktif + ";" + namaPemesan + ";" + tanggal + ";" + jam + ";" + jumlahOrang;
             out.writeBytes(payload + "\n");
             
             String response = in.readLine();
+            String[] parts = response.split(";");
             
-            // 4. Tangani Balasan dari Server
-            if(response.equals("SUCCESS")) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Reservasi Berhasil! Meja telah diamankan.");
-                tampilMejaTersedia(); // Panggil method ini biar tabel otomatis me-refresh dan meja yang dipesan hilang
-                txtNomorMejaDipilih.setText("");
-                txtJumlahOrang.setText("");
+            if(parts[0].equals("SUCCESS")) {
+                int idReservasi = Integer.parseInt(parts[1]); 
+                String nomorMejaDapat = parts[2];
+
+                javax.swing.JOptionPane.showMessageDialog(this, "🎉 Berhasil! Anda otomatis mendapatkan Meja Nomor: " + nomorMejaDapat);
+                
+                new FormPesanMenu(idReservasi, usernameAktif).setVisible(true);
+                this.dispose(); 
+            } else if(parts[0].equals("ERROR_FULL")) {
+                javax.swing.JOptionPane.showMessageDialog(this, parts[1]); // Pesan jika meja penuh
             } else {
-                javax.swing.JOptionPane.showMessageDialog(this, "Yah, Gagal Booking:\n" + response);
+                javax.swing.JOptionPane.showMessageDialog(this, "Gagal Booking:\n" + response);
             }
             socket.close();
         } catch (Exception e) {
-             javax.swing.JOptionPane.showMessageDialog(this, "Error koneksi Client: " + e.getMessage());
+             javax.swing.JOptionPane.showMessageDialog(this, "Error: " + e.getMessage());
         }
     }//GEN-LAST:event_btnBookingActionPerformed
 
@@ -288,7 +286,7 @@ public class FormCustomerReservasi extends javax.swing.JFrame {
                     // Filter: Hanya masukkan yang statusnya "Tersedia"
                     if (kolom.length >= 4 && kolom[3].equals("Tersedia")) {
                         // Kita buat array baru berisi Nomor Meja (kolom[1]) dan Kapasitas (kolom[2])
-                        String[] dataTampil = { kolom[1], kolom[2] };
+                        String[] dataTampil = { kolom[1], kolom[2], kolom[3] };
                         model.addRow(dataTampil); 
                     }
                 }

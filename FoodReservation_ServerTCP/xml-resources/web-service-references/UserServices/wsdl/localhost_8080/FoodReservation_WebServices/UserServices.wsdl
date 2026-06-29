@@ -10,23 +10,17 @@
 <message name="registerResponse">
 <part name="parameters" element="tns:registerResponse"/>
 </message>
-<message name="login">
-<part name="parameters" element="tns:login"/>
-</message>
-<message name="loginResponse">
-<part name="parameters" element="tns:loginResponse"/>
-</message>
 <message name="hello">
 <part name="parameters" element="tns:hello"/>
 </message>
 <message name="helloResponse">
 <part name="parameters" element="tns:helloResponse"/>
 </message>
-<message name="updateProfile">
-<part name="parameters" element="tns:updateProfile"/>
+<message name="login">
+<part name="parameters" element="tns:login"/>
 </message>
-<message name="updateProfileResponse">
-<part name="parameters" element="tns:updateProfileResponse"/>
+<message name="loginResponse">
+<part name="parameters" element="tns:loginResponse"/>
 </message>
 <message name="getProfile">
 <part name="parameters" element="tns:getProfile"/>
@@ -40,22 +34,24 @@
 <message name="deleteAccountResponse">
 <part name="parameters" element="tns:deleteAccountResponse"/>
 </message>
+<message name="updateProfile">
+<part name="parameters" element="tns:updateProfile"/>
+</message>
+<message name="updateProfileResponse">
+<part name="parameters" element="tns:updateProfileResponse"/>
+</message>
 <portType name="UserServices">
 <operation name="register">
 <input wsam:Action="http://services.foodreservation.com/UserServices/registerRequest" message="tns:register"/>
 <output wsam:Action="http://services.foodreservation.com/UserServices/registerResponse" message="tns:registerResponse"/>
 </operation>
-<operation name="login">
-<input wsam:Action="http://services.foodreservation.com/UserServices/loginRequest" message="tns:login"/>
-<output wsam:Action="http://services.foodreservation.com/UserServices/loginResponse" message="tns:loginResponse"/>
-</operation>
 <operation name="hello">
 <input wsam:Action="http://services.foodreservation.com/UserServices/helloRequest" message="tns:hello"/>
 <output wsam:Action="http://services.foodreservation.com/UserServices/helloResponse" message="tns:helloResponse"/>
 </operation>
-<operation name="updateProfile">
-<input wsam:Action="http://services.foodreservation.com/UserServices/updateProfileRequest" message="tns:updateProfile"/>
-<output wsam:Action="http://services.foodreservation.com/UserServices/updateProfileResponse" message="tns:updateProfileResponse"/>
+<operation name="login">
+<input wsam:Action="http://services.foodreservation.com/UserServices/loginRequest" message="tns:login"/>
+<output wsam:Action="http://services.foodreservation.com/UserServices/loginResponse" message="tns:loginResponse"/>
 </operation>
 <operation name="getProfile">
 <input wsam:Action="http://services.foodreservation.com/UserServices/getProfileRequest" message="tns:getProfile"/>
@@ -64,6 +60,10 @@
 <operation name="deleteAccount">
 <input wsam:Action="http://services.foodreservation.com/UserServices/deleteAccountRequest" message="tns:deleteAccount"/>
 <output wsam:Action="http://services.foodreservation.com/UserServices/deleteAccountResponse" message="tns:deleteAccountResponse"/>
+</operation>
+<operation name="updateProfile">
+<input wsam:Action="http://services.foodreservation.com/UserServices/updateProfileRequest" message="tns:updateProfile"/>
+<output wsam:Action="http://services.foodreservation.com/UserServices/updateProfileResponse" message="tns:updateProfileResponse"/>
 </operation>
 </portType>
 <binding name="UserServicesPortBinding" type="tns:UserServices">
@@ -77,15 +77,6 @@
 <soap:body use="literal"/>
 </output>
 </operation>
-<operation name="login">
-<soap:operation soapAction=""/>
-<input>
-<soap:body use="literal"/>
-</input>
-<output>
-<soap:body use="literal"/>
-</output>
-</operation>
 <operation name="hello">
 <soap:operation soapAction=""/>
 <input>
@@ -95,7 +86,7 @@
 <soap:body use="literal"/>
 </output>
 </operation>
-<operation name="updateProfile">
+<operation name="login">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>
@@ -114,6 +105,15 @@
 </output>
 </operation>
 <operation name="deleteAccount">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="updateProfile">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>

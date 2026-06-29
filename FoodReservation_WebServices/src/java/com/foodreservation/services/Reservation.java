@@ -25,18 +25,61 @@ public class Reservation {
     public String hello(@WebParam(name = "name") String txt) {
         return "Hello " + txt + " !";
     }
- 
+
     @WebMethod(operationName = "addReservation")
     public String addReservation(
             @WebParam(name = "username") String username,
             @WebParam(name = "namaPemesan") String namaPemesan,
-            @WebParam(name = "nomorMeja") String nomorMeja,
-            @WebParam(name = "tanggal") String tanggal, 
+            @WebParam(name = "tanggal") String tanggal,
             @WebParam(name = "jam") String jam,
             @WebParam(name = "jumlahOrang") String jumlahOrang) {
-        
+
         // Panggil model yang barusan kita buat
         com.foodreservation.model.Reservation resModel = new com.foodreservation.model.Reservation();
-        return resModel.insertBooking(username, namaPemesan, nomorMeja, tanggal, jam, jumlahOrang);
+        return resModel.insertBooking(username, namaPemesan, tanggal, jam, jumlahOrang);
+    }
+
+    @WebMethod(operationName = "checkoutOrder")
+    public String checkoutOrder(
+            @WebParam(name = "idReservasi") String idReservasi,
+            @WebParam(name = "totalHarga") String totalHarga,
+            @WebParam(name = "detailItems") String detailItems) {
+
+        com.foodreservation.model.Reservation resModel = new com.foodreservation.model.Reservation();
+        return resModel.insertOrder(idReservasi, totalHarga, detailItems);
+    }
+
+    @WebMethod(operationName = "cekReservasiAktif")
+    public String cekReservasiAktif(@WebParam(name = "username") String username) {
+        com.foodreservation.model.Reservation resModel = new com.foodreservation.model.Reservation();
+        return resModel.cekReservasiAktif(username);
+    }
+
+    @WebMethod(operationName = "cancelReservation")
+    public String cancelReservation(@WebParam(name = "idReservasi") String idReservasi) {
+        com.foodreservation.model.Reservation resModel = new com.foodreservation.model.Reservation();
+        return resModel.cancelReservation(idReservasi);
+    }
+
+    @WebMethod(operationName = "getHistoryReservasi")
+    public String getHistoryReservasi(@WebParam(name = "username") String username) {
+        com.foodreservation.model.Reservation resModel = new com.foodreservation.model.Reservation();
+        return resModel.getHistoryReservasi(username);
+    }
+    
+    
+    @WebMethod(operationName = "getAntreanDapur")
+    public String getAntreanDapur() {
+        com.foodreservation.model.Reservation resModel = new com.foodreservation.model.Reservation();
+        return resModel.getAntreanDapur();
+    }
+
+    @WebMethod(operationName = "updateStatusPesanan")
+    public String updateStatusPesanan(
+            @WebParam(name = "idOrders") String idOrders, 
+            @WebParam(name = "statusBaru") String statusBaru) {
+        
+        com.foodreservation.model.Reservation resModel = new com.foodreservation.model.Reservation();
+        return resModel.updateStatusPesanan(idOrders, statusBaru);
     }
 }

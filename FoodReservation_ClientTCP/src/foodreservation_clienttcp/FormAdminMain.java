@@ -30,10 +30,11 @@ public String usernameAktif;
 
         btnKelolaMeja = new javax.swing.JButton();
         btnKelolaMenu = new javax.swing.JButton();
-        btnKelolaReservasi = new javax.swing.JButton();
+        btnKelolaOrder = new javax.swing.JButton();
         btnLogout = new javax.swing.JButton();
         lblNama = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
+        btnKelolaReservasi = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -51,10 +52,10 @@ public String usernameAktif;
             }
         });
 
-        btnKelolaReservasi.setText("Kelola Reservasi");
-        btnKelolaReservasi.addActionListener(new java.awt.event.ActionListener() {
+        btnKelolaOrder.setText("Kelola Order");
+        btnKelolaOrder.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnKelolaReservasiActionPerformed(evt);
+                btnKelolaOrderActionPerformed(evt);
             }
         });
 
@@ -69,29 +70,38 @@ public String usernameAktif;
 
         jLabel2.setText("Selamat Datang,");
 
+        btnKelolaReservasi.setText("Kelola Reservasi");
+        btnKelolaReservasi.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnKelolaReservasiActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
+                .addGap(39, 39, 39)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(btnLogout))
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(39, 39, 39)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                             .addGroup(layout.createSequentialGroup()
                                 .addComponent(btnKelolaMeja)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnKelolaReservasi)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(btnKelolaMenu)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(btnKelolaReservasi))
+                                .addComponent(btnKelolaOrder))
                             .addGroup(layout.createSequentialGroup()
                                 .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(lblNama, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addGap(0, 38, Short.MAX_VALUE)))
+                        .addGap(0, 0, Short.MAX_VALUE)))
                 .addContainerGap())
         );
         layout.setVerticalGroup(
@@ -105,6 +115,7 @@ public String usernameAktif;
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnKelolaMeja)
                     .addComponent(btnKelolaMenu)
+                    .addComponent(btnKelolaOrder)
                     .addComponent(btnKelolaReservasi))
                 .addGap(32, 32, 32)
                 .addComponent(btnLogout)
@@ -128,9 +139,12 @@ public String usernameAktif;
         this.dispose();
     }//GEN-LAST:event_btnKelolaMenuActionPerformed
 
-    private void btnKelolaReservasiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKelolaReservasiActionPerformed
+    private void btnKelolaOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKelolaOrderActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_btnKelolaReservasiActionPerformed
+        FormKelolaOrder formOrder = new FormKelolaOrder(this.usernameAktif);
+        formOrder.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnKelolaOrderActionPerformed
 
     private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
         // TODO add your handling code here:
@@ -140,6 +154,11 @@ public String usernameAktif;
             this.dispose();
         }
     }//GEN-LAST:event_btnLogoutActionPerformed
+
+    private void btnKelolaReservasiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKelolaReservasiActionPerformed
+        // TODO add your handling code here:
+        
+    }//GEN-LAST:event_btnKelolaReservasiActionPerformed
 
     /**
      * @param args the command line arguments
@@ -179,6 +198,7 @@ public String usernameAktif;
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnKelolaMeja;
     private javax.swing.JButton btnKelolaMenu;
+    private javax.swing.JButton btnKelolaOrder;
     private javax.swing.JButton btnKelolaReservasi;
     private javax.swing.JButton btnLogout;
     private javax.swing.JLabel jLabel2;

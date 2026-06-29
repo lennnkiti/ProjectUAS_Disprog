@@ -50,6 +50,8 @@
               <Component id="btnLihatMenu" min="-2" max="-2" attributes="0"/>
               <EmptySpace min="-2" pref="78" max="-2" attributes="0"/>
               <Component id="btnPesanMeja" min="-2" max="-2" attributes="0"/>
+              <EmptySpace min="-2" pref="86" max="-2" attributes="0"/>
+              <Component id="btnHistory" min="-2" max="-2" attributes="0"/>
               <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
           </Group>
       </Group>
@@ -68,6 +70,7 @@
               <Group type="103" groupAlignment="3" attributes="0">
                   <Component id="btnLihatMenu" alignment="3" min="-2" max="-2" attributes="0"/>
                   <Component id="btnPesanMeja" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="btnHistory" alignment="3" min="-2" max="-2" attributes="0"/>
               </Group>
               <EmptySpace pref="488" max="32767" attributes="0"/>
           </Group>
@@ -107,6 +110,14 @@
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnPesanMejaActionPerformed"/>
+      </Events>
+    </Component>
+    <Component class="javax.swing.JButton" name="btnHistory">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="History"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnHistoryActionPerformed"/>
       </Events>
     </Component>
   </SubComponents>

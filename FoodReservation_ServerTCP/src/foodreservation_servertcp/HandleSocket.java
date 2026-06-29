@@ -183,8 +183,90 @@ public class HandleSocket extends Thread {
                         com.foodreservation.services.Reservation_Service service = new com.foodreservation.services.Reservation_Service();
                         com.foodreservation.services.Reservation port = service.getReservationPort();
 
-                        // data[1]=username, data[2]=nomorMeja, data[3]=tanggal, data[4]=jam, data[5]=jumlahOrang
-                        String result = port.addReservation(data[1], data[2], data[3], data[4], data[5], data[6]);
+                        // SINKRONISASI 5 PARAMETER:
+                        // data[1] = username
+                        // data[2] = namaPemesan
+                        // data[3] = tanggal
+                        // data[4] = jam
+                        // data[5] = jumlahOrang
+                        // (data[6] dihapus karena nomorMeja sudah otomatis diurus database!)
+                        String result = port.addReservation(data[1], data[2], data[3], data[4], data[5]);
+                        sendChat(result);
+                    } catch (Exception e) {
+                        sendChat("ERROR_SERVER_TCP");
+                    }
+                } else if (command.equals("CHECKOUT")) {
+                    try {
+                        com.foodreservation.services.Reservation_Service service = new com.foodreservation.services.Reservation_Service();
+                        com.foodreservation.services.Reservation port = service.getReservationPort();
+
+                        // data[1]=idReservasi, data[2]=totalHarga, data[3]=detailItems(teks panjang)
+                        String result = port.checkoutOrder(data[1], data[2], data[3]);
+                        sendChat(result);
+                    } catch (Exception e) {
+                        sendChat("ERROR_SERVER_TCP: " + e.getMessage());
+                    }
+                } else if (command.equals("CEK_RESERVASI")) {
+                    try {
+                        com.foodreservation.services.Reservation_Service service = new com.foodreservation.services.Reservation_Service();
+                        com.foodreservation.services.Reservation port = service.getReservationPort();
+
+                        // data[1] = username
+                        sendChat(port.cekReservasiAktif(data[1]));
+                    } catch (Exception e) {
+                        sendChat("ERROR_SERVER_TCP");
+                    }
+                } else if (command.equals("BOOKING")) {
+                    try {
+                        com.foodreservation.services.Reservation_Service service = new com.foodreservation.services.Reservation_Service();
+                        com.foodreservation.services.Reservation port = service.getReservationPort();
+
+                        // Kirim 5 parameter tanpa nomor meja karena sudah otomatis diatur DB
+                        // data[1]=username, data[2]=namaPemesan, data[3]=tanggal, data[4]=jam, data[5]=jumlahOrang
+                        String result = port.addReservation(data[1], data[2], data[3], data[4], data[5]);
+                        sendChat(result);
+                    } catch (Exception e) {
+                        sendChat("ERROR_SERVER_TCP");
+                    }
+                } else if (command.equals("CANCEL_RESERVASI")) {
+                    try {
+                        com.foodreservation.services.Reservation_Service service = new com.foodreservation.services.Reservation_Service();
+                        com.foodreservation.services.Reservation port = service.getReservationPort();
+
+                        // data[1] = idReservasi
+                        String result = port.cancelReservation(data[1]);
+                        sendChat(result);
+                    } catch (Exception e) {
+                        sendChat("ERROR_SERVER_TCP");
+                    }
+                } else if (command.equals("HISTORY_RESERVASI")) {
+                    try {
+                        com.foodreservation.services.Reservation_Service service = new com.foodreservation.services.Reservation_Service();
+                        com.foodreservation.services.Reservation port = service.getReservationPort();
+
+                        // data[1] = username
+                        String result = port.getHistoryReservasi(data[1]);
+                        sendChat(result);
+                    } catch (Exception e) {
+                        sendChat("ERROR_SERVER_TCP");
+                    }
+                } else if (command.equals("GET_ANTREAN")) {
+                    try {
+                        com.foodreservation.services.Reservation_Service service = new com.foodreservation.services.Reservation_Service();
+                        com.foodreservation.services.Reservation port = service.getReservationPort();
+
+                        String result = port.getAntreanDapur();
+                        sendChat(result);
+                    } catch (Exception e) {
+                        sendChat("ERROR_SERVER_TCP");
+                    }
+                } else if (command.equals("UPDATE_STATUS_PESANAN")) {
+                    try {
+                        com.foodreservation.services.Reservation_Service service = new com.foodreservation.services.Reservation_Service();
+                        com.foodreservation.services.Reservation port = service.getReservationPort();
+
+                        // data[1] = idOrders, data[2] = statusBaru
+                        String result = port.updateStatusPesanan(data[1], data[2]);
                         sendChat(result);
                     } catch (Exception e) {
                         sendChat("ERROR_SERVER_TCP");

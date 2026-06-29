@@ -24,20 +24,22 @@
     <DimensionLayout dim="0">
       <Group type="103" groupAlignment="0" attributes="0">
           <Group type="102" attributes="0">
+              <EmptySpace min="-2" pref="39" max="-2" attributes="0"/>
               <Group type="103" groupAlignment="0" attributes="0">
-                  <Group type="102" alignment="1" attributes="0">
-                      <EmptySpace max="32767" attributes="0"/>
+                  <Group type="102" alignment="0" attributes="0">
+                      <EmptySpace min="6" max="32767" attributes="0"/>
                       <Component id="btnLogout" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <Group type="102" attributes="0">
-                      <EmptySpace min="-2" pref="39" max="-2" attributes="0"/>
                       <Group type="103" groupAlignment="1" attributes="0">
                           <Group type="102" attributes="0">
                               <Component id="btnKelolaMeja" min="-2" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
+                              <Component id="btnKelolaReservasi" min="-2" max="-2" attributes="0"/>
+                              <EmptySpace max="-2" attributes="0"/>
                               <Component id="btnKelolaMenu" min="-2" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
-                              <Component id="btnKelolaReservasi" min="-2" max="-2" attributes="0"/>
+                              <Component id="btnKelolaOrder" min="-2" max="-2" attributes="0"/>
                           </Group>
                           <Group type="102" attributes="0">
                               <Component id="jLabel2" min="-2" pref="90" max="-2" attributes="0"/>
@@ -45,7 +47,7 @@
                               <Component id="lblNama" min="-2" pref="37" max="-2" attributes="0"/>
                           </Group>
                       </Group>
-                      <EmptySpace min="0" pref="38" max="32767" attributes="0"/>
+                      <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
                   </Group>
               </Group>
               <EmptySpace max="-2" attributes="0"/>
@@ -64,6 +66,7 @@
               <Group type="103" groupAlignment="3" attributes="0">
                   <Component id="btnKelolaMeja" alignment="3" min="-2" max="-2" attributes="0"/>
                   <Component id="btnKelolaMenu" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="btnKelolaOrder" alignment="3" min="-2" max="-2" attributes="0"/>
                   <Component id="btnKelolaReservasi" alignment="3" min="-2" max="-2" attributes="0"/>
               </Group>
               <EmptySpace min="-2" pref="32" max="-2" attributes="0"/>
@@ -90,12 +93,12 @@
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnKelolaMenuActionPerformed"/>
       </Events>
     </Component>
-    <Component class="javax.swing.JButton" name="btnKelolaReservasi">
+    <Component class="javax.swing.JButton" name="btnKelolaOrder">
       <Properties>
-        <Property name="text" type="java.lang.String" value="Kelola Reservasi"/>
+        <Property name="text" type="java.lang.String" value="Kelola Order"/>
       </Properties>
       <Events>
-        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnKelolaReservasiActionPerformed"/>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnKelolaOrderActionPerformed"/>
       </Events>
     </Component>
     <Component class="javax.swing.JButton" name="btnLogout">
@@ -115,6 +118,14 @@
       <Properties>
         <Property name="text" type="java.lang.String" value="Selamat Datang,"/>
       </Properties>
+    </Component>
+    <Component class="javax.swing.JButton" name="btnKelolaReservasi">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="Kelola Reservasi"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnKelolaReservasiActionPerformed"/>
+      </Events>
     </Component>
   </SubComponents>
 </Form>

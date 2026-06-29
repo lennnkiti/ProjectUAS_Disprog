@@ -22,6 +22,7 @@ public class MenuServices {
     public String hello(@WebParam(name = "name") String txt) {
         return "Hello " + txt + " !";
     }
+
     @WebMethod(operationName = "addMenu")
     public String addMenu(
             @WebParam(name = "namaMenu") String namaMenu,
@@ -92,6 +93,7 @@ public class MenuServices {
             return "DELETE_MENU_FAILED: " + e.getMessage();
         }
     }
+
     @WebMethod(operationName = "searchMenu")
     public String searchMenu(
             @WebParam(name = "keyword") String keyword,
@@ -114,6 +116,37 @@ public class MenuServices {
             return hasil;
         } catch (Exception e) {
             return "ERROR: " + e.getMessage();
+        }
+    }
+
+    @WebMethod(operationName = "getDaftarMenu")
+    public String getDaftarMenu() {
+        StringBuilder result = new StringBuilder();
+        try {
+            // Setup koneksi ke database
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            java.sql.Connection conn = java.sql.DriverManager.getConnection("jdbc:mysql://localhost:3306/foodreservation_uas", "root", "");
+
+            // Ambil semua menu dari tabel menus (opsional: tambah 'WHERE stok > 0' kalau mau nyembunyiin menu habis)
+            String query = "SELECT idMenu, namaMenu, harga, kategori FROM menus";
+            java.sql.PreparedStatement ps = conn.prepareStatement(query);
+            java.sql.ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                // Susun data jadi string panjang dipisah koma (,) dan antar baris dipisah titik koma (;)
+                result.append(rs.getInt("idMenu")).append(",")
+                        .append(rs.getString("namaMenu")).append(",")
+                        .append(rs.getInt("harga")).append(",")
+                        .append(rs.getString("kategori")).append(";");
+            }
+            conn.close();
+
+            if (result.length() == 0) {
+                return "KOSONG";
+            }
+            return result.toString();
+        } catch (Exception e) {
+            return "ERROR_GET_MENU: " + e.getMessage();
         }
     }
 }
