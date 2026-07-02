@@ -13,6 +13,12 @@
     <service name="Reservation">
       <implementation-class>com.foodreservation.services.Reservation</implementation-class>
     </service>
+    <service name="OrderWS">
+      <implementation-class>com.foodreservation.services.OrderWS</implementation-class>
+    </service>
+    <service name="OrderDetailsWS">
+      <implementation-class>com.foodreservation.services.OrderDetailsWS</implementation-class>
+    </service>
   </services>
   <clients/>
 </jax-ws>

@@ -12,6 +12,7 @@ import java.util.ArrayList;
  * @author Valent
  */
 public class Order extends MyModel {
+
     private int idOrders;
     private int idReservasi;
     private int totalHarga;
@@ -37,9 +38,199 @@ public class Order extends MyModel {
     }
 
     @Override
-    public void updateData() {}
+    public void updateData() {
+    }
+
     @Override
-    public void deleteData() {}
+    public void deleteData() {
+    }
+
     @Override
-    public ArrayList<Object> viewListData() { return null; }
+    public ArrayList<Object> viewListData() {
+        return null;
+    }
+
+    public String insertOrder(String idReservasi, String totalHarga, String detailItems) {
+        try {
+            // statusPesanan diisi 'Pending' sesuai item ENUM pertama kamu
+            String q1 = "INSERT INTO orders (idReservasi, totalHarga, statusPesanan, statusPembayaran) VALUES (?, ?, 'Pending','Belum Bayar')";
+            java.sql.PreparedStatement ps1 = conn.prepareStatement(q1, java.sql.Statement.RETURN_GENERATED_KEYS);
+            ps1.setInt(1, Integer.parseInt(idReservasi));
+            ps1.setInt(2, Integer.parseInt(totalHarga));
+            ps1.executeUpdate();
+
+            int idOrderBaru = -1;
+            java.sql.ResultSet rs = ps1.getGeneratedKeys();
+            if (rs.next()) {
+                idOrderBaru = rs.getInt(1);
+            }
+
+            if (idOrderBaru != -1 && detailItems != null && !detailItems.isEmpty()) {
+                String q2 = "INSERT INTO orderdetails (idOrders, idMenu, quantity, subtotal) VALUES (?, ?, ?, ?)";
+                java.sql.PreparedStatement ps2 = conn.prepareStatement(q2);
+                String[] items = detailItems.split("\\|");
+                for (String item : items) {
+                    String[] detail = item.split(",");
+                    ps2.setInt(1, idOrderBaru);
+                    ps2.setInt(2, Integer.parseInt(detail[0]));
+                    ps2.setInt(3, Integer.parseInt(detail[1]));
+                    ps2.setInt(4, Integer.parseInt(detail[2]));
+                    ps2.executeUpdate();
+                }
+            }
+
+            // MODUL POIN 3: statusReservasi diubah menjadi 'diterima' setelah checkout makan
+            String q3 = "UPDATE reservations SET statusReservasi = 'diterima' WHERE idReservasi = ?";
+            java.sql.PreparedStatement ps3 = conn.prepareStatement(q3);
+            ps3.setInt(1, Integer.parseInt(idReservasi));
+            ps3.executeUpdate();
+
+            return "SUCCESS";
+        } catch (Exception e) {
+            return "ERROR_DB_CHECKOUT: " + e.getMessage();
+        }
+    }
+
+    public String getAntreanStaff() {
+        String result = "";
+        try {
+            // STAFF LIHAT Pending, Preparing, dan Ready
+            String query = "SELECT o.idOrders, t.nomorMeja, r.namaPemesan, m.namaMenu, od.quantity, o.statusPesanan "
+                    + "FROM orders o "
+                    + "JOIN reservations r ON o.idReservasi = r.idReservasi "
+                    + "JOIN tables t ON r.idTables = t.idTables "
+                    + "JOIN orderdetails od ON o.idOrders = od.idOrders "
+                    + "JOIN menus m ON od.idMenu = m.idMenu "
+                    + "WHERE o.statusPesanan IN ('Pending', 'Preparing', 'Ready') "
+                    + "ORDER BY o.idOrders ASC";
+
+            java.sql.PreparedStatement ps = conn.prepareStatement(query);
+            java.sql.ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                result += rs.getInt("idOrders") + ","
+                        + rs.getInt("nomorMeja") + ","
+                        + rs.getString("namaPemesan") + ","
+                        + rs.getString("namaMenu") + ","
+                        + rs.getInt("quantity") + ","
+                        + rs.getString("statusPesanan") + ";";
+            }
+            if (result.isEmpty()) {
+                return "KOSONG";
+            }
+            return result;
+        } catch (Exception e) {
+            return "ERROR_STAFF: " + e.getMessage();
+        }
+    }
+
+    public String getAntreanDapur() {
+        String result = "";
+        try {
+            // DAPUR HANYA LIHAT Pending dan Preparing
+            String query = "SELECT o.idOrders, t.nomorMeja, r.namaPemesan, m.namaMenu, od.quantity, o.statusPesanan "
+                    + "FROM orders o "
+                    + "JOIN reservations r ON o.idReservasi = r.idReservasi "
+                    + "JOIN tables t ON r.idTables = t.idTables "
+                    + "JOIN orderdetails od ON o.idOrders = od.idOrders "
+                    + "JOIN menus m ON od.idMenu = m.idMenu "
+                    + "WHERE o.statusPesanan IN ('Pending', 'Preparing') "
+                    + "ORDER BY o.idOrders ASC";
+
+            java.sql.PreparedStatement ps = conn.prepareStatement(query);
+            java.sql.ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                result += rs.getInt("idOrders") + ","
+                        + rs.getInt("nomorMeja") + ","
+                        + rs.getString("namaPemesan") + ","
+                        + rs.getString("namaMenu") + ","
+                        + rs.getInt("quantity") + ","
+                        + rs.getString("statusPesanan") + ";";
+            }
+            if (result.isEmpty()) {
+                return "KOSONG";
+            }
+            return result;
+        } catch (Exception e) {
+            return "ERROR_DAPUR: " + e.getMessage();
+        }
+    }
+
+    public String updateStatusPesanan(String idOrders, String statusBaru) {
+        try {
+            String query = "UPDATE orders SET statusPesanan = ? WHERE idOrders = ?";
+            java.sql.PreparedStatement ps = conn.prepareStatement(query);
+            ps.setString(1, statusBaru);
+            ps.setInt(2, Integer.parseInt(idOrders));
+            ps.executeUpdate();
+
+            return "SUCCESS";
+        } catch (Exception e) {
+            return "ERROR_UPDATE_STATUS: " + e.getMessage();
+        }
+    }
+
+    public String prosesPembayaran(String idOrders) {
+        try {
+            // 1. Cari idTables yang terikat dengan idOrders ini
+            String qGetMeja = "SELECT r.idTables FROM orders o "
+                    + "JOIN reservations r ON o.idReservasi = r.idReservasi "
+                    + "WHERE o.idOrders = ?";
+            java.sql.PreparedStatement psGet = conn.prepareStatement(qGetMeja);
+            psGet.setInt(1, Integer.parseInt(idOrders));
+            java.sql.ResultSet rs = psGet.executeQuery();
+
+            if (rs.next()) {
+                int idTables = rs.getInt("idTables");
+
+                // 2. Sesuai revisi: Kembalikan status meja menjadi 'Kosong' HANYA setelah bayar
+                String qUpdateMeja = "UPDATE tables SET status = 'Tersedia' WHERE idTables = ?";
+                java.sql.PreparedStatement psMeja = conn.prepareStatement(qUpdateMeja);
+                psMeja.setInt(1, idTables);
+                psMeja.executeUpdate();
+
+                String qUpdateOrder = "UPDATE orders SET statusPembayaran = 'Lunas' WHERE idOrders = ?";
+                java.sql.PreparedStatement psOrder = conn.prepareStatement(qUpdateOrder);
+                psOrder.setInt(1, Integer.parseInt(idOrders));
+                psOrder.executeUpdate();
+                return "SUCCESS";
+            }
+            return "ERROR_MEJA_NOT_FOUND";
+        } catch (Exception e) {
+            return "ERROR_PAYMENT: " + e.getMessage();
+        }
+    }
+
+    public String getOrdersKasir() {
+        String result = ""; // Pakai String biasa
+        try {
+            // Filter HANYA yang belum bayar
+            String query = "SELECT o.idOrders, t.nomorMeja, r.namaPemesan, o.totalHarga, o.statusPesanan "
+                    + "FROM orders o "
+                    + "JOIN reservations r ON o.idReservasi = r.idReservasi "
+                    + "JOIN tables t ON r.idTables = t.idTables "
+                    + "WHERE o.statusPembayaran = 'Belum Bayar' AND o.statusPesanan = 'Served' "
+                    + "ORDER BY o.idOrders ASC";
+
+            java.sql.PreparedStatement ps = conn.prepareStatement(query);
+            java.sql.ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                // Rangkai teks menggunakan +=
+                result += rs.getInt("idOrders") + ","
+                        + rs.getInt("nomorMeja") + ","
+                        + rs.getString("namaPemesan") + ","
+                        + rs.getInt("totalHarga") + ","
+                        + rs.getString("statusPesanan") + ";";
+            }
+
+            if (result.isEmpty()) {
+                return "KOSONG";
+            }
+            return result;
+        } catch (Exception e) {
+            return "ERROR_KASIR: " + e.getMessage();
+        }
+    }
 }

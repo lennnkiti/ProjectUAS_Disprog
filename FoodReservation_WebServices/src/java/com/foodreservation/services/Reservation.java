@@ -39,16 +39,6 @@ public class Reservation {
         return resModel.insertBooking(username, namaPemesan, tanggal, jam, jumlahOrang);
     }
 
-    @WebMethod(operationName = "checkoutOrder")
-    public String checkoutOrder(
-            @WebParam(name = "idReservasi") String idReservasi,
-            @WebParam(name = "totalHarga") String totalHarga,
-            @WebParam(name = "detailItems") String detailItems) {
-
-        com.foodreservation.model.Reservation resModel = new com.foodreservation.model.Reservation();
-        return resModel.insertOrder(idReservasi, totalHarga, detailItems);
-    }
-
     @WebMethod(operationName = "cekReservasiAktif")
     public String cekReservasiAktif(@WebParam(name = "username") String username) {
         com.foodreservation.model.Reservation resModel = new com.foodreservation.model.Reservation();
@@ -66,26 +56,18 @@ public class Reservation {
         com.foodreservation.model.Reservation resModel = new com.foodreservation.model.Reservation();
         return resModel.getHistoryReservasi(username);
     }
-    
-    
-    @WebMethod(operationName = "getAntreanDapur")
-    public String getAntreanDapur() {
-        com.foodreservation.model.Reservation resModel = new com.foodreservation.model.Reservation();
-        return resModel.getAntreanDapur();
-    }
 
-    @WebMethod(operationName = "updateStatusPesanan")
-    public String updateStatusPesanan(
-            @WebParam(name = "idOrders") String idOrders, 
-            @WebParam(name = "statusBaru") String statusBaru) {
-        
-        com.foodreservation.model.Reservation resModel = new com.foodreservation.model.Reservation();
-        return resModel.updateStatusPesanan(idOrders, statusBaru);
-    }
-    
     @WebMethod(operationName = "getAllReservations")
     public String getAllReservations() {
         com.foodreservation.model.Reservation resModel = new com.foodreservation.model.Reservation();
         return resModel.getAllReservations();
+    }
+
+    @WebMethod(operationName = "getLaporanPeriode")
+    public String getLaporanPeriode(
+            @WebParam(name = "tglAwal") String tglAwal,
+            @WebParam(name = "tglAkhir") String tglAkhir) {
+        com.foodreservation.model.Reservation resModel = new com.foodreservation.model.Reservation();
+        return resModel.getLaporanPeriode(tglAwal, tglAkhir);
     }
 }

@@ -4,17 +4,17 @@
 <xsd:import namespace="http://services.foodreservation.com/" schemaLocation="http://localhost:8080/FoodReservation_WebServices/Reservation?xsd=1"/>
 </xsd:schema>
 </types>
+<message name="getAntreanStaff">
+<part name="parameters" element="tns:getAntreanStaff"/>
+</message>
+<message name="getAntreanStaffResponse">
+<part name="parameters" element="tns:getAntreanStaffResponse"/>
+</message>
 <message name="hello">
 <part name="parameters" element="tns:hello"/>
 </message>
 <message name="helloResponse">
 <part name="parameters" element="tns:helloResponse"/>
-</message>
-<message name="getAntreanDapur">
-<part name="parameters" element="tns:getAntreanDapur"/>
-</message>
-<message name="getAntreanDapurResponse">
-<part name="parameters" element="tns:getAntreanDapurResponse"/>
 </message>
 <message name="cekReservasiAktif">
 <part name="parameters" element="tns:cekReservasiAktif"/>
@@ -28,12 +28,6 @@
 <message name="getHistoryReservasiResponse">
 <part name="parameters" element="tns:getHistoryReservasiResponse"/>
 </message>
-<message name="updateStatusPesanan">
-<part name="parameters" element="tns:updateStatusPesanan"/>
-</message>
-<message name="updateStatusPesananResponse">
-<part name="parameters" element="tns:updateStatusPesananResponse"/>
-</message>
 <message name="cancelReservation">
 <part name="parameters" element="tns:cancelReservation"/>
 </message>
@@ -46,11 +40,29 @@
 <message name="getAllReservationsResponse">
 <part name="parameters" element="tns:getAllReservationsResponse"/>
 </message>
-<message name="checkoutOrder">
-<part name="parameters" element="tns:checkoutOrder"/>
+<message name="getLaporanPeriode">
+<part name="parameters" element="tns:getLaporanPeriode"/>
 </message>
-<message name="checkoutOrderResponse">
-<part name="parameters" element="tns:checkoutOrderResponse"/>
+<message name="getLaporanPeriodeResponse">
+<part name="parameters" element="tns:getLaporanPeriodeResponse"/>
+</message>
+<message name="updateStatusPesanan">
+<part name="parameters" element="tns:updateStatusPesanan"/>
+</message>
+<message name="updateStatusPesananResponse">
+<part name="parameters" element="tns:updateStatusPesananResponse"/>
+</message>
+<message name="getDetailPesananKasir">
+<part name="parameters" element="tns:getDetailPesananKasir"/>
+</message>
+<message name="getDetailPesananKasirResponse">
+<part name="parameters" element="tns:getDetailPesananKasirResponse"/>
+</message>
+<message name="getOrdersKasir">
+<part name="parameters" element="tns:getOrdersKasir"/>
+</message>
+<message name="getOrdersKasirResponse">
+<part name="parameters" element="tns:getOrdersKasirResponse"/>
 </message>
 <message name="addReservation">
 <part name="parameters" element="tns:addReservation"/>
@@ -58,14 +70,32 @@
 <message name="addReservationResponse">
 <part name="parameters" element="tns:addReservationResponse"/>
 </message>
+<message name="prosesPembayaran">
+<part name="parameters" element="tns:prosesPembayaran"/>
+</message>
+<message name="prosesPembayaranResponse">
+<part name="parameters" element="tns:prosesPembayaranResponse"/>
+</message>
+<message name="checkoutOrder">
+<part name="parameters" element="tns:checkoutOrder"/>
+</message>
+<message name="checkoutOrderResponse">
+<part name="parameters" element="tns:checkoutOrderResponse"/>
+</message>
+<message name="getAntreanDapur">
+<part name="parameters" element="tns:getAntreanDapur"/>
+</message>
+<message name="getAntreanDapurResponse">
+<part name="parameters" element="tns:getAntreanDapurResponse"/>
+</message>
 <portType name="Reservation">
+<operation name="getAntreanStaff">
+<input wsam:Action="http://services.foodreservation.com/Reservation/getAntreanStaffRequest" message="tns:getAntreanStaff"/>
+<output wsam:Action="http://services.foodreservation.com/Reservation/getAntreanStaffResponse" message="tns:getAntreanStaffResponse"/>
+</operation>
 <operation name="hello">
 <input wsam:Action="http://services.foodreservation.com/Reservation/helloRequest" message="tns:hello"/>
 <output wsam:Action="http://services.foodreservation.com/Reservation/helloResponse" message="tns:helloResponse"/>
-</operation>
-<operation name="getAntreanDapur">
-<input wsam:Action="http://services.foodreservation.com/Reservation/getAntreanDapurRequest" message="tns:getAntreanDapur"/>
-<output wsam:Action="http://services.foodreservation.com/Reservation/getAntreanDapurResponse" message="tns:getAntreanDapurResponse"/>
 </operation>
 <operation name="cekReservasiAktif">
 <input wsam:Action="http://services.foodreservation.com/Reservation/cekReservasiAktifRequest" message="tns:cekReservasiAktif"/>
@@ -75,10 +105,6 @@
 <input wsam:Action="http://services.foodreservation.com/Reservation/getHistoryReservasiRequest" message="tns:getHistoryReservasi"/>
 <output wsam:Action="http://services.foodreservation.com/Reservation/getHistoryReservasiResponse" message="tns:getHistoryReservasiResponse"/>
 </operation>
-<operation name="updateStatusPesanan">
-<input wsam:Action="http://services.foodreservation.com/Reservation/updateStatusPesananRequest" message="tns:updateStatusPesanan"/>
-<output wsam:Action="http://services.foodreservation.com/Reservation/updateStatusPesananResponse" message="tns:updateStatusPesananResponse"/>
-</operation>
 <operation name="cancelReservation">
 <input wsam:Action="http://services.foodreservation.com/Reservation/cancelReservationRequest" message="tns:cancelReservation"/>
 <output wsam:Action="http://services.foodreservation.com/Reservation/cancelReservationResponse" message="tns:cancelReservationResponse"/>
@@ -87,18 +113,42 @@
 <input wsam:Action="http://services.foodreservation.com/Reservation/getAllReservationsRequest" message="tns:getAllReservations"/>
 <output wsam:Action="http://services.foodreservation.com/Reservation/getAllReservationsResponse" message="tns:getAllReservationsResponse"/>
 </operation>
-<operation name="checkoutOrder">
-<input wsam:Action="http://services.foodreservation.com/Reservation/checkoutOrderRequest" message="tns:checkoutOrder"/>
-<output wsam:Action="http://services.foodreservation.com/Reservation/checkoutOrderResponse" message="tns:checkoutOrderResponse"/>
+<operation name="getLaporanPeriode">
+<input wsam:Action="http://services.foodreservation.com/Reservation/getLaporanPeriodeRequest" message="tns:getLaporanPeriode"/>
+<output wsam:Action="http://services.foodreservation.com/Reservation/getLaporanPeriodeResponse" message="tns:getLaporanPeriodeResponse"/>
+</operation>
+<operation name="updateStatusPesanan">
+<input wsam:Action="http://services.foodreservation.com/Reservation/updateStatusPesananRequest" message="tns:updateStatusPesanan"/>
+<output wsam:Action="http://services.foodreservation.com/Reservation/updateStatusPesananResponse" message="tns:updateStatusPesananResponse"/>
+</operation>
+<operation name="getDetailPesananKasir">
+<input wsam:Action="http://services.foodreservation.com/Reservation/getDetailPesananKasirRequest" message="tns:getDetailPesananKasir"/>
+<output wsam:Action="http://services.foodreservation.com/Reservation/getDetailPesananKasirResponse" message="tns:getDetailPesananKasirResponse"/>
+</operation>
+<operation name="getOrdersKasir">
+<input wsam:Action="http://services.foodreservation.com/Reservation/getOrdersKasirRequest" message="tns:getOrdersKasir"/>
+<output wsam:Action="http://services.foodreservation.com/Reservation/getOrdersKasirResponse" message="tns:getOrdersKasirResponse"/>
 </operation>
 <operation name="addReservation">
 <input wsam:Action="http://services.foodreservation.com/Reservation/addReservationRequest" message="tns:addReservation"/>
 <output wsam:Action="http://services.foodreservation.com/Reservation/addReservationResponse" message="tns:addReservationResponse"/>
 </operation>
+<operation name="prosesPembayaran">
+<input wsam:Action="http://services.foodreservation.com/Reservation/prosesPembayaranRequest" message="tns:prosesPembayaran"/>
+<output wsam:Action="http://services.foodreservation.com/Reservation/prosesPembayaranResponse" message="tns:prosesPembayaranResponse"/>
+</operation>
+<operation name="checkoutOrder">
+<input wsam:Action="http://services.foodreservation.com/Reservation/checkoutOrderRequest" message="tns:checkoutOrder"/>
+<output wsam:Action="http://services.foodreservation.com/Reservation/checkoutOrderResponse" message="tns:checkoutOrderResponse"/>
+</operation>
+<operation name="getAntreanDapur">
+<input wsam:Action="http://services.foodreservation.com/Reservation/getAntreanDapurRequest" message="tns:getAntreanDapur"/>
+<output wsam:Action="http://services.foodreservation.com/Reservation/getAntreanDapurResponse" message="tns:getAntreanDapurResponse"/>
+</operation>
 </portType>
 <binding name="ReservationPortBinding" type="tns:Reservation">
 <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
-<operation name="hello">
+<operation name="getAntreanStaff">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>
@@ -107,7 +157,7 @@
 <soap:body use="literal"/>
 </output>
 </operation>
-<operation name="getAntreanDapur">
+<operation name="hello">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>
@@ -134,15 +184,6 @@
 <soap:body use="literal"/>
 </output>
 </operation>
-<operation name="updateStatusPesanan">
-<soap:operation soapAction=""/>
-<input>
-<soap:body use="literal"/>
-</input>
-<output>
-<soap:body use="literal"/>
-</output>
-</operation>
 <operation name="cancelReservation">
 <soap:operation soapAction=""/>
 <input>
@@ -161,7 +202,34 @@
 <soap:body use="literal"/>
 </output>
 </operation>
-<operation name="checkoutOrder">
+<operation name="getLaporanPeriode">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="updateStatusPesanan">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="getDetailPesananKasir">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="getOrdersKasir">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>
@@ -171,6 +239,33 @@
 </output>
 </operation>
 <operation name="addReservation">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="prosesPembayaran">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="checkoutOrder">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="getAntreanDapur">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>

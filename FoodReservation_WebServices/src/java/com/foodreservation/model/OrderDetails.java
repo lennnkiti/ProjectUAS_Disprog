@@ -44,4 +44,29 @@ public class OrderDetails extends MyModel {
     public void deleteData() {}
     @Override
     public ArrayList<Object> viewListData() { return null; }
+     public String getDetailPesananKasir(String idOrders) {
+        String result = ""; // Pakai String biasa
+        try {
+            String query = "SELECT m.namaMenu, m.harga, od.quantity, od.subtotal " +
+                           "FROM orderdetails od " +
+                           "JOIN menus m ON od.idMenu = m.idMenu " +
+                           "WHERE od.idOrders = ?";
+            java.sql.PreparedStatement ps = conn.prepareStatement(query);
+            ps.setInt(1, Integer.parseInt(idOrders));
+            java.sql.ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                // Rangkai teks menggunakan +=
+                result += rs.getString("namaMenu") + "," +
+                          rs.getInt("harga") + "," +
+                          rs.getInt("quantity") + "," +
+                          rs.getInt("subtotal") + ";";
+            }
+            
+            if(result.isEmpty()) return "KOSONG";
+            return result;
+        } catch (Exception e) {
+            return "ERROR_DETAIL: " + e.getMessage();
+        }
+    }
 }

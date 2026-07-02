@@ -223,6 +223,40 @@ public class FormCustomerReservasi extends javax.swing.JFrame {
             return;
         }
 
+        // ==============================================================
+        // 1. VALIDASI APAKAH USER SUDAH KLIK / PILIH MEJA DI TABEL
+        // ==============================================================
+        int baris = tMejaTersedia.getSelectedRow();
+        if (baris == -1) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Silakan klik/pilih meja yang tersedia dari tabel terlebih dahulu!");
+            return;
+        }
+
+        // ==============================================================
+        // 2. VALIDASI KAPASITAS MEJA VS JUMLAH ORANG
+        // ==============================================================
+        try {
+            int jmlOrangInt = Integer.parseInt(jumlahOrang);
+            // Ambil kapasitas dari tabel (Kolom indeks ke-1 adalah Kapasitas)
+            int kapasitasMeja = Integer.parseInt(tMejaTersedia.getValueAt(baris, 1).toString());
+
+            if (jmlOrangInt > kapasitasMeja) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Gagal Booking!\nJumlah tamu (" + jmlOrangInt + " orang) melebihi kapasitas meja yang dipilih (" + kapasitasMeja + " orang).");
+                return; // Hentikan proses, jangan kirim ke server
+            }
+            if (jmlOrangInt <= 0) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Jumlah orang tidak valid!");
+                return;
+            }
+        } catch (NumberFormatException e) {
+            // Jaga-jaga kalau user iseng ngisi huruf "dua" di kolom jumlah orang
+            javax.swing.JOptionPane.showMessageDialog(this, "Kolom Jumlah Orang harus diisi dengan angka bulat!");
+            return;
+        }
+
+        // ==============================================================
+        // JIKA LOLOS VALIDASI, BARU KIRIM KE SERVER TCP
+        // ==============================================================
         try {
             java.net.Socket socket = new java.net.Socket("localhost", 12345);
             java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());

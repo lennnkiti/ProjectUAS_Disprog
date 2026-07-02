@@ -24,13 +24,33 @@
 
 <xs:element name="getAntreanDapurResponse" type="tns:getAntreanDapurResponse"/>
 
+<xs:element name="getAntreanStaff" type="tns:getAntreanStaff"/>
+
+<xs:element name="getAntreanStaffResponse" type="tns:getAntreanStaffResponse"/>
+
+<xs:element name="getDetailPesananKasir" type="tns:getDetailPesananKasir"/>
+
+<xs:element name="getDetailPesananKasirResponse" type="tns:getDetailPesananKasirResponse"/>
+
 <xs:element name="getHistoryReservasi" type="tns:getHistoryReservasi"/>
 
 <xs:element name="getHistoryReservasiResponse" type="tns:getHistoryReservasiResponse"/>
 
+<xs:element name="getLaporanPeriode" type="tns:getLaporanPeriode"/>
+
+<xs:element name="getLaporanPeriodeResponse" type="tns:getLaporanPeriodeResponse"/>
+
+<xs:element name="getOrdersKasir" type="tns:getOrdersKasir"/>
+
+<xs:element name="getOrdersKasirResponse" type="tns:getOrdersKasirResponse"/>
+
 <xs:element name="hello" type="tns:hello"/>
 
 <xs:element name="helloResponse" type="tns:helloResponse"/>
+
+<xs:element name="prosesPembayaran" type="tns:prosesPembayaran"/>
+
+<xs:element name="prosesPembayaranResponse" type="tns:prosesPembayaranResponse"/>
 
 <xs:element name="updateStatusPesanan" type="tns:updateStatusPesanan"/>
 
@@ -48,37 +68,23 @@
 </xs:sequence>
 </xs:complexType>
 
-<xs:complexType name="checkoutOrder">
+<xs:complexType name="getDetailPesananKasir">
 <xs:sequence>
-<xs:element name="idReservasi" type="xs:string" minOccurs="0"/>
-<xs:element name="totalHarga" type="xs:string" minOccurs="0"/>
-<xs:element name="detailItems" type="xs:string" minOccurs="0"/>
+<xs:element name="idOrders" type="xs:string" minOccurs="0"/>
 </xs:sequence>
 </xs:complexType>
 
-<xs:complexType name="checkoutOrderResponse">
+<xs:complexType name="getDetailPesananKasirResponse">
 <xs:sequence>
 <xs:element name="return" type="xs:string" minOccurs="0"/>
 </xs:sequence>
 </xs:complexType>
 
-<xs:complexType name="getHistoryReservasi">
-<xs:sequence>
-<xs:element name="username" type="xs:string" minOccurs="0"/>
-</xs:sequence>
-</xs:complexType>
-
-<xs:complexType name="getHistoryReservasiResponse">
-<xs:sequence>
-<xs:element name="return" type="xs:string" minOccurs="0"/>
-</xs:sequence>
-</xs:complexType>
-
-<xs:complexType name="getAntreanDapur">
+<xs:complexType name="getOrdersKasir">
 <xs:sequence/>
 </xs:complexType>
 
-<xs:complexType name="getAntreanDapurResponse">
+<xs:complexType name="getOrdersKasirResponse">
 <xs:sequence>
 <xs:element name="return" type="xs:string" minOccurs="0"/>
 </xs:sequence>
@@ -120,6 +126,77 @@
 </xs:complexType>
 
 <xs:complexType name="helloResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="getAntreanStaff">
+<xs:sequence/>
+</xs:complexType>
+
+<xs:complexType name="getAntreanStaffResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="getLaporanPeriode">
+<xs:sequence>
+<xs:element name="tglAwal" type="xs:string" minOccurs="0"/>
+<xs:element name="tglAkhir" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="getLaporanPeriodeResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="prosesPembayaran">
+<xs:sequence>
+<xs:element name="idOrders" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="prosesPembayaranResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="checkoutOrder">
+<xs:sequence>
+<xs:element name="idReservasi" type="xs:string" minOccurs="0"/>
+<xs:element name="totalHarga" type="xs:string" minOccurs="0"/>
+<xs:element name="detailItems" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="checkoutOrderResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="getHistoryReservasi">
+<xs:sequence>
+<xs:element name="username" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="getHistoryReservasiResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="getAntreanDapur">
+<xs:sequence/>
+</xs:complexType>
+
+<xs:complexType name="getAntreanDapurResponse">
 <xs:sequence>
 <xs:element name="return" type="xs:string" minOccurs="0"/>
 </xs:sequence>

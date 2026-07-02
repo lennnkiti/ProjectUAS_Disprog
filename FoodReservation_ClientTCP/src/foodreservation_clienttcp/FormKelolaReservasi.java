@@ -11,15 +11,18 @@ package foodreservation_clienttcp;
 public class FormKelolaReservasi extends javax.swing.JFrame {
 
     private String usernameAktif;
+
     /**
      * Creates new form FormKelolaReservasi
      */
     public FormKelolaReservasi(String username) {
         initComponents();
         this.usernameAktif = username;
+        txtTglAwal.setEditor(new javax.swing.JSpinner.DateEditor(txtTglAwal, "dd-MM-yyyy HH:mm"));
+        txtTglAkhir.setEditor(new javax.swing.JSpinner.DateEditor(txtTglAkhir, "dd-MM-yyyy HH:mm"));
         tampilkanSemuaReservasi();
     }
-    
+
     private void tampilkanSemuaReservasi() {
         javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) tReservasi.getModel();
         model.setRowCount(0);
@@ -44,6 +47,7 @@ public class FormKelolaReservasi extends javax.swing.JFrame {
             javax.swing.JOptionPane.showMessageDialog(this, "Gagal memuat data reservasi: " + e.getMessage());
         }
     }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -56,6 +60,12 @@ public class FormKelolaReservasi extends javax.swing.JFrame {
         btnBatal = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tReservasi = new javax.swing.JTable();
+        txtTglAwal = new javax.swing.JSpinner();
+        txtTglAkhir = new javax.swing.JSpinner();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        btnCari = new javax.swing.JButton();
+        btnKembali = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -79,6 +89,28 @@ public class FormKelolaReservasi extends javax.swing.JFrame {
         ));
         jScrollPane1.setViewportView(tReservasi);
 
+        txtTglAwal.setModel(new javax.swing.SpinnerDateModel());
+
+        txtTglAkhir.setModel(new javax.swing.SpinnerDateModel());
+
+        jLabel1.setText("Tanggal Awal : ");
+
+        jLabel2.setText("Tanggal Akhir : ");
+
+        btnCari.setText("CARI");
+        btnCari.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCariActionPerformed(evt);
+            }
+        });
+
+        btnKembali.setText("KEMBALI KE DASHBOARD");
+        btnKembali.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnKembaliActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -86,21 +118,48 @@ public class FormKelolaReservasi extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(30, 30, 30)
-                        .addComponent(btnBatal))
+                        .addGap(24, 24, 24)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(btnCari)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(jLabel1)
+                                    .addComponent(jLabel2))
+                                .addGap(18, 18, 18)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(txtTglAwal, javax.swing.GroupLayout.DEFAULT_SIZE, 182, Short.MAX_VALUE)
+                                    .addComponent(txtTglAkhir)))))
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(61, 61, 61)
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 394, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(34, Short.MAX_VALUE))
+                        .addContainerGap()
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 954, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(layout.createSequentialGroup()
+                .addGap(17, 17, 17)
+                .addComponent(btnBatal)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnKembali)
+                .addGap(299, 299, 299))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(23, Short.MAX_VALUE)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 177, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(32, 32, 32)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtTglAwal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel1))
                 .addGap(18, 18, 18)
-                .addComponent(btnBatal)
-                .addGap(59, 59, 59))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(txtTglAkhir, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel2))
+                .addGap(18, 18, 18)
+                .addComponent(btnCari)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 206, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 54, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnBatal)
+                    .addComponent(btnKembali))
+                .addGap(28, 28, 28))
         );
 
         pack();
@@ -118,13 +177,13 @@ public class FormKelolaReservasi extends javax.swing.JFrame {
         String status = tReservasi.getValueAt(baris, 6).toString(); // Kolom indeks 6 = Status
 
         // Validasi: Kalau sudah diterima (sudah checkout makan) atau sudah batal, jangan boleh dibatalkan lagi
-        if (!status.equalsIgnoreCase("menunggu")) {
+        if (!status.equals("Menunggu")) {
             javax.swing.JOptionPane.showMessageDialog(this, "Hanya reservasi berstatus 'menunggu' yang bisa dibatalkan Admin!");
             return;
         }
 
-        int confirm = javax.swing.JOptionPane.showConfirmDialog(this, 
-                "Dikit lagi data reservasi ID " + idReservasi + " akan dibatalkan. Lanjutkan?", 
+        int confirm = javax.swing.JOptionPane.showConfirmDialog(this,
+                "Dikit lagi data reservasi ID " + idReservasi + " akan dibatalkan. Lanjutkan?",
                 "Konfirmasi Admin", javax.swing.JOptionPane.YES_NO_OPTION);
 
         if (confirm == javax.swing.JOptionPane.YES_OPTION) {
@@ -149,6 +208,51 @@ public class FormKelolaReservasi extends javax.swing.JFrame {
             }
         }
     }//GEN-LAST:event_btnBatalActionPerformed
+
+    private void btnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCariActionPerformed
+        // TODO add your handling code here:
+        java.util.Date tglAwal = (java.util.Date) txtTglAwal.getValue(); // contoh input: 2026-06-01
+        java.util.Date tglAkhir = (java.util.Date) txtTglAkhir.getValue(); // contoh input: 2026-06-01
+
+        java.text.SimpleDateFormat formatDB = new java.text.SimpleDateFormat("yyyy-MM-dd");
+        String strTglAwal = formatDB.format(tglAwal);
+        String strTglAkhir = formatDB.format(tglAkhir);
+
+        javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) tReservasi.getModel();
+        model.setRowCount(0);
+
+        try {
+            java.net.Socket socket = new java.net.Socket("localhost", 12345);
+            java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
+            java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
+
+            // Kirim payload FILTER
+            out.writeBytes("GET_LAPORAN;" + strTglAwal + ";" + strTglAkhir + "\n");
+            String response = in.readLine();
+
+            if (response != null && !response.equals("KOSONG") && !response.startsWith("ERROR")) {
+                String[] baris = response.split(";");
+                for (String b : baris) {
+                    String[] kolom = b.split(",");
+                    model.addRow(kolom);
+                }
+            } else if (response.equals("KOSONG")) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Tidak ada aktivitas reservasi pada periode tersebut.");
+            }
+            socket.close();
+        } catch (Exception e) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Error memuat laporan: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btnCariActionPerformed
+
+    private void btnKembaliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKembaliActionPerformed
+        // TODO add your handling code here:
+        int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(this, "Yakin ingin Kembali ke Dashboard?", "Kembali ke Dashboard", javax.swing.JOptionPane.YES_NO_OPTION);
+        if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
+            new FormAdminMain(usernameAktif).setVisible(true);
+            this.dispose();
+        }
+    }//GEN-LAST:event_btnKembaliActionPerformed
 
     /**
      * @param args the command line arguments
@@ -187,7 +291,13 @@ public class FormKelolaReservasi extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBatal;
+    private javax.swing.JButton btnCari;
+    private javax.swing.JButton btnKembali;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable tReservasi;
+    private javax.swing.JSpinner txtTglAkhir;
+    private javax.swing.JSpinner txtTglAwal;
     // End of variables declaration//GEN-END:variables
 }

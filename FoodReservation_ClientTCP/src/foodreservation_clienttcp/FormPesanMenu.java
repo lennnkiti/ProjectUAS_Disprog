@@ -413,7 +413,7 @@ private void hitungTotal() {
             String response = in.readLine();
             
             if(response.equals("SUCCESS")) {
-                javax.swing.JOptionPane.showMessageDialog(this, "🎉 Mantap! Pesanan berhasil diproses dan dikirim ke dapur.");
+                javax.swing.JOptionPane.showMessageDialog(this, " Mantap! Pesanan berhasil diproses dan dikirim ke dapur.");
                 
                 // Lempar kembali ke Dashboard Customer
                 new FormCustomerMain(usernameAktif).setVisible(true);

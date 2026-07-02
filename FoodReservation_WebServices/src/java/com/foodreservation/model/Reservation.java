@@ -126,7 +126,7 @@ public class Reservation extends MyModel {
             int jmlTamu = Integer.parseInt(jumlahOrang);
 
             // Cari meja kosong yang muat
-            String qCariMeja = "SELECT nomorMeja FROM tables WHERE status = 'Kosong' AND kapasitas >= ? ORDER BY kapasitas ASC LIMIT 1";
+            String qCariMeja = "SELECT nomorMeja FROM tables WHERE status = 'Tersedia' AND kapasitas >= ? ORDER BY kapasitas ASC LIMIT 1";
             java.sql.PreparedStatement psCari = conn.prepareStatement(qCariMeja);
             psCari.setInt(1, jmlTamu);
             java.sql.ResultSet rsMeja = psCari.executeQuery();
@@ -163,47 +163,6 @@ public class Reservation extends MyModel {
             return "SUCCESS;" + idReservasiBaru + ";" + noMejaOtomatis;
         } catch (Exception e) {
             return "ERROR_DB_BOOKING: " + e.getMessage();
-        }
-    }
-
-    public String insertOrder(String idReservasi, String totalHarga, String detailItems) {
-        try {
-            // statusPesanan diisi 'Pending' sesuai item ENUM pertama kamu
-            String q1 = "INSERT INTO orders (idReservasi, totalHarga, statusPesanan) VALUES (?, ?, 'Pending')";
-            java.sql.PreparedStatement ps1 = conn.prepareStatement(q1, java.sql.Statement.RETURN_GENERATED_KEYS);
-            ps1.setInt(1, Integer.parseInt(idReservasi));
-            ps1.setInt(2, Integer.parseInt(totalHarga));
-            ps1.executeUpdate();
-
-            int idOrderBaru = -1;
-            java.sql.ResultSet rs = ps1.getGeneratedKeys();
-            if (rs.next()) {
-                idOrderBaru = rs.getInt(1);
-            }
-
-            if (idOrderBaru != -1 && detailItems != null && !detailItems.isEmpty()) {
-                String q2 = "INSERT INTO orderdetails (idOrders, idMenu, quantity, subtotal) VALUES (?, ?, ?, ?)";
-                java.sql.PreparedStatement ps2 = conn.prepareStatement(q2);
-                String[] items = detailItems.split("\\|");
-                for (String item : items) {
-                    String[] detail = item.split(",");
-                    ps2.setInt(1, idOrderBaru);
-                    ps2.setInt(2, Integer.parseInt(detail[0]));
-                    ps2.setInt(3, Integer.parseInt(detail[1]));
-                    ps2.setInt(4, Integer.parseInt(detail[2]));
-                    ps2.executeUpdate();
-                }
-            }
-
-            // MODUL POIN 3: statusReservasi diubah menjadi 'diterima' setelah checkout makan
-            String q3 = "UPDATE reservations SET statusReservasi = 'diterima' WHERE idReservasi = ?";
-            java.sql.PreparedStatement ps3 = conn.prepareStatement(q3);
-            ps3.setInt(1, Integer.parseInt(idReservasi));
-            ps3.executeUpdate();
-
-            return "SUCCESS";
-        } catch (Exception e) {
-            return "ERROR_DB_CHECKOUT: " + e.getMessage();
         }
     }
 
@@ -282,56 +241,6 @@ public class Reservation extends MyModel {
             return "ERROR_HISTORY: " + e.getMessage();
         }
     }
-
-    public String getAntreanDapur() {
-        StringBuilder result = new StringBuilder();
-        try {
-            // Melakukan JOIN ke 5 tabel sekaligus biar datanya lengkap untuk dapur!
-            String query = "SELECT o.idOrders, t.nomorMeja, r.namaPemesan, m.namaMenu, od.quantity, o.statusPesanan "
-                    + "FROM orders o "
-                    + "JOIN reservations r ON o.idReservasi = r.idReservasi "
-                    + "JOIN tables t ON r.idTables = t.idTables "
-                    + "JOIN orderdetails od ON o.idOrders = od.idOrders "
-                    + "JOIN menus m ON od.idMenu = m.idMenu "
-                    + "WHERE o.statusPesanan != 'Served' "
-                    + // Yang sudah disajikan tidak perlu tampil di dapur
-                    "ORDER BY o.idOrders ASC"; // Urutkan dari pesanan paling lama
-
-            java.sql.PreparedStatement ps = conn.prepareStatement(query);
-            java.sql.ResultSet rs = ps.executeQuery();
-
-            while (rs.next()) {
-                result.append(rs.getInt("idOrders")).append(",")
-                        .append(rs.getInt("nomorMeja")).append(",")
-                        .append(rs.getString("namaPemesan")).append(",")
-                        .append(rs.getString("namaMenu")).append(",")
-                        .append(rs.getInt("quantity")).append(",")
-                        .append(rs.getString("statusPesanan")).append(";");
-            }
-
-            if (result.length() == 0) {
-                return "KOSONG";
-            }
-            return result.toString();
-        } catch (Exception e) {
-            return "ERROR_GET_ANTREAN: " + e.getMessage();
-        }
-    }
-
-    public String updateStatusPesanan(String idOrders, String statusBaru) {
-        try {
-            String query = "UPDATE orders SET statusPesanan = ? WHERE idOrders = ?";
-            java.sql.PreparedStatement ps = conn.prepareStatement(query);
-            ps.setString(1, statusBaru);
-            ps.setInt(2, Integer.parseInt(idOrders));
-            ps.executeUpdate();
-
-            return "SUCCESS";
-        } catch (Exception e) {
-            return "ERROR_UPDATE_STATUS: " + e.getMessage();
-        }
-    }
-
     public String getAllReservations() {
         StringBuilder result = new StringBuilder();
         try {
@@ -361,6 +270,41 @@ public class Reservation extends MyModel {
             return result.toString();
         } catch (Exception e) {
             return "ERROR_ALL_RESERVASI: " + e.getMessage();
+        }
+    }
+
+    public String getLaporanPeriode(String tglAwal, String tglAkhir) {
+        StringBuilder result = new StringBuilder();
+        try {
+            // Filter menggunakan DATE(waktuReservasi) BETWEEN tglAwal AND tglAkhir
+            String query = "SELECT r.idReservasi, u.username, r.namaPemesan, t.nomorMeja, r.waktuReservasi, r.jumlahTamu, r.statusReservasi "
+                    + "FROM reservations r "
+                    + "JOIN users u ON r.idUser = u.idUser "
+                    + "JOIN tables t ON r.idTables = t.idTables "
+                    + "WHERE DATE(r.waktuReservasi) BETWEEN ? AND ? "
+                    + "ORDER BY r.waktuReservasi DESC";
+
+            java.sql.PreparedStatement ps = conn.prepareStatement(query);
+            ps.setString(1, tglAwal); // Format: YYYY-MM-DD
+            ps.setString(2, tglAkhir); // Format: YYYY-MM-DD
+            java.sql.ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                result.append(rs.getInt("idReservasi")).append(",")
+                        .append(rs.getString("username")).append(",")
+                        .append(rs.getString("namaPemesan")).append(",")
+                        .append(rs.getInt("nomorMeja")).append(",")
+                        .append(rs.getString("waktuReservasi")).append(",")
+                        .append(rs.getInt("jumlahTamu")).append(",")
+                        .append(rs.getString("statusReservasi")).append(";");
+            }
+
+            if (result.length() == 0) {
+                return "KOSONG";
+            }
+            return result.toString();
+        } catch (Exception e) {
+            return "ERROR_LAPORAN: " + e.getMessage();
         }
     }
 }
