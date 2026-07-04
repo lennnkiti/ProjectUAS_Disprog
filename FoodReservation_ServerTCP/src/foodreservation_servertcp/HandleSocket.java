@@ -30,7 +30,7 @@ public class HandleSocket extends Thread {
         try {
             this.out = new DataOutputStream(client.getOutputStream());
             this.in = new BufferedReader(new InputStreamReader(client.getInputStream()));
-            
+
             allClients.add(this);
         } catch (Exception e) {
             System.out.println("Error setup stream: " + e.getMessage());
@@ -290,6 +290,7 @@ public class HandleSocket extends Thread {
                         // TERIAK! Checkout berhasil -> layar dapur, staff, & kasir harus kedip!
                         if (result.equals("SUCCESS")) {
                             broadcastRefresh("REFRESH_ORDER");
+                            broadcastRefresh("REFRESH_TABLE");
                         }
                     } catch (Exception e) {
                         sendChat("ERROR_SERVER_TCP: " + e.getMessage());
@@ -355,6 +356,33 @@ public class HandleSocket extends Thread {
                         com.foodreservation.services.OrderDetailsWS_Service service = new com.foodreservation.services.OrderDetailsWS_Service();
                         com.foodreservation.services.OrderDetailsWS port = service.getOrderDetailsWSPort();
                         sendChat(port.getDetailPesananKasir(data[1]));
+                    } catch (Exception e) {
+                        sendChat("ERROR_SERVER_TCP");
+                    }
+                } else if (command.equals("GET_ALL_ORDERS")) {
+                    try {
+                        com.foodreservation.services.OrderWS_Service service = new com.foodreservation.services.OrderWS_Service();
+                        com.foodreservation.services.OrderWS port = service.getOrderWSPort();
+                        // Asumsi di Web Service OrderWS lu udah bikin method getAllOrders()
+                        sendChat(port.getOrdersAll());
+                    } catch (Exception e) {
+                        sendChat("ERROR_SERVER_TCP");
+                    }
+                } else if (command.equals("UPDATE_STATUS_PEMBAYARAN")) {
+                    try {
+                        com.foodreservation.services.OrderWS_Service service = new com.foodreservation.services.OrderWS_Service();
+                        com.foodreservation.services.OrderWS port = service.getOrderWSPort();
+                        // Asumsi di Web Service OrderWS lu udah bikin method getAllOrders()
+                        String res = port.updateStatusPembayaran(data[1], data[2]);
+                        sendChat(res);
+                        // --- TAMBAHAN PENTING ---
+                        if (res.equals("SUCCESS")) {
+                            broadcastRefresh("REFRESH_ORDER");
+
+                            if (data[2].equals("Lunas")) {
+                                broadcastRefresh("REFRESH_TABLE");
+                            }
+                        }
                     } catch (Exception e) {
                         sendChat("ERROR_SERVER_TCP");
                     }

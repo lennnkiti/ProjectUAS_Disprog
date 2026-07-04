@@ -108,6 +108,9 @@ public class FormCustomerReservasi extends javax.swing.JFrame implements Runnabl
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 tMejaTersediaMouseClicked(evt);
             }
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                tMejaTersediaMouseEntered(evt);
+            }
         });
         jScrollPane1.setViewportView(tMejaTersedia);
 
@@ -253,9 +256,9 @@ public class FormCustomerReservasi extends javax.swing.JFrame implements Runnabl
                 return;
             }
 
-            // Langsung tembak ke server tanpa user perlu klik meja!
-            String payload = "BOOKING;" + usernameAktif + ";" + namaPemesan + ";" + tanggal + ";" + jam + ";" + jumlahOrang;
-            out.writeBytes(payload + "\n");
+            // Langsung tembak ke server, mesin DB yang mencocokkan kapasitas (Wajib ada \n)
+            String payload = "BOOKING;" + usernameAktif + ";" + namaPemesan + ";" + tanggal + ";" + jam + ";" + jumlahOrang + "\n";
+            out.writeBytes(payload);
 
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Kolom Jumlah Orang harus diisi dengan angka!");
@@ -266,47 +269,12 @@ public class FormCustomerReservasi extends javax.swing.JFrame implements Runnabl
 
     private void tMejaTersediaMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tMejaTersediaMouseClicked
         // TODO add your handling code here:
-        int baris = tMejaTersedia.getSelectedRow();
-        if (baris != -1) {
-            // Kolom indeks 0 sekarang adalah Nomor Meja, beralih dari ID database
-            String nomorMeja = tMejaTersedia.getValueAt(baris, 0).toString();
-
-            // Set teks ke textfield Meja Dipilih kamu (sesuaikan nama variabelnya)
-            txtNomorMejaDipilih.setText(nomorMeja);
-        }
     }//GEN-LAST:event_tMejaTersediaMouseClicked
-    private void tampilMejaTersedia() {
-        DefaultTableModel model = (DefaultTableModel) tMejaTersedia.getModel();
-        model.setRowCount(0); // Bersihkan tabel
 
-        try {
-            Socket socket = new Socket("localhost", 12345);
-            DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
-            // Minta data semua meja dari server
-            out.writeBytes("VIEW_TABLE\n");
-            String response = in.readLine();
-
-            if (response != null && !response.equals("KOSONG") && !response.startsWith("ERROR")) {
-                String[] baris = response.split(";");
-                for (String b : baris) {
-                    String[] kolom = b.split(","); // Format: idMeja, nomorMeja, kapasitas, status
-
-                    // Filter: Hanya masukkan yang statusnya "Tersedia"
-                    if (kolom.length >= 4 && kolom[3].equals("Tersedia")) {
-                        // Kita buat array baru berisi Nomor Meja (kolom[1]) dan Kapasitas (kolom[2])
-                        String[] dataTampil = {kolom[1], kolom[2], kolom[3]};
-                        model.addRow(dataTampil);
-                    }
-                }
-            }
-            socket.close();
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat meja: " + e.getMessage());
-        }
-    }
-
+    private void tMejaTersediaMouseEntered(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tMejaTersediaMouseEntered
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tMejaTersediaMouseEntered
+  
     @Override
     public void run() {
         while (true) {
@@ -341,7 +309,7 @@ public class FormCustomerReservasi extends javax.swing.JFrame implements Runnabl
                         int idReservasi = Integer.parseInt(parts[1]);
                         String nomorMejaDapat = parts[2];
 
-                        JOptionPane.showMessageDialog(this, "🎉 Berhasil! Anda otomatis mendapatkan Meja Nomor: " + nomorMejaDapat);
+                        JOptionPane.showMessageDialog(this, " Berhasil! Anda otomatis mendapatkan Meja Nomor: " + nomorMejaDapat);
 
                         // Lanjut ke Menu
                         new FormPesanMenu(idReservasi, usernameAktif).setVisible(true);

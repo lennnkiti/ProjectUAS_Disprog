@@ -52,18 +52,20 @@ public class FormKelolaOrder extends javax.swing.JFrame implements Runnable {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        btnUpdate = new javax.swing.JButton();
+        btnUpdateStatusPesanan = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tReservasi = new javax.swing.JTable();
         cmbStatus = new javax.swing.JComboBox<>();
         btnKembali = new javax.swing.JButton();
+        btnUpdatePembayaran = new javax.swing.JButton();
+        cmbPembayaran = new javax.swing.JComboBox<>();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        btnUpdate.setText("Update");
-        btnUpdate.addActionListener(new java.awt.event.ActionListener() {
+        btnUpdateStatusPesanan.setText("Update Status");
+        btnUpdateStatusPesanan.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnUpdateActionPerformed(evt);
+                btnUpdateStatusPesananActionPerformed(evt);
             }
         });
 
@@ -89,6 +91,15 @@ public class FormKelolaOrder extends javax.swing.JFrame implements Runnable {
             }
         });
 
+        btnUpdatePembayaran.setText("Update Pembayaran");
+        btnUpdatePembayaran.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnUpdatePembayaranActionPerformed(evt);
+            }
+        });
+
+        cmbPembayaran.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Belum Bayar", "Lunas" }));
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -96,12 +107,12 @@ public class FormKelolaOrder extends javax.swing.JFrame implements Runnable {
             .addGroup(layout.createSequentialGroup()
                 .addGap(26, 26, 26)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(48, 48, 48)
-                        .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 162, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(cmbPembayaran, javax.swing.GroupLayout.PREFERRED_SIZE, 162, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnUpdatePembayaran)
+                    .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 162, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                         .addGroup(layout.createSequentialGroup()
-                            .addComponent(btnUpdate)
+                            .addComponent(btnUpdateStatusPesanan)
                             .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(btnKembali))
                         .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 395, javax.swing.GroupLayout.PREFERRED_SIZE)))
@@ -116,15 +127,19 @@ public class FormKelolaOrder extends javax.swing.JFrame implements Runnable {
                 .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnUpdate)
+                    .addComponent(btnUpdateStatusPesanan)
                     .addComponent(btnKembali))
-                .addContainerGap(43, Short.MAX_VALUE))
+                .addGap(17, 17, 17)
+                .addComponent(cmbPembayaran, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(btnUpdatePembayaran)
+                .addContainerGap(62, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
+    private void btnUpdateStatusPesananActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateStatusPesananActionPerformed
         // TODO add your handling code here:
       int baris = tReservasi.getSelectedRow();
         if (baris == -1) {
@@ -143,7 +158,7 @@ public class FormKelolaOrder extends javax.swing.JFrame implements Runnable {
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Error koneksi Admin: " + e.getMessage());
         }
-    }//GEN-LAST:event_btnUpdateActionPerformed
+    }//GEN-LAST:event_btnUpdateStatusPesananActionPerformed
 
     private void btnKembaliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKembaliActionPerformed
         // TODO add your handling code here:
@@ -155,12 +170,34 @@ public class FormKelolaOrder extends javax.swing.JFrame implements Runnable {
         }
     }//GEN-LAST:event_btnKembaliActionPerformed
 
+    private void btnUpdatePembayaranActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdatePembayaranActionPerformed
+        // TODO add your handling code here: 
+         int baris = tReservasi.getSelectedRow();
+        if (baris == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih pesanan yang mau di-update dari tabel dulu!");
+            return;
+        }
+
+        // Ambil ID Order (asumsi ada di kolom indeks 0)
+        String idOrders = tReservasi.getValueAt(baris, 0).toString();
+        String statusPembayaranBaru = cmbPembayaran.getSelectedItem().toString();
+
+        try {
+            // Tembak perintah update ke Server TCP
+            String payload = "UPDATE_STATUS_PEMBAYARAN;" + idOrders + ";" + statusPembayaranBaru;
+            out.writeBytes(payload + "\n");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Error koneksi Admin: " + e.getMessage());
+        }
+        
+    }//GEN-LAST:event_btnUpdatePembayaranActionPerformed
+
    @Override
     public void run() {
         
         try {
             // Minta data pertama kali persis saat Thread baru lahir
-            out.writeBytes("GET_ANTREAN\n");
+            out.writeBytes("GET_ALL_ORDERS\n");
         } catch (Exception e) {
             System.out.println("Gagal request data antrean awal.");
         }
@@ -171,12 +208,12 @@ public class FormKelolaOrder extends javax.swing.JFrame implements Runnable {
                 
                 if (response != null) {
                     if (response.equals("REFRESH_ORDER")) {
-                        out.writeBytes("GET_ANTREAN\n");
+                        out.writeBytes("GET_ALL_ORDERS\n");
                     }
                     // A. Tangkapan Jika Update Status Sukses
                     else if (response.equals("SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Status berhasil diubah!");
-                        out.writeBytes("GET_ANTREAN\n"); // Tembak request refresh tabel otomatis
+                        out.writeBytes("GET_ALL_ORDERS\n"); // Tembak request refresh tabel otomatis
                     } 
                    
                     // B. Tangkapan Jika Antrean Kosong
@@ -248,7 +285,9 @@ public class FormKelolaOrder extends javax.swing.JFrame implements Runnable {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnKembali;
-    private javax.swing.JButton btnUpdate;
+    private javax.swing.JButton btnUpdatePembayaran;
+    private javax.swing.JButton btnUpdateStatusPesanan;
+    private javax.swing.JComboBox<String> cmbPembayaran;
     private javax.swing.JComboBox<String> cmbStatus;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable tReservasi;

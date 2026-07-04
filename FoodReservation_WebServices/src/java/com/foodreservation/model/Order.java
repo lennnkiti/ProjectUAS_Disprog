@@ -85,6 +85,11 @@ public class Order extends MyModel {
             ps3.setInt(1, Integer.parseInt(idReservasi));
             ps3.executeUpdate();
 
+            String q4 = "UPDATE tables SET status = 'Digunakan' WHERE idTables = (SELECT idTables FROM reservations WHERE idReservasi = ?)";
+            java.sql.PreparedStatement ps4 = conn.prepareStatement(q4);
+            ps4.setInt(1, Integer.parseInt(idReservasi));
+            ps4.executeUpdate();
+
             return "SUCCESS";
         } catch (Exception e) {
             return "ERROR_DB_CHECKOUT: " + e.getMessage();
@@ -231,6 +236,52 @@ public class Order extends MyModel {
             return result;
         } catch (Exception e) {
             return "ERROR_KASIR: " + e.getMessage();
+        }
+    }
+
+    public String getOrdersAll() {
+        String result = ""; // Pakai String biasa
+        try {
+            // Filter HANYA yang belum bayar
+            String query = "SELECT o.idOrders, t.nomorMeja, r.namaPemesan, o.totalHarga, o.statusPesanan, o.statusPembayaran "
+                    + "FROM orders o "
+                    + "JOIN reservations r ON o.idReservasi = r.idReservasi "
+                    + "JOIN tables t ON r.idTables = t.idTables "
+                    + "ORDER BY o.idOrders ASC";
+
+            java.sql.PreparedStatement ps = conn.prepareStatement(query);
+            java.sql.ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                // Rangkai teks menggunakan +=
+                result += rs.getInt("idOrders") + ","
+                        + rs.getInt("nomorMeja") + ","
+                        + rs.getString("namaPemesan") + ","
+                        + rs.getInt("totalHarga") + ","
+                        + rs.getString("statusPesanan") + ","
+                        + rs.getString("statusPembayaran") + ";";
+            }
+
+            if (result.isEmpty()) {
+                return "KOSONG";
+            }
+            return result;
+        } catch (Exception e) {
+            return "ERROR_ADMIN: " + e.getMessage();
+        }
+    }
+
+    public String updateStatusPembayaran(String idOrders, String statusBaru) {
+        try {
+            String query = "UPDATE orders SET statusPembayaran = ? WHERE idOrders = ?";
+            java.sql.PreparedStatement ps = conn.prepareStatement(query);
+            ps.setString(1, statusBaru);
+            ps.setInt(2, Integer.parseInt(idOrders));
+            ps.executeUpdate();
+
+            return "SUCCESS";
+        } catch (Exception e) {
+            return "ERROR_UPDATE_STATUS: " + e.getMessage();
         }
     }
 }

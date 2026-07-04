@@ -12,6 +12,10 @@
 
 <xs:element name="getAntreanStaffResponse" type="tns:getAntreanStaffResponse"/>
 
+<xs:element name="getOrdersAll" type="tns:getOrdersAll"/>
+
+<xs:element name="getOrdersAllResponse" type="tns:getOrdersAllResponse"/>
+
 <xs:element name="getOrdersKasir" type="tns:getOrdersKasir"/>
 
 <xs:element name="getOrdersKasirResponse" type="tns:getOrdersKasirResponse"/>
@@ -23,6 +27,10 @@
 <xs:element name="prosesPembayaran" type="tns:prosesPembayaran"/>
 
 <xs:element name="prosesPembayaranResponse" type="tns:prosesPembayaranResponse"/>
+
+<xs:element name="updateStatusPembayaran" type="tns:updateStatusPembayaran"/>
+
+<xs:element name="updateStatusPembayaranResponse" type="tns:updateStatusPembayaranResponse"/>
 
 <xs:element name="updateStatusPesanan" type="tns:updateStatusPesanan"/>
 
@@ -69,6 +77,29 @@
 </xs:complexType>
 
 <xs:complexType name="checkoutOrderResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="updateStatusPembayaran">
+<xs:sequence>
+<xs:element name="idOrders" type="xs:string" minOccurs="0"/>
+<xs:element name="statusBaru" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="updateStatusPembayaranResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="getOrdersAll">
+<xs:sequence/>
+</xs:complexType>
+
+<xs:complexType name="getOrdersAllResponse">
 <xs:sequence>
 <xs:element name="return" type="xs:string" minOccurs="0"/>
 </xs:sequence>

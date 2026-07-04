@@ -22,13 +22,14 @@ public class OrderWS {
     public String hello(@WebParam(name = "name") String txt) {
         return "Hello " + txt + " !";
     }
+
     @WebMethod(operationName = "checkoutOrder")
     public String checkoutOrder(
             @WebParam(name = "idReservasi") String idReservasi,
             @WebParam(name = "totalHarga") String totalHarga,
             @WebParam(name = "detailItems") String detailItems) {
 
-        com.foodreservation.model.Order  orderModel = new com.foodreservation.model.Order();
+        com.foodreservation.model.Order orderModel = new com.foodreservation.model.Order();
         return orderModel.insertOrder(idReservasi, totalHarga, detailItems);
     }
 
@@ -40,7 +41,7 @@ public class OrderWS {
 
     @WebMethod(operationName = "getOrdersKasir")
     public String getOrdersKasir() {
-       com.foodreservation.model.Order orderModel = new com.foodreservation.model.Order();
+        com.foodreservation.model.Order orderModel = new com.foodreservation.model.Order();
         return orderModel.getOrdersKasir();
     }
 
@@ -55,13 +56,28 @@ public class OrderWS {
             @WebParam(name = "idOrders") String idOrders,
             @WebParam(name = "statusBaru") String statusBaru) {
 
-      com.foodreservation.model.Order orderModel = new com.foodreservation.model.Order();
+        com.foodreservation.model.Order orderModel = new com.foodreservation.model.Order();
         return orderModel.updateStatusPesanan(idOrders, statusBaru);
     }
 
     @WebMethod(operationName = "getAntreanStaff")
     public String getAntreanStaff() {
-         com.foodreservation.model.Order orderModel = new com.foodreservation.model.Order();
+        com.foodreservation.model.Order orderModel = new com.foodreservation.model.Order();
         return orderModel.getAntreanStaff();
+    }
+
+    @WebMethod(operationName = "getOrdersAll")
+    public String getOrdersAll() {
+        com.foodreservation.model.Order orderModel = new com.foodreservation.model.Order();
+        return orderModel.getOrdersAll();
+    }
+
+    @WebMethod(operationName = "updateStatusPembayaran")
+    public String updateStatusPembayaran(
+            @WebParam(name = "idOrders") String idOrders,
+            @WebParam(name = "statusBaru") String statusBaru) {
+
+        com.foodreservation.model.Order orderModel = new com.foodreservation.model.Order();
+        return orderModel.updateStatusPembayaran(idOrders, statusBaru);
     }
 }
