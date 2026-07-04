@@ -15,17 +15,33 @@ import javax.swing.table.DefaultTableModel;
  *
  * @author Valent
  */
-public class FormCustomerMain extends javax.swing.JFrame {
+public class FormCustomerMain extends javax.swing.JFrame implements Runnable {
 
     /**
      * Creates new form FormCustomerMain
      */
     String usernameAktif;
+    Thread t;
+    Socket clientSocket;
+    BufferedReader in;
+    DataOutputStream out;
 
     public FormCustomerMain(String username) {
         initComponents();
         this.usernameAktif = username;
         lblNama.setText(usernameAktif);
+        try {
+            clientSocket = new Socket("localhost", 12345);
+            out = new DataOutputStream(clientSocket.getOutputStream());
+            in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+
+            if (t == null) {
+                t = new Thread(this, "Customer Main Thread");
+                t.start(); 
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Gagal koneksi ke Server TCP: " + e.getMessage());
+        }
     }
 
     /**
@@ -129,6 +145,7 @@ public class FormCustomerMain extends javax.swing.JFrame {
         // TODO add your handling code here:'
         FormKelolaProfil formProfil = new FormKelolaProfil(this.usernameAktif);
         formProfil.setVisible(true);
+        t = null;
         this.dispose();
     }//GEN-LAST:event_btnProfilActionPerformed
 
@@ -136,49 +153,61 @@ public class FormCustomerMain extends javax.swing.JFrame {
         // TODO add your handling code here:
         FormLihatMenu formLihatMenu = new FormLihatMenu(this.usernameAktif);
         formLihatMenu.setVisible(true);
+        t = null; 
         this.dispose();
     }//GEN-LAST:event_btnLihatMenuActionPerformed
 
     private void btnPesanMejaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPesanMejaActionPerformed
         // TODO add your handling code here:
         try {
-            java.net.Socket socket = new java.net.Socket("localhost", 12345);
-            java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
-            java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
-
-            // Tanya server: Apakah user ini punya reservasi gantung?
             out.writeBytes("CEK_RESERVASI;" + usernameAktif + "\n");
-            String response = in.readLine();
-            
-            if (response.startsWith("ADA")) {
-                // Langsung lempar ke halaman pesan makan
-                String[] parts = response.split(";");
-                int idRes = Integer.parseInt(parts[1]);
-                
-                javax.swing.JOptionPane.showMessageDialog(this, "Anda masih memiliki reservasi aktif! Melanjutkan ke pesanan menu...");
-                new FormPesanMenu(idRes, usernameAktif).setVisible(true);
-            } else {
-                // Lempar ke halaman pesan meja baru
-                new FormCustomerReservasi(usernameAktif).setVisible(true);
-            }
-            
-            this.dispose(); // Tutup dashboard
-            socket.close();
         } catch (Exception e) {
-             javax.swing.JOptionPane.showMessageDialog(this, "Error koneksi: " + e.getMessage());
+            javax.swing.JOptionPane.showMessageDialog(this, "Error koneksi: " + e.getMessage());
         }
     }//GEN-LAST:event_btnPesanMejaActionPerformed
 
     private void btnHistoryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHistoryActionPerformed
         // TODO add your handling code here:
         new FormHistoryReservasi(usernameAktif).setVisible(true);
-        this.dispose(); // Tutup dashboard utama
+        t = null;
+        this.dispose();
     }//GEN-LAST:event_btnHistoryActionPerformed
 
-/**
- * @param args the command line arguments
- */
-public static void main(String args[]) {
+    @Override
+    public void run() {
+        while (true) {
+            try {
+                String response = in.readLine();
+                
+                if (response != null) {
+                    if (response.startsWith("ADA;")) {
+                        String[] parts = response.split(";");
+                        int idRes = Integer.parseInt(parts[1]);
+
+                        JOptionPane.showMessageDialog(this, "Anda masih memiliki reservasi aktif! Melanjutkan ke pesanan menu...");
+                        new FormPesanMenu(idRes, usernameAktif).setVisible(true);
+
+                        t = null;
+                        this.dispose();
+                        break;
+                    } else if (response.equals("TIDAK_ADA")) { 
+                        new FormCustomerReservasi(usernameAktif).setVisible(true);
+                        t = null;
+                        this.dispose();
+                        break; 
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("Thread Customer Main ditutup.");
+                break;
+            }
+        }
+    }
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
         /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
@@ -190,27 +219,23 @@ public static void main(String args[]) {
                     javax.swing.UIManager.setLookAndFeel(info.getClassName());
                     break;
 
-}
+                }
             }
         } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(FormCustomerMain.class  
+            java.util.logging.Logger.getLogger(FormCustomerMain.class
+                    .getName()).log(java.util.logging.Level.SEVERE, null, ex);
 
-.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (InstantiationException ex) {
+            java.util.logging.Logger.getLogger(FormCustomerMain.class
+                    .getName()).log(java.util.logging.Level.SEVERE, null, ex);
 
-} catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(FormCustomerMain.class  
+        } catch (IllegalAccessException ex) {
+            java.util.logging.Logger.getLogger(FormCustomerMain.class
+                    .getName()).log(java.util.logging.Level.SEVERE, null, ex);
 
-.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-
-} catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(FormCustomerMain.class  
-
-.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-
-} catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(FormCustomerMain.class  
-
-.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(FormCustomerMain.class
+                    .getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
         //</editor-fold>
 
@@ -231,4 +256,5 @@ public static void main(String args[]) {
     private javax.swing.JTextField jTextField1;
     private javax.swing.JLabel lblNama;
     // End of variables declaration//GEN-END:variables
+
 }

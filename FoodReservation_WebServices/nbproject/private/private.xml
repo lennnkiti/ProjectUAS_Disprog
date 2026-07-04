@@ -5,6 +5,7 @@
         <group>
             <file>file:/C:/Kuliah/Sem%204/Disprog/ProjectUAS_Disprog/FoodReservation_WebServices/src/java/com/foodreservation/model/Reservation.java</file>
             <file>file:/C:/Kuliah/Sem%204/Disprog/ProjectUAS_Disprog/FoodReservation_WebServices/src/java/com/foodreservation/services/Reservation.java</file>
+            <file>file:/C:/Kuliah/Sem%204/Disprog/ProjectUAS_Disprog/FoodReservation_WebServices/src/java/com/foodreservation/services/OrderWS.java</file>
             <file>file:/C:/Kuliah/Sem%204/Disprog/ProjectUAS_Disprog/FoodReservation_WebServices/src/java/com/foodreservation/model/OrderDetails.java</file>
             <file>file:/C:/Kuliah/Sem%204/Disprog/ProjectUAS_Disprog/FoodReservation_WebServices/src/java/com/foodreservation/model/Menu.java</file>
             <file>file:/C:/Kuliah/Sem%204/Disprog/ProjectUAS_Disprog/FoodReservation_WebServices/src/java/com/foodreservation/model/MyModel.java</file>
@@ -13,6 +14,7 @@
             <file>file:/C:/Kuliah/Sem%204/Disprog/ProjectUAS_Disprog/FoodReservation_WebServices/src/java/com/foodreservation/model/Table.java</file>
             <file>file:/C:/Kuliah/Sem%204/Disprog/ProjectUAS_Disprog/FoodReservation_WebServices/src/java/com/foodreservation/services/UserServices.java</file>
             <file>file:/C:/Kuliah/Sem%204/Disprog/ProjectUAS_Disprog/FoodReservation_WebServices/src/java/com/foodreservation/services/TableServices.java</file>
+            <file>file:/C:/Kuliah/Sem%204/Disprog/ProjectUAS_Disprog/FoodReservation_WebServices/src/java/com/foodreservation/services/OrderDetailsWS.java</file>
         </group>
     </open-files>
 </project-private>

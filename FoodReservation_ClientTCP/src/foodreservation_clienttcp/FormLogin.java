@@ -14,13 +14,30 @@ import javax.swing.JOptionPane;
  *
  * @author Valent
  */
-public class FormLogin extends javax.swing.JFrame {
+public class FormLogin extends javax.swing.JFrame implements Runnable {
 
     /**
      * Creates new form FormLogin
      */
+    Thread t;
+    Socket clientSocket;
+    BufferedReader in;
+    DataOutputStream out;
+    
     public FormLogin() {
         initComponents();
+        try {
+            clientSocket = new Socket("localhost", 12345);
+            out = new DataOutputStream(clientSocket.getOutputStream());
+            in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+
+            if (t == null) {
+                t = new Thread(this, "Login Thread");
+                t.start(); // Menjalankan method run() di background
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Gagal koneksi ke Server TCP: " + e.getMessage());
+        }
     }
 
     /**
@@ -119,13 +136,14 @@ public class FormLogin extends javax.swing.JFrame {
 
     private void btnRegisterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegisterActionPerformed
         // TODO add your handling code here:
-        new FormRegister().setVisible(true); // Buka form register
-        this.dispose(); // Tutup form login ini
+        new FormRegister().setVisible(true); 
+        t=null;
+        this.dispose(); 
     }//GEN-LAST:event_btnRegisterActionPerformed
 
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
         // TODO add your handling code here:
-        String username = txtUsername.getText();
+      String username = txtUsername.getText();
         String password = new String(txtPassword.getPassword());
 
         if (username.isEmpty() || password.isEmpty()) {
@@ -134,45 +152,56 @@ public class FormLogin extends javax.swing.JFrame {
         }
 
         try {
-            Socket socket = new Socket("localhost", 12345);
-            DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
+            // Cukup kirim datanya, balasan akan ditangkap oleh method run()
             String payload = "LOGIN;" + username + ";" + password;
             out.writeBytes(payload + "\n");
-
-            String response = in.readLine();
-
-            if (response.equals("Admin")) {
-                JOptionPane.showMessageDialog(this, "Login Berhasil sebagai Admin!");
-                new FormAdminMain(username).setVisible(true); // Akan dibuka setelah modul Admin dibuat
-                this.dispose();
-            } else if (response.equals("Customer")) {
-                JOptionPane.showMessageDialog(this, "Login Berhasil sebagai Customer!");
-                new FormCustomerMain(username).setVisible(true); // Akan dibuka setelah modul Customer dibuat
-                this.dispose();
-            } else if (response.equals("Kasir")) {
-                JOptionPane.showMessageDialog(this, "Login Berhasil sebagai Kasir!");
-                new FormKasir(username).setVisible(true); // Akan dibuka setelah modul Customer dibuat
-                this.dispose();
-            } else if (response.equals("Staff")) {
-                // Buka layar Staff
-                new FormStaff(username).setVisible(true);
-                this.dispose();
-            } else if (response.equals("Dapur")) {
-                // Buka layar Kasir
-                new FormDapur(username).setVisible(true);
-                this.dispose();
-            } else {
-                JOptionPane.showMessageDialog(this, "Username atau Password salah! (Status: " + response + ")");
-            }
-
-            socket.close();
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal terhubung ke Server: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Gagal mengirim data ke Server: " + e.getMessage());
         }
     }//GEN-LAST:event_btnLoginActionPerformed
 
+    @Override
+    public void run() {
+        while (true) {
+            try {
+                String response = in.readLine();
+                
+                if (response != null) {
+                    String username = txtUsername.getText();
+                    
+                    if (response.equals("Admin")) {
+                        JOptionPane.showMessageDialog(this, "Login Berhasil sebagai Admin!");
+                        new FormAdminMain(username).setVisible(true);
+                        t = null; 
+                        this.dispose(); break;
+                    } else if (response.equals("Customer")) {
+                        JOptionPane.showMessageDialog(this, "Login Berhasil sebagai Customer!");
+                        new FormCustomerMain(username).setVisible(true);
+                        t = null; 
+                        this.dispose(); break;
+                    } else if (response.equals("Kasir")) {
+                        JOptionPane.showMessageDialog(this, "Login Berhasil sebagai Kasir!");
+                        new FormKasir(username).setVisible(true);
+                        t = null;
+                        this.dispose(); break;
+                    } else if (response.equals("Staff")) {
+                        new FormStaff(username).setVisible(true);
+                        t = null; 
+                        this.dispose(); break;
+                    } else if (response.equals("Dapur")) {
+                        new FormDapur(username).setVisible(true);
+                        t = null; 
+                        this.dispose(); break;
+                    } else {
+                        JOptionPane.showMessageDialog(this, "Username atau Password salah! (Status: " + response + ")");
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("Thread Login ditutup.");
+                break; 
+            }
+        }
+    }
     /**
      * @param args the command line arguments
      */
