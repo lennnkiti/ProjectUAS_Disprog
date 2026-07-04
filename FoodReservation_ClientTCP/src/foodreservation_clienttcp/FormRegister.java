@@ -14,13 +14,30 @@ import javax.swing.JOptionPane;
  *
  * @author Valent
  */
-public class FormRegister extends javax.swing.JFrame {
+public class FormRegister extends javax.swing.JFrame implements Runnable {
+
+    Thread t;
+    Socket clientSocket;
+    BufferedReader in;
+    DataOutputStream out;
 
     /**
      * Creates new form FormRegister
      */
     public FormRegister() {
         initComponents();
+        try {
+            clientSocket = new Socket("localhost", 12345);
+            out = new DataOutputStream(clientSocket.getOutputStream());
+            in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+
+            if (t == null) {
+                t = new Thread(this, "Register Thread");
+                t.start();
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Gagal koneksi ke Server TCP: " + e.getMessage());
+        }
     }
 
     /**
@@ -168,7 +185,7 @@ public class FormRegister extends javax.swing.JFrame {
         String username = txtUsername.getText();
         String password = new String(txtPassword.getPassword());
         String rePassword = new String(txtReenterPassword.getPassword());
-        String role = "Customer"; // Di-hardcode khusus untuk Customer demi keamanan
+        String role = "Customer"; // Di-hardcode khusus untuk Customer
 
         // 1. Validasi input kosong
         if (nama.isEmpty() || email.isEmpty() || username.isEmpty() || password.isEmpty() || rePassword.isEmpty()) {
@@ -183,27 +200,11 @@ public class FormRegister extends javax.swing.JFrame {
         }
 
         try {
-            Socket socket = new Socket("localhost", 12345);
-            DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
-            // Kirim payload (tanpa input role dari luar lagi)
+            // Tembak perintah register ke server (tanpa nunggu balasan di sini)
             String payload = "REGISTER;" + nama + ";" + email + ";" + username + ";" + password + ";" + role;
             out.writeBytes(payload + "\n");
-
-            String response = in.readLine();
-
-            if (response.equals("REGISTER_SUCCESS")) {
-                JOptionPane.showMessageDialog(this, "Registrasi Berhasil! Silakan Login.");
-                new FormLogin().setVisible(true);
-                this.dispose();
-            } else {
-                JOptionPane.showMessageDialog(this, "Registrasi Gagal: " + response);
-            }
-
-            socket.close();
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal terhubung ke Server: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Gagal mengirim data ke Server: " + e.getMessage());
         }
     }//GEN-LAST:event_btnRegisterActionPerformed
 
@@ -213,13 +214,38 @@ public class FormRegister extends javax.swing.JFrame {
 
     private void btnBackToLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackToLoginActionPerformed
         // TODO add your handling code here:
-        new FormLogin().setVisible(true); // Buka kembali form login
-        this.dispose(); // Tutup form register ini
+        new FormLogin().setVisible(true);
+        t = null;
+        this.dispose();
     }//GEN-LAST:event_btnBackToLoginActionPerformed
 
     private void txtPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPasswordActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtPasswordActionPerformed
+
+    @Override
+    public void run() {
+        while (true) {
+            try {
+                String response = in.readLine();
+
+                if (response != null) {
+                    if (response.equals("REGISTER_SUCCESS")) {
+                        JOptionPane.showMessageDialog(this, "Registrasi Berhasil! Silakan Login.");
+                        new FormLogin().setVisible(true);
+                        t = null; // Matikan thread
+                        this.dispose();
+                        break; // Keluar dari perputaran loop
+                    } else {
+                        JOptionPane.showMessageDialog(this, "Registrasi Gagal: " + response);
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("Thread Register ditutup.");
+                break;
+            }
+        }
+    }
 
     /**
      * @param args the command line arguments

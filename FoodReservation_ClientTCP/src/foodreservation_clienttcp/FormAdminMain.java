@@ -4,12 +4,25 @@
  */
 package foodreservation_clienttcp;
 
+import java.io.BufferedReader;
+import java.io.DataOutputStream;
+import java.io.InputStreamReader;
+import java.net.Socket;
+import javax.swing.JOptionPane;
+
 /**
  *
  * @author Valent
  */
-public class FormAdminMain extends javax.swing.JFrame {
-public String usernameAktif;
+public class FormAdminMain extends javax.swing.JFrame implements Runnable {
+
+    public String usernameAktif;
+
+    Thread t;
+    Socket clientSocket;
+    BufferedReader in;
+    DataOutputStream out;
+
     /**
      * Creates new form FormAdminMain
      */
@@ -17,6 +30,19 @@ public String usernameAktif;
         initComponents();
         this.usernameAktif = username;
         lblNama.setText(this.usernameAktif);
+        
+        try {
+            clientSocket = new Socket("localhost", 12345);
+            out = new DataOutputStream(clientSocket.getOutputStream());
+            in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+
+            if (t == null) {
+                t = new Thread(this, "Admin Main Thread");
+                t.start(); 
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Gagal koneksi ke Server TCP: " + e.getMessage());
+        }
     }
 
     /**
@@ -129,6 +155,7 @@ public String usernameAktif;
         // TODO add your handling code here:
         FormKelolaMeja formMeja = new FormKelolaMeja(this.usernameAktif);
         formMeja.setVisible(true);
+        t=null;
         this.dispose();
     }//GEN-LAST:event_btnKelolaMejaActionPerformed
 
@@ -136,6 +163,7 @@ public String usernameAktif;
         // TODO add your handling code here:
         FormKelolaMenu formMenu = new FormKelolaMenu(this.usernameAktif);
         formMenu.setVisible(true);
+        t=null;
         this.dispose();
     }//GEN-LAST:event_btnKelolaMenuActionPerformed
 
@@ -143,6 +171,7 @@ public String usernameAktif;
         // TODO add your handling code here:
         FormKelolaOrder formOrder = new FormKelolaOrder(this.usernameAktif);
         formOrder.setVisible(true);
+        t=null;
         this.dispose();
     }//GEN-LAST:event_btnKelolaOrderActionPerformed
 
@@ -151,6 +180,7 @@ public String usernameAktif;
         int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(this, "Yakin ingin Logout?", "Logout", javax.swing.JOptionPane.YES_NO_OPTION);
         if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
             new FormLogin().setVisible(true);
+            t=null;
             this.dispose();
         }
     }//GEN-LAST:event_btnLogoutActionPerformed
@@ -161,7 +191,23 @@ public String usernameAktif;
         formRes.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btnKelolaReservasiActionPerformed
-
+@Override
+    public void run() {
+        while (true) {
+            try {
+                String response = in.readLine();
+                if (response != null) {
+                    if (response.startsWith("NOTIF;")) {
+                        String pesan = response.split(";")[1];
+                        JOptionPane.showMessageDialog(this, "Pesan dari Server: " + pesan);
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("Thread Admin Main ditutup.");
+                break;
+            }
+        }
+    }
     /**
      * @param args the command line arguments
      */

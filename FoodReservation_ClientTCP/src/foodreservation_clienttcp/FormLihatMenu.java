@@ -15,15 +15,37 @@ import javax.swing.table.DefaultTableModel;
  *
  * @author Valent
  */
-public class FormLihatMenu extends javax.swing.JFrame {
+public class FormLihatMenu extends javax.swing.JFrame implements Runnable {
+
     public String usernameAktif;
+
+    Thread t;
+    Socket clientSocket;
+    BufferedReader in;
+    DataOutputStream out;
+
     /**
      * Creates new form FormLihatMenu
      */
     public FormLihatMenu(String username) {
         initComponents();
         this.usernameAktif = username;
-        tampilMenu("","Semua");
+        try {
+            clientSocket = new Socket("localhost", 12345);
+            out = new DataOutputStream(clientSocket.getOutputStream());
+            in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+
+            if (t == null) {
+                t = new Thread(this, "Lihat Menu Thread");
+                t.start();
+            }
+
+            // Langsung minta semua data menu sesaat setelah form & koneksi siap
+            tampilMenu("", "Semua");
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Gagal koneksi ke Server TCP: " + e.getMessage());
+        }
     }
 
     /**
@@ -141,8 +163,6 @@ public class FormLihatMenu extends javax.swing.JFrame {
         // TODO add your handling code here:
         String keyword = txtCari.getText();
         String kategori = cmbKategori.getSelectedItem().toString();
-
-        // Panggil method tampilMenu dengan filter tersebut
         tampilMenu(keyword, kategori);
     }//GEN-LAST:event_txtCariKeyReleased
 
@@ -154,8 +174,6 @@ public class FormLihatMenu extends javax.swing.JFrame {
         // TODO add your handling code here:
         String keyword = txtCari.getText();
         String kategori = cmbKategori.getSelectedItem().toString();
-
-        // Panggil method tampilMenu dengan filter tersebut
         tampilMenu(keyword, kategori);
     }//GEN-LAST:event_btnCariActionPerformed
 
@@ -164,34 +182,53 @@ public class FormLihatMenu extends javax.swing.JFrame {
         int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(this, "Yakin ingin Kembali ke Dashboard?", "Kembali ke Dashboard", javax.swing.JOptionPane.YES_NO_OPTION);
         if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
             new FormCustomerMain(usernameAktif).setVisible(true);
+            t = null;
             this.dispose();
         }
     }//GEN-LAST:event_btnKembaliActionPerformed
     private void tampilMenu(String keyword, String kategori) {
-        DefaultTableModel model = (DefaultTableModel) tDaftarMenu.getModel();
-        model.setRowCount(0); // Bersihkan tabel sebelum diisi data baru
-
         try {
-            Socket socket = new Socket("localhost", 12345);
-            DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
-            // Kirim request pencarian ke Server TCP
+            // Payload pencarian ditembak ke server
             String payload = "SEARCH_MENU;" + keyword + ";" + kategori;
             out.writeBytes(payload + "\n");
-
-            String response = in.readLine();
-
-            if (!response.equals("KOSONG") && !response.startsWith("ERROR")) {
-                String[] baris = response.split(";");
-                for (String b : baris) {
-                    String[] kolom = b.split(",");
-                    model.addRow(kolom); // Masukkan ke tabel
-                }
-            }
-            socket.close();
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat menu: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Gagal mengirim request daftar menu: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void run() {
+        while (true) {
+            try {
+                String response = in.readLine();
+
+                if (response != null) {
+                    if (response.equals("REFRESH_MENU")) {
+                        out.writeBytes("SEARCH_MENU;;Semua\n"); 
+                    }
+                    // A. Tangkapan Jika Menu Kosong
+                    else if (response.equals("KOSONG")) {
+                        DefaultTableModel model = (DefaultTableModel) tDaftarMenu.getModel();
+                        model.setRowCount(0); // Bersihkan tabel
+                    } // B. Tangkapan Jika Ada Error DB
+                    else if (response.startsWith("ERROR")) {
+                        JOptionPane.showMessageDialog(this, "Sistem membalas:\n" + response);
+                    } // C. Tangkapan Data Tabel (Pasti mengandung koma)
+                    else if (response.contains(",")) {
+                        DefaultTableModel model = (DefaultTableModel) tDaftarMenu.getModel();
+                        model.setRowCount(0); // Bersihkan sisa data lama sebelum diisi baru
+
+                        String[] baris = response.split(";");
+                        for (String b : baris) {
+                            String[] kolom = b.split(",");
+                            model.addRow(kolom); // Masukkan data ke tabel
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("Thread Lihat Menu ditutup.");
+                break; // Hentikan while loop jika koneksi terputus
+            }
         }
     }
 

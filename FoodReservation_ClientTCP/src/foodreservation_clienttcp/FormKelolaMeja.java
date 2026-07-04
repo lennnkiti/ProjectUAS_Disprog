@@ -15,19 +15,33 @@ import javax.swing.table.DefaultTableModel;
  *
  * @author Valent
  */
-public class FormKelolaMeja extends javax.swing.JFrame {
+public class FormKelolaMeja extends javax.swing.JFrame implements Runnable {
 
     public String usernameAktif;
 
+    Thread t;
+    Socket clientSocket;
+    BufferedReader in;
+    DataOutputStream out;
     /**
      * Creates new form FormKelolaMeja
      */
     public FormKelolaMeja(String username) {
         initComponents();
         this.usernameAktif = username;
-        tampilData();
-    }
+       try {
+            clientSocket = new Socket("localhost", 12345);
+            out = new DataOutputStream(clientSocket.getOutputStream());
+            in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
 
+            if (t == null) {
+                t = new Thread(this, "Kelola Meja Thread");
+                t.start(); 
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Gagal koneksi ke Server TCP: " + e.getMessage());
+        }
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -220,24 +234,9 @@ public class FormKelolaMeja extends javax.swing.JFrame {
         int konfirmasi = JOptionPane.showConfirmDialog(this, "Yakin ingin menghapus meja ini?", "Hapus Meja", JOptionPane.YES_NO_OPTION);
         if (konfirmasi == JOptionPane.YES_OPTION) {
             try {
-                Socket socket = new Socket("localhost", 12345);
-                DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
+                // Tembak perintah Hapus ke Server
                 String payload = "DELETE_TABLE;" + id;
                 out.writeBytes(payload + "\n");
-
-                String response = in.readLine();
-                if (response.equals("DELETE_TABLE_SUCCESS")) {
-                    JOptionPane.showMessageDialog(this, "Meja Berhasil Dihapus!");
-                    txtIDMeja.setText("");
-                    txtNomorMeja.setText("");
-                    txtKapasitas.setText("");
-                    tampilData();
-                } else {
-                    JOptionPane.showMessageDialog(this, "Gagal menghapus meja: " + response);
-                }
-                socket.close();
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this, "Error koneksi: " + e.getMessage());
             }
@@ -246,7 +245,7 @@ public class FormKelolaMeja extends javax.swing.JFrame {
 
     private void btnUbahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUbahActionPerformed
         // TODO add your handling code here:
-        String id = txtIDMeja.getText();
+      String id = txtIDMeja.getText();
         String nomor = txtNomorMeja.getText();
         String kapasitas = txtKapasitas.getText();
         String status = cmbStatus.getSelectedItem().toString();
@@ -257,24 +256,9 @@ public class FormKelolaMeja extends javax.swing.JFrame {
         }
 
         try {
-            Socket socket = new Socket("localhost", 12345);
-            DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
+            // Tembak perintah Update ke Server
             String payload = "UPDATE_TABLE;" + id + ";" + nomor + ";" + kapasitas + ";" + status;
             out.writeBytes(payload + "\n");
-
-            String response = in.readLine();
-            if (response.equals("UPDATE_TABLE_SUCCESS")) {
-                JOptionPane.showMessageDialog(this, "Meja Berhasil Diubah!");
-                txtIDMeja.setText("");
-                txtNomorMeja.setText("");
-                txtKapasitas.setText("");
-                tampilData();
-            } else {
-                JOptionPane.showMessageDialog(this, "Gagal mengubah meja: " + response);
-            }
-            socket.close();
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Error koneksi: " + e.getMessage());
         }
@@ -292,23 +276,9 @@ public class FormKelolaMeja extends javax.swing.JFrame {
         }
 
         try {
-            Socket socket = new Socket("localhost", 12345);
-            DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
+            // Tembak perintah Tambah ke Server
             String payload = "ADD_TABLE;" + nomor + ";" + kapasitas + ";" + status;
             out.writeBytes(payload + "\n");
-
-            String response = in.readLine();
-            if (response.equals("ADD_TABLE_SUCCESS")) {
-                JOptionPane.showMessageDialog(this, "Meja Berhasil Ditambahkan!");
-                txtNomorMeja.setText("");
-                txtKapasitas.setText("");
-                tampilData();
-            } else {
-                JOptionPane.showMessageDialog(this, "Gagal menambah meja: " + response);
-            }
-            socket.close();
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Error koneksi: " + e.getMessage());
         }
@@ -319,34 +289,72 @@ public class FormKelolaMeja extends javax.swing.JFrame {
         int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(this, "Yakin ingin Kembali ke Dashboard?", "Kembali ke Dashboard", javax.swing.JOptionPane.YES_NO_OPTION);
         if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
             new FormAdminMain(usernameAktif).setVisible(true);
+            t=null;
             this.dispose();
         }
     }//GEN-LAST:event_btnBackActionPerformed
-    private void tampilData() {
-        DefaultTableModel model = (DefaultTableModel) tDaftarMeja.getModel();
-        model.setRowCount(0); // Bersihkan tabel sebelum diisi ulang
 
+    @Override
+    public void run() { 
         try {
-            Socket socket = new Socket("localhost", 12345);
-            DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
+            // 1. TEMBAK DI SINI: Minta data pertama kali persis saat Thread baru lahir (sebelum masuk while)
             out.writeBytes("VIEW_TABLE\n");
-            String response = in.readLine();
-
-            if (!response.equals("KOSONG") && !response.startsWith("ERROR")) {
-                String[] baris = response.split(";");
-                for (String b : baris) {
-                    String[] kolom = b.split(",");
-                    model.addRow(kolom);
-                }
-            }
-            socket.close();
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat data meja: " + e.getMessage());
+            System.out.println("Gagal request data awal.");
+        }
+        while (true) {
+            try {
+                String response = in.readLine();
+                
+                if (response != null) {
+                    if (response.equals("REFRESH_TABLE")) {
+                        out.writeBytes("VIEW_TABLE\n"); 
+                    }
+                    else if (response.equals("ADD_TABLE_SUCCESS")) {
+                        JOptionPane.showMessageDialog(this, "Meja Berhasil Ditambahkan!");
+                        txtNomorMeja.setText(""); txtKapasitas.setText("");
+                        
+                        // 2. TEMBAK DI SINI: Request tabel ulang HANYA kalau sukses nambah
+                        out.writeBytes("VIEW_TABLE\n"); 
+                    } 
+                    else if (response.equals("UPDATE_TABLE_SUCCESS")) {
+                        JOptionPane.showMessageDialog(this, "Meja Berhasil Diubah!");
+                        txtIDMeja.setText(""); txtNomorMeja.setText(""); txtKapasitas.setText("");
+                        
+                        // TEMBAK DI SINI JUGA
+                        out.writeBytes("VIEW_TABLE\n"); 
+                    } 
+                    else if (response.equals("DELETE_TABLE_SUCCESS")) {
+                        JOptionPane.showMessageDialog(this, "Meja Berhasil Dihapus!");
+                        txtIDMeja.setText(""); txtNomorMeja.setText(""); txtKapasitas.setText("");
+                        
+                        // TEMBAK DI SINI JUGA
+                        out.writeBytes("VIEW_TABLE\n"); 
+                    } 
+                    else if (response.equals("KOSONG")) {
+                        DefaultTableModel model = (DefaultTableModel) tDaftarMeja.getModel();
+                        model.setRowCount(0); 
+                    } 
+                    else if (response.startsWith("ERROR") || response.contains("FAILED")) {
+                        JOptionPane.showMessageDialog(this, "Sistem membalas:\n" + response);
+                    } 
+                    else if (response.contains(",")) {
+                        DefaultTableModel model = (DefaultTableModel) tDaftarMeja.getModel();
+                        model.setRowCount(0); 
+                        
+                        String[] baris = response.split(";");
+                        for (String b : baris) {
+                            String[] kolom = b.split(",");
+                            model.addRow(kolom);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("Thread Kelola Meja ditutup.");
+                break;
+            }
         }
     }
-
     /**
      * @param args the command line arguments
      */

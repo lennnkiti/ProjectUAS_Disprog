@@ -4,49 +4,45 @@
  */
 package foodreservation_clienttcp;
 
+import java.io.BufferedReader;
+import java.io.DataOutputStream;
+import java.io.InputStreamReader;
+import java.net.Socket;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author Valent
  */
-public class FormKelolaOrder extends javax.swing.JFrame {
+public class FormKelolaOrder extends javax.swing.JFrame implements Runnable {
 
     private String usernameAktif;
 
+    Thread t;
+    Socket clientSocket;
+    BufferedReader in;
+    DataOutputStream out;
     /**
      * Creates new form FormKelolaReservasi
      */
     public FormKelolaOrder(String username) {
         initComponents();
         this.usernameAktif = username;
-        tampilAntrean();
-    }
-
-    private void tampilAntrean() {
-        javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) tReservasi.getModel();
-        model.setRowCount(0); // Bersihkan tabel bawaan NetBeans
-
         try {
-            java.net.Socket socket = new java.net.Socket("localhost", 12345);
-            java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
-            java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
+            clientSocket = new Socket("localhost", 12345);
+            out = new DataOutputStream(clientSocket.getOutputStream());
+            in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
 
-            // Minta data antrean dapur ke server
-            out.writeBytes("GET_ANTREAN\n");
-            String response = in.readLine();
-
-            if (response != null && !response.equals("KOSONG") && !response.startsWith("ERROR")) {
-                String[] baris = response.split(";");
-                for (String b : baris) {
-                    String[] kolom = b.split(",");
-                    model.addRow(kolom);
-                }
+            if (t == null) {
+                t = new Thread(this, "Kelola Order Thread");
+                t.start(); 
             }
-            socket.close();
+            
         } catch (Exception e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Gagal memuat antrean dapur: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Gagal koneksi ke Server TCP: " + e.getMessage());
         }
     }
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -60,7 +56,6 @@ public class FormKelolaOrder extends javax.swing.JFrame {
         jScrollPane1 = new javax.swing.JScrollPane();
         tReservasi = new javax.swing.JTable();
         cmbStatus = new javax.swing.JComboBox<>();
-        btnRefresh = new javax.swing.JButton();
         btnKembali = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -87,14 +82,12 @@ public class FormKelolaOrder extends javax.swing.JFrame {
 
         cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pending", "Preparing", "Ready", "Served" }));
 
-        btnRefresh.setText("Refresh");
-        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+        btnKembali.setText("Kembali");
+        btnKembali.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnRefreshActionPerformed(evt);
+                btnKembaliActionPerformed(evt);
             }
         });
-
-        btnKembali.setText("Kembali");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -109,8 +102,6 @@ public class FormKelolaOrder extends javax.swing.JFrame {
                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                         .addGroup(layout.createSequentialGroup()
                             .addComponent(btnUpdate)
-                            .addGap(18, 18, 18)
-                            .addComponent(btnRefresh)
                             .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(btnKembali))
                         .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 395, javax.swing.GroupLayout.PREFERRED_SIZE)))
@@ -126,7 +117,6 @@ public class FormKelolaOrder extends javax.swing.JFrame {
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnUpdate)
-                    .addComponent(btnRefresh)
                     .addComponent(btnKembali))
                 .addContainerGap(43, Short.MAX_VALUE))
         );
@@ -136,43 +126,90 @@ public class FormKelolaOrder extends javax.swing.JFrame {
 
     private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
         // TODO add your handling code here:
-        int baris = tReservasi.getSelectedRow();
+      int baris = tReservasi.getSelectedRow();
         if (baris == -1) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Pilih pesanan yang mau di-update dari tabel dulu!");
+            JOptionPane.showMessageDialog(this, "Pilih pesanan yang mau di-update dari tabel dulu!");
             return;
         }
 
-        // Ambil ID Order (asumsi ada di kolom paling kiri / indeks 0)
+        // Ambil ID Order (asumsi ada di kolom indeks 0)
         String idOrders = tReservasi.getValueAt(baris, 0).toString();
-        // Ambil status baru dari ComboBox
         String statusBaru = cmbStatus.getSelectedItem().toString();
 
         try {
-            java.net.Socket socket = new java.net.Socket("localhost", 12345);
-            java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
-            java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
-
             // Tembak perintah update ke Server TCP
-            out.writeBytes("UPDATE_STATUS_PESANAN;" + idOrders + ";" + statusBaru + "\n");
-            String response = in.readLine();
-
-            if (response.equals("SUCCESS")) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Status berhasil diubah menjadi: " + statusBaru);
-                tampilAntrean(); // Otomatis refresh tabel biar pesanan yang 'Served' hilang dari layar dapur
-            } else {
-                javax.swing.JOptionPane.showMessageDialog(this, "Gagal update status:\n" + response);
-            }
-            socket.close();
+            String payload = "UPDATE_STATUS_PESANAN;" + idOrders + ";" + statusBaru;
+            out.writeBytes(payload + "\n");
         } catch (Exception e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Error koneksi Admin: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Error koneksi Admin: " + e.getMessage());
         }
     }//GEN-LAST:event_btnUpdateActionPerformed
 
-    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+    private void btnKembaliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKembaliActionPerformed
         // TODO add your handling code here:
-        tampilAntrean();
-    }//GEN-LAST:event_btnRefreshActionPerformed
+        int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(this, "Yakin ingin Kembali ke Dashboard?", "Kembali ke Dashboard", javax.swing.JOptionPane.YES_NO_OPTION);
+        if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
+            new FormAdminMain(usernameAktif).setVisible(true);
+            t=null;
+            this.dispose();
+        }
+    }//GEN-LAST:event_btnKembaliActionPerformed
 
+   @Override
+    public void run() {
+        
+        try {
+            // Minta data pertama kali persis saat Thread baru lahir
+            out.writeBytes("GET_ANTREAN\n");
+        } catch (Exception e) {
+            System.out.println("Gagal request data antrean awal.");
+        }
+
+        while (true) {
+            try {
+                String response = in.readLine();
+                
+                if (response != null) {
+                    if (response.equals("REFRESH_ORDER")) {
+                        out.writeBytes("GET_ANTREAN\n");
+                    }
+                    // A. Tangkapan Jika Update Status Sukses
+                    else if (response.equals("SUCCESS")) {
+                        JOptionPane.showMessageDialog(this, "Status berhasil diubah!");
+                        out.writeBytes("GET_ANTREAN\n"); // Tembak request refresh tabel otomatis
+                    } 
+                   
+                    // B. Tangkapan Jika Antrean Kosong
+                    else if (response.equals("KOSONG")) {
+                        DefaultTableModel model = (DefaultTableModel) tReservasi.getModel();
+                        model.setRowCount(0); // Bersihkan tabel
+                    } 
+                    
+                    // C. Tangkapan Jika Error
+                    else if (response.startsWith("ERROR")) {
+                        JOptionPane.showMessageDialog(this, "Sistem membalas:\n" + response);
+                    } 
+                    
+                    // D. Tangkapan Data Tabel (Selalu mengandung koma)
+                    else if (response.contains(",")) {
+                        DefaultTableModel model = (DefaultTableModel) tReservasi.getModel();
+                        model.setRowCount(0); // Bersihkan sisa data lama sebelum diisi
+                        
+                        String[] baris = response.split(";");
+                        for (String b : baris) {
+                            if (!b.trim().isEmpty()) {
+                                String[] kolom = b.split(",");
+                                model.addRow(kolom);
+                            }
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("Thread Kelola Order ditutup.");
+                break; // Hentikan loop jika form di-close / koneksi putus
+            }
+        }
+    }     
     /**
      * @param args the command line arguments
      */
@@ -211,7 +248,6 @@ public class FormKelolaOrder extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnKembali;
-    private javax.swing.JButton btnRefresh;
     private javax.swing.JButton btnUpdate;
     private javax.swing.JComboBox<String> cmbStatus;
     private javax.swing.JScrollPane jScrollPane1;

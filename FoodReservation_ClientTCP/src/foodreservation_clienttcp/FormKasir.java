@@ -4,48 +4,42 @@
  */
 package foodreservation_clienttcp;
 
+import java.io.BufferedReader;
+import java.io.DataOutputStream;
+import java.io.InputStreamReader;
+import java.net.Socket;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author Valent
  */
-public class FormKasir extends javax.swing.JFrame {
+public class FormKasir extends javax.swing.JFrame implements Runnable {
 
     private String usernameAktif;
 
+    Thread t;
+    Socket clientSocket;
+    BufferedReader in;
+    DataOutputStream out;
     /**
      * Creates new form FormKasir
      */
     public FormKasir(String username) {
         initComponents();
         this.usernameAktif = username;
-        tampilPesananKasir();
-    }
-
-    // Method untuk me-load data antrean meja yang belum bayar
-    private void tampilPesananKasir() {
-        javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) tKasir.getModel();
-        model.setRowCount(0);
-
         try {
-            java.net.Socket socket = new java.net.Socket("localhost", 12345);
-            java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
-            java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
+            clientSocket = new Socket("localhost", 12345);
+            out = new DataOutputStream(clientSocket.getOutputStream());
+            in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
 
-            // Minta data kasir ke server TCP
-            out.writeBytes("GET_KASIR\n");
-            String response = in.readLine();
-
-            if (response != null && !response.equals("KOSONG") && !response.startsWith("ERROR")) {
-                String[] baris = response.split(";");
-                for (String b : baris) {
-                    String[] kolom = b.split(",");
-                    // Masukkan ke tabel kiri (Asumsi kolom: ID Order, No Meja, Pemesan, Total, Status)
-                    model.addRow(new Object[]{kolom[0], kolom[1], kolom[2], kolom[3], kolom[4]});
-                }
+            if (t == null) {
+                t = new Thread(this, "Kasir Thread");
+                t.start(); 
             }
-            socket.close();
         } catch (Exception e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Gagal memuat data kasir: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Gagal koneksi ke Server TCP: " + e.getMessage());
         }
     }
 
@@ -69,7 +63,7 @@ public class FormKasir extends javax.swing.JFrame {
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
-        btnRefresh = new javax.swing.JButton();
+        btnKembali = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -123,10 +117,10 @@ public class FormKasir extends javax.swing.JFrame {
 
         jLabel3.setText("total : ");
 
-        btnRefresh.setText("REFRESH");
-        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+        btnKembali.setText("KEMBALI");
+        btnKembali.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnRefreshActionPerformed(evt);
+                btnKembaliActionPerformed(evt);
             }
         });
 
@@ -134,28 +128,30 @@ public class FormKasir extends javax.swing.JFrame {
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+            .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 409, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 409, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 20, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(txtBayar, javax.swing.GroupLayout.DEFAULT_SIZE, 135, Short.MAX_VALUE)
-                            .addComponent(txtTotal)
-                            .addComponent(txtKembalian, javax.swing.GroupLayout.Alignment.TRAILING)))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addComponent(btnRefresh)
-                        .addGap(18, 18, 18)
-                        .addComponent(btnBayar)))
-                .addGap(48, 48, 48))
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 409, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 409, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 20, Short.MAX_VALUE)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(txtBayar, javax.swing.GroupLayout.DEFAULT_SIZE, 135, Short.MAX_VALUE)
+                                    .addComponent(txtTotal)
+                                    .addComponent(txtKembalian, javax.swing.GroupLayout.Alignment.TRAILING)))
+                            .addComponent(btnBayar, javax.swing.GroupLayout.Alignment.TRAILING))
+                        .addGap(48, 48, 48))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(btnKembali)
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -182,10 +178,10 @@ public class FormKasir extends javax.swing.JFrame {
                             .addComponent(txtKembalian, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel2))
                         .addGap(18, 18, 18)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(btnBayar)
-                            .addComponent(btnRefresh))))
-                .addGap(47, 47, 47))
+                        .addComponent(btnBayar)))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnKembali)
+                .addGap(12, 12, 12))
         );
 
         pack();
@@ -193,7 +189,7 @@ public class FormKasir extends javax.swing.JFrame {
 
     private void tKasirMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tKasirMouseClicked
         // TODO add your handling code here:
-        int baris = tKasir.getSelectedRow();
+       int baris = tKasir.getSelectedRow();
         if (baris == -1) {
             return;
         }
@@ -201,75 +197,42 @@ public class FormKasir extends javax.swing.JFrame {
         String idOrders = tKasir.getValueAt(baris, 0).toString();
         String totalHarga = tKasir.getValueAt(baris, 3).toString();
 
-        // 1. Set text total
+        // Set text total, kosongkan bayar & kembali
         txtTotal.setText(totalHarga);
         txtBayar.setText("");
         txtKembalian.setText("");
 
-        // 2. Tarik detail menu dari server
-        javax.swing.table.DefaultTableModel modelDetail = (javax.swing.table.DefaultTableModel) tDetail.getModel();
-        modelDetail.setRowCount(0);
-
         try {
-            java.net.Socket socket = new java.net.Socket("localhost", 12345);
-            java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
-            java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
-
+            // Tembak perintah request detail pesanan ke server
             out.writeBytes("GET_KASIR_DETAIL;" + idOrders + "\n");
-            String response = in.readLine();
-
-            if (response != null && !response.equals("KOSONG") && !response.startsWith("ERROR")) {
-                String[] items = response.split(";");
-                for (String item : items) {
-                    modelDetail.addRow(item.split(","));
-                }
-            }
-            socket.close();
         } catch (Exception e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Gagal muat detail: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Gagal mengirim request detail: " + e.getMessage());
         }
     }//GEN-LAST:event_tKasirMouseClicked
 
     private void btnBayarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBayarActionPerformed
         // TODO add your handling code here:
-        int baris = tKasir.getSelectedRow();
+     int baris = tKasir.getSelectedRow();
         if (baris == -1) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Pilih pesanan di tabel kiri dulu!");
+            JOptionPane.showMessageDialog(this, "Pilih pesanan di tabel kiri dulu!");
             return;
         }
 
         try {
             int kembalian = Integer.parseInt(txtKembalian.getText());
             if (kembalian < 0) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Uang pembayaran kurang bro!");
+                JOptionPane.showMessageDialog(this, "Uang pembayaran kurang bro!");
                 return;
             }
 
             String idOrders = tKasir.getValueAt(baris, 0).toString();
 
-            java.net.Socket socket = new java.net.Socket("localhost", 12345);
-            java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
-            java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
-
-            // Tembak perintah lunas
+            // Tembak perintah bayar lunas ke server
             out.writeBytes("BAYAR_PESANAN;" + idOrders + "\n");
-            String response = in.readLine();
-
-            if (response.equals("SUCCESS")) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Pembayaran LUNAS! Kembalian: Rp " + kembalian + "\nMeja otomatis kembali tersedia.");
-
-                // Refresh Form
-                txtTotal.setText("");
-                txtBayar.setText("");
-                txtKembalian.setText("");
-                ((javax.swing.table.DefaultTableModel) tDetail.getModel()).setRowCount(0);
-                tampilPesananKasir(); // Fungsi load tabel 1-mu
-            } else {
-                javax.swing.JOptionPane.showMessageDialog(this, "Gagal bayar: " + response);
-            }
-            socket.close();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Input pembayaran tidak valid / belum diisi.");
         } catch (Exception e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Input tidak valid / Error: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Error koneksi Kasir: " + e.getMessage());
         }
     }//GEN-LAST:event_btnBayarActionPerformed
 
@@ -284,18 +247,100 @@ public class FormKasir extends javax.swing.JFrame {
             int bayar = Integer.parseInt(txtBayar.getText());
             int kembalian = bayar - total;
 
-            // Kalau uang belum cukup, tulis minus, kalau cukup tampilkan kembaliannya
             txtKembalian.setText(String.valueOf(kembalian));
         } catch (NumberFormatException e) {
             txtKembalian.setText("Input Invalid");
         }
     }//GEN-LAST:event_txtBayarKeyReleased
 
-    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
-        tampilPesananKasir();        // TODO add your handling code here:
+    private void btnKembaliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKembaliActionPerformed
+    // TODO add your handling code here:
+            int konfirmasi = JOptionPane.showConfirmDialog(this, "Yakin ingin Logout?", "Logout", JOptionPane.YES_NO_OPTION);
+        if (konfirmasi == JOptionPane.YES_OPTION) {
+            new FormLogin().setVisible(true);
+            t = null; // Matikan thread form ini
+            this.dispose();
+        }
+    }//GEN-LAST:event_btnKembaliActionPerformed
 
-    }//GEN-LAST:event_btnRefreshActionPerformed
+    @Override
+    public void run() {
+        
+        try {
+            // Minta data pertama kali persis saat Thread baru lahir
+            out.writeBytes("GET_KASIR\n");
+        } catch (Exception e) {
+            System.out.println("Gagal request data antrean awal.");
+        }
 
+        while (true) {
+            try {
+                String response = in.readLine();
+                
+                if (response != null) {
+                    if (response.equals("REFRESH_ORDER")) {
+                        out.writeBytes("GET_KASIR\n");
+                    }
+                    // A. Tangkapan Jika Pembayaran Sukses
+                    else if (response.equals("SUCCESS")) {
+                        String kembalian = txtKembalian.getText();
+                        JOptionPane.showMessageDialog(this, "Pembayaran LUNAS! Kembalian: Rp " + kembalian + "\nMeja otomatis kembali tersedia.");
+
+                        // Bersihkan seluruh UI
+                        txtTotal.setText("");
+                        txtBayar.setText("");
+                        txtKembalian.setText("");
+                        ((DefaultTableModel) tDetail.getModel()).setRowCount(0);
+                        
+                        // Tembak request refresh antrean kasir otomatis
+                        out.writeBytes("GET_KASIR\n"); 
+                    } 
+                    
+                    // B. Tangkapan Jika Antrean Kosong
+                    else if (response.equals("KOSONG")) {
+                        // Bersihkan kedua tabel untuk jaga-jaga
+                        ((DefaultTableModel) tKasir.getModel()).setRowCount(0);
+                        ((DefaultTableModel) tDetail.getModel()).setRowCount(0);
+                    } 
+                    
+                    // C. Tangkapan Jika Error
+                    else if (response.startsWith("ERROR") || response.contains("FAILED")) {
+                        JOptionPane.showMessageDialog(this, "Sistem membalas:\n" + response);
+                    } 
+                    
+                    // D. Tangkapan Data Tabel (Kasir ATAU Detail)
+                    else if (response.contains(",")) {
+                        String[] baris = response.split(";");
+                        String[] cekKolomPertama = baris[0].split(",");
+                        
+                        // TRIK PRO: Cek jumlah kolom untuk menentukan target tabel
+                        if (cekKolomPertama.length == 5) {
+                            // Jika 5 Kolom = Data Antrean Kasir Utama
+                            DefaultTableModel modelKasir = (DefaultTableModel) tKasir.getModel();
+                            modelKasir.setRowCount(0); 
+                            for (String b : baris) {
+                                if (!b.trim().isEmpty()) {
+                                    modelKasir.addRow(b.split(","));
+                                }
+                            }
+                        } else if (cekKolomPertama.length == 4) {
+                            // Jika 4 Kolom = Data Detail Menu Pesanan
+                            DefaultTableModel modelDetail = (DefaultTableModel) tDetail.getModel();
+                            modelDetail.setRowCount(0); 
+                            for (String b : baris) {
+                                if (!b.trim().isEmpty()) {
+                                    modelDetail.addRow(b.split(","));
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("Thread Kasir ditutup.");
+                break; // Hentikan loop jika koneksi putus
+            }
+        }
+    }
     /**
      * @param args the command line arguments
      */
@@ -324,7 +369,7 @@ public class FormKasir extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
+      java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
                 new FormKasir("").setVisible(true);
             }
@@ -333,7 +378,7 @@ public class FormKasir extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBayar;
-    private javax.swing.JButton btnRefresh;
+    private javax.swing.JButton btnKembali;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;

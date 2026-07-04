@@ -14,16 +14,37 @@ import javax.swing.JOptionPane;
  *
  * @author Valent
  */
-public class FormKelolaProfil extends javax.swing.JFrame {
+public class FormKelolaProfil extends javax.swing.JFrame implements Runnable{
 
     /**
      * Creates new form FormKelolaProfil
      */
     String usernameAktif;
+    Thread t;
+    Socket clientSocket;
+    BufferedReader in;
+    DataOutputStream out;
+    
     public FormKelolaProfil(String username) {
         initComponents();
         this.usernameAktif = username;
         loadDataProfil();
+        try {
+            clientSocket = new Socket("localhost", 12345);
+            out = new DataOutputStream(clientSocket.getOutputStream());
+            in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+
+            if (t == null) {
+                t = new Thread(this, "Profil Thread");
+                t.start(); 
+            }
+            
+            // Langsung minta data profil sesaat setelah form dibuka (Hanya kirim, balasan ditangkap di run())
+            out.writeBytes("GET_PROFILE;" + usernameAktif + "\n");
+            
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Gagal koneksi ke Server TCP: " + e.getMessage());
+        }
     }
 private void loadDataProfil() {
         try {
@@ -197,26 +218,13 @@ private void loadDataProfil() {
 
     private void btnHapusAkunActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusAkunActionPerformed
         // TODO add your handling code here:
-        int konfirmasi = JOptionPane.showConfirmDialog(this, 
+       int konfirmasi = JOptionPane.showConfirmDialog(this, 
                 "Apakah Anda yakin ingin menghapus akun permanen?", "Hapus Akun", JOptionPane.YES_NO_OPTION);
                 
         if (konfirmasi == JOptionPane.YES_OPTION) {
             try {
-                Socket socket = new Socket("localhost", 12345);
-                DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
+                // Tembak perintah hapus ke server
                 out.writeBytes("DELETE_ACCOUNT;" + usernameAktif + "\n");
-                String response = in.readLine();
-
-                if (response.equals("DELETE_ACCOUNT_SUCCESS")) {
-                    JOptionPane.showMessageDialog(this, "Akun berhasil dihapus. Kembali ke halaman Login.");
-                    new FormLogin().setVisible(true); 
-                    this.dispose(); 
-                } else {
-                    JOptionPane.showMessageDialog(this, "Gagal hapus akun: " + response);
-                }
-                socket.close();
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this, "Error koneksi: " + e.getMessage());
             }
@@ -225,10 +233,10 @@ private void loadDataProfil() {
 
     private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
         // TODO add your handling code here:
-        String nama = txtNama.getText();
+       String nama = txtNama.getText();
         String email = txtEmail.getText();
         String usernameBaru = txtUsername.getText();
-        String pass = txtPassword.getText();
+        String pass = new String(txtPassword.getPassword()); 
 
         if (nama.isEmpty() || email.isEmpty() || usernameBaru.isEmpty() || pass.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Semua data wajib diisi!");
@@ -236,21 +244,9 @@ private void loadDataProfil() {
         }
 
         try {
-            Socket socket = new Socket("localhost", 12345);
-            DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
+            // Tembak perintah update ke server
             String payload = "UPDATE_PROFILE;" + nama + ";" + email + ";" + usernameAktif + ";" + usernameBaru + ";" + pass;
             out.writeBytes(payload + "\n");
-
-            String response = in.readLine();
-            if (response.equals("UPDATE_PROFILE_SUCCESS")) {
-                JOptionPane.showMessageDialog(this, "Profil berhasil diupdate!");
-                this.usernameAktif = usernameBaru; // Ingatan aplikasi di-update
-            } else {
-                JOptionPane.showMessageDialog(this, "Gagal update: " + response);
-            }
-            socket.close();
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Error koneksi: " + e.getMessage());
         }
@@ -258,13 +254,52 @@ private void loadDataProfil() {
 
     private void btnKembaliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKembaliActionPerformed
         // TODO add your handling code here:
-          int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(this, "Yakin ingin Kembali ke Dashboard?", "Kembali ke Dashboard", javax.swing.JOptionPane.YES_NO_OPTION);
+       int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(this, "Yakin ingin Kembali ke Dashboard?", "Kembali ke Dashboard", javax.swing.JOptionPane.YES_NO_OPTION);
         if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
             new FormCustomerMain(usernameAktif).setVisible(true);
-            this.dispose();
+            t = null; // Matikan thread form profil ini
+            this.dispose(); 
         }
     }//GEN-LAST:event_btnKembaliActionPerformed
 
+    @Override
+    public void run() {
+        while (true) {
+            try {
+                String response = in.readLine();
+                
+                if (response != null) {
+                    if (response.equals("DELETE_ACCOUNT_SUCCESS")) {
+                        JOptionPane.showMessageDialog(this, "Akun berhasil dihapus. Kembali ke halaman Login.");
+                        new FormLogin().setVisible(true); 
+                        t = null; 
+                        this.dispose(); 
+                        break;
+                    } 
+                    else if (response.equals("UPDATE_PROFILE_SUCCESS")) {
+                        JOptionPane.showMessageDialog(this, "Profil berhasil diupdate!");
+                        this.usernameAktif = txtUsername.getText();
+                    } 
+                    else if (response.startsWith("ERROR") || response.startsWith("DELETE_ACCOUNT_FAILED") || response.startsWith("UPDATE_PROFILE_FAILED")) {
+                        JOptionPane.showMessageDialog(this, "Sistem membalas: " + response);
+                    } 
+                    else if (!response.equals("NOT_FOUND") && response.contains(",")) {
+                        String[] data = response.split(",");
+                        // Pastikan data yang dikembalikan pas 4 potong
+                        if (data.length >= 4) {
+                            txtNama.setText(data[0]);
+                            txtEmail.setText(data[1]);
+                            txtUsername.setText(data[2]);
+                            txtPassword.setText(data[3]);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("Thread Kelola Profil ditutup.");
+                break;
+            }
+        }
+    }
     /**
      * @param args the command line arguments
      */

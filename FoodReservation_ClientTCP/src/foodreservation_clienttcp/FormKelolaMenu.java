@@ -15,17 +15,33 @@ import javax.swing.table.DefaultTableModel;
  *
  * @author Valent
  */
-public class FormKelolaMenu extends javax.swing.JFrame {
+public class FormKelolaMenu extends javax.swing.JFrame implements Runnable {
 
     /**
      * Creates new form FormAdminMain
      */
     public String usernameAktif;
+    Socket clientSocket;
+    Thread t;
+    DataOutputStream out;
+    BufferedReader in;
 
     public FormKelolaMenu(String username) {
         initComponents();
-        tampilData();
         this.usernameAktif = username;
+
+        try {
+            clientSocket = new Socket("localhost", 12345);
+            out = new DataOutputStream(clientSocket.getOutputStream());
+            in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+
+            if (t == null) {
+                t = new Thread(this, "Kelola Menu Thread");
+                t.start();
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Gagal koneksi ke Server TCP: " + e.getMessage());
+        }
     }
 
     /**
@@ -216,25 +232,8 @@ public class FormKelolaMenu extends javax.swing.JFrame {
         }
 
         try {
-            Socket socket = new Socket("localhost", 12345);
-            DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
             String payload = "ADD_MENU;" + nama + ";" + harga + ";" + kategori + ";" + stok;
             out.writeBytes(payload + "\n");
-
-            String response = in.readLine();
-
-            if (response.equals("ADD_MENU_SUCCESS")) {
-                JOptionPane.showMessageDialog(this, "Menu Berhasil Ditambahkan!");
-                txtNamaMenu.setText("");
-                txtHarga.setText("");
-                txtStok.setText("");
-                tampilData(); // Langsung panggil tabel biar refresh
-            } else {
-                JOptionPane.showMessageDialog(this, "Gagal menambah menu: " + response);
-            }
-            socket.close();
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Gagal terhubung ke Server: " + e.getMessage());
         }
@@ -242,16 +241,13 @@ public class FormKelolaMenu extends javax.swing.JFrame {
 
     private void tDaftarMenuMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tDaftarMenuMouseClicked
         // TODO add your handling code here:
-        javax.swing.JTable target = (javax.swing.JTable) evt.getSource();
-        int row = target.getSelectedRow();
-
+        int row = tDaftarMenu.getSelectedRow();
         if (row != -1) {
-            // ID langsung masuk ke textbox sesuai ajaranmu
-            txtID.setText(target.getValueAt(row, 0).toString());
-            txtNamaMenu.setText(target.getValueAt(row, 1).toString());
-            txtHarga.setText(target.getValueAt(row, 2).toString());
-            cmbKategori.setSelectedItem(target.getValueAt(row, 3).toString());
-            txtStok.setText(target.getValueAt(row, 4).toString());
+            txtID.setText(tDaftarMenu.getValueAt(row, 0).toString());
+            txtNamaMenu.setText(tDaftarMenu.getValueAt(row, 1).toString());
+            txtHarga.setText(tDaftarMenu.getValueAt(row, 2).toString());
+            cmbKategori.setSelectedItem(tDaftarMenu.getValueAt(row, 3).toString());
+            txtStok.setText(tDaftarMenu.getValueAt(row, 4).toString());
         }
     }//GEN-LAST:event_tDaftarMenuMouseClicked
 
@@ -267,27 +263,10 @@ public class FormKelolaMenu extends javax.swing.JFrame {
         String harga = txtHarga.getText();
         String kategori = cmbKategori.getSelectedItem().toString();
         String stok = txtStok.getText();
+        
         try {
-            Socket socket = new Socket("localhost", 12345); // Sesuaikan port kamu
-            DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
-            // Payload mengambil idMenu dari textbox
             String payload = "UPDATE_MENU;" + idMenu + ";" + nama + ";" + harga + ";" + kategori + ";" + stok;
             out.writeBytes(payload + "\n");
-
-            String response = in.readLine();
-
-            if (response.equals("UPDATE_MENU_SUCCESS")) {
-                JOptionPane.showMessageDialog(this, "Data Menu Berhasil Diubah!");
-                txtID.setText(""); // Kosongkan textbox ID
-                txtNamaMenu.setText("");
-                txtHarga.setText("");
-                tampilData(); // Refresh tabel
-            } else {
-                JOptionPane.showMessageDialog(this, "Gagal mengubah menu: " + response);
-            }
-            socket.close();
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Gagal terhubung ke Server: " + e.getMessage());
         }
@@ -297,45 +276,25 @@ public class FormKelolaMenu extends javax.swing.JFrame {
         // TODO add your handling code here:
         String idMenu = txtID.getText();
         String stokText = txtStok.getText();
+        
         if (idMenu.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Silakan klik data di tabel yang mau dihapus!");
             return;
         }
 
         try {
-            // Konversi nilai stok ke Integer untuk divalidasi
             int stok = Integer.parseInt(stokText.trim());
 
-            // JIKA STOK TIDAK 0, MAKA DIBLOKIR
+            // Validasi lokal: Hanya stok 0 yang boleh dihapus
             if (stok != 0) {
                 JOptionPane.showMessageDialog(this, "Menu tidak bisa dihapus! Hanya menu dengan stok 0 (sudah tidak tersedia) yang boleh dihapus.");
-                return; // Keluar dari method, perintah DELETE tidak akan dikirim ke server
+                return; 
             }
 
-            // Jika stoknya 0, baru lanjut ke konfirmasi hapus
             int konfirmasi = JOptionPane.showConfirmDialog(this, "Yakin ingin menghapus menu ini?", "Konfirmasi Hapus", JOptionPane.YES_NO_OPTION);
             if (konfirmasi == JOptionPane.YES_OPTION) {
-                Socket socket = new Socket("localhost", 12345); // Sesuaikan port kamu
-                DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
-                // Payload tetap cukup mengirim ID saja
                 String payload = "DELETE_MENU;" + idMenu;
                 out.writeBytes(payload + "\n");
-
-                String response = in.readLine();
-
-                if (response.equals("DELETE_MENU_SUCCESS")) {
-                    JOptionPane.showMessageDialog(this, "Data Menu Berhasil Dihapus!");
-                    txtID.setText("");
-                    txtNamaMenu.setText("");
-                    txtHarga.setText("");
-                    txtStok.setText("");
-                    tampilData(); // Refresh tabel
-                } else {
-                    JOptionPane.showMessageDialog(this, "Gagal menghapus menu: " + response);
-                }
-                socket.close();
             }
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Format stok salah atau kosong!");
@@ -349,37 +308,82 @@ public class FormKelolaMenu extends javax.swing.JFrame {
         int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(this, "Yakin ingin Kembali ke Dashboard?", "Kembali ke Dashboard", javax.swing.JOptionPane.YES_NO_OPTION);
         if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
             new FormAdminMain(usernameAktif).setVisible(true);
+            t=null;
             this.dispose();
         }
     }//GEN-LAST:event_btnBackActionPerformed
-    private void tampilData() {
+
+
+    @Override
+    public void run() {
+        
         try {
-            Socket socket = new Socket("localhost", 12345); // Sesuaikan port kamu!
-            DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
+            // Minta data pertama kali persis saat Thread baru lahir
             out.writeBytes("VIEW_MENU\n");
-            String response = in.readLine();
+        } catch (Exception e) {
+            System.out.println("Gagal request data awal.");
+        }
 
-            // Memanggil tabel buatanmu, bukan bikin baru
-            DefaultTableModel model = (DefaultTableModel) tDaftarMenu.getModel();
-            model.setRowCount(0); // Kosongkan isi tabel sebelum di-refresh
-
-            if (!response.equals("KOSONG") && !response.startsWith("ERROR")) {
-                String[] baris = response.split(";");
-                for (String b : baris) {
-                    if (!b.trim().isEmpty()) {
-                        String[] kolom = b.split(",");
-                        model.addRow(kolom); // Masukkan data ke tabelmu
+        while (true) {
+            try {
+                String response = in.readLine();
+                
+                if (response != null) {
+                    if (response.equals("REFRESH_TABLE")) {
+                        out.writeBytes("VIEW_TABLE\n"); 
+                    }
+                    // A. Tangkapan Jika Tambah Sukses
+                    else if (response.equals("ADD_MENU_SUCCESS")) {
+                        JOptionPane.showMessageDialog(this, "Menu Berhasil Ditambahkan!");
+                        txtNamaMenu.setText(""); txtHarga.setText(""); txtStok.setText("");
+                        out.writeBytes("VIEW_MENU\n"); // Tembak request refresh tabel
+                    } 
+                    
+                    // B. Tangkapan Jika Ubah Sukses
+                    else if (response.equals("UPDATE_MENU_SUCCESS")) {
+                        JOptionPane.showMessageDialog(this, "Data Menu Berhasil Diubah!");
+                        txtID.setText(""); txtNamaMenu.setText(""); txtHarga.setText(""); txtStok.setText("");
+                        out.writeBytes("VIEW_MENU\n"); // Tembak request refresh tabel
+                    } 
+                    
+                    // C. Tangkapan Jika Hapus Sukses
+                    else if (response.equals("DELETE_MENU_SUCCESS")) {
+                        JOptionPane.showMessageDialog(this, "Data Menu Berhasil Dihapus!");
+                        txtID.setText(""); txtNamaMenu.setText(""); txtHarga.setText(""); txtStok.setText("");
+                        out.writeBytes("VIEW_MENU\n"); // Tembak request refresh tabel
+                    } 
+                    
+                    // D. Tangkapan Jika Tabel Kosong
+                    else if (response.equals("KOSONG")) {
+                        DefaultTableModel model = (DefaultTableModel) tDaftarMenu.getModel();
+                        model.setRowCount(0); 
+                    } 
+                    
+                    // E. Tangkapan Jika Error
+                    else if (response.startsWith("ERROR") || response.contains("FAILED")) {
+                        JOptionPane.showMessageDialog(this, "Sistem membalas:\n" + response);
+                    } 
+                    
+                    // F. Tangkapan Data Tabel (Selalu mengandung koma)
+                    else if (response.contains(",")) {
+                        DefaultTableModel model = (DefaultTableModel) tDaftarMenu.getModel();
+                        model.setRowCount(0); // Bersihkan sisa data lama sebelum diisi
+                        
+                        String[] baris = response.split(";");
+                        for (String b : baris) {
+                            if (!b.trim().isEmpty()) {
+                                String[] kolom = b.split(",");
+                                model.addRow(kolom);
+                            }
+                        }
                     }
                 }
+            } catch (Exception e) {
+                System.out.println("Thread Kelola Menu ditutup.");
+                break; // Keluar dari loop jika terputus
             }
-            socket.close();
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat data: " + e.getMessage());
         }
     }
-
     /**
      * @param args the command line arguments
      */

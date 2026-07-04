@@ -4,13 +4,25 @@
  */
 package foodreservation_clienttcp;
 
+import java.io.BufferedReader;
+import java.io.DataOutputStream;
+import java.io.InputStreamReader;
+import java.net.Socket;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author Valent
  */
-public class FormKelolaReservasi extends javax.swing.JFrame {
+public class FormKelolaReservasi extends javax.swing.JFrame implements Runnable {
 
     private String usernameAktif;
+    
+    Thread t;
+    Socket clientSocket;
+    BufferedReader in;
+    DataOutputStream out;
 
     /**
      * Creates new form FormKelolaReservasi
@@ -20,34 +32,19 @@ public class FormKelolaReservasi extends javax.swing.JFrame {
         this.usernameAktif = username;
         txtTglAwal.setEditor(new javax.swing.JSpinner.DateEditor(txtTglAwal, "dd-MM-yyyy HH:mm"));
         txtTglAkhir.setEditor(new javax.swing.JSpinner.DateEditor(txtTglAkhir, "dd-MM-yyyy HH:mm"));
-        tampilkanSemuaReservasi();
-    }
-
-    private void tampilkanSemuaReservasi() {
-        javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) tReservasi.getModel();
-        model.setRowCount(0);
-
         try {
-            java.net.Socket socket = new java.net.Socket("localhost", 12345);
-            java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
-            java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
+            clientSocket = new Socket("localhost", 12345);
+            out = new DataOutputStream(clientSocket.getOutputStream());
+            in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
 
-            out.writeBytes("GET_ALL_RESERVASI\n");
-            String response = in.readLine();
-
-            if (response != null && !response.equals("KOSONG") && !response.startsWith("ERROR")) {
-                String[] baris = response.split(";");
-                for (String b : baris) {
-                    String[] kolom = b.split(",");
-                    model.addRow(kolom);
-                }
+            if (t == null) {
+                t = new Thread(this, "Kelola Reservasi Thread");
+                t.start(); 
             }
-            socket.close();
         } catch (Exception e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Gagal memuat data reservasi: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Gagal koneksi ke Server TCP: " + e.getMessage());
         }
     }
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -167,81 +164,49 @@ public class FormKelolaReservasi extends javax.swing.JFrame {
 
     private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
         // TODO add your handling code here:
-        int baris = tReservasi.getSelectedRow();
+       int baris = tReservasi.getSelectedRow();
         if (baris == -1) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Pilih data reservasi yang mau dibatalkan!");
+            JOptionPane.showMessageDialog(this, "Pilih data reservasi yang mau dibatalkan!");
             return;
         }
 
         String idReservasi = tReservasi.getValueAt(baris, 0).toString();
         String status = tReservasi.getValueAt(baris, 6).toString(); // Kolom indeks 6 = Status
 
-        // Validasi: Kalau sudah diterima (sudah checkout makan) atau sudah batal, jangan boleh dibatalkan lagi
-        if (!status.equals("Menunggu")) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Hanya reservasi berstatus 'menunggu' yang bisa dibatalkan Admin!");
+        // Validasi: Hanya 'Menunggu' yang boleh dibatalkan
+        if (!status.equalsIgnoreCase("Menunggu")) {
+            JOptionPane.showMessageDialog(this, "Hanya reservasi berstatus 'Menunggu' yang bisa dibatalkan Admin!");
             return;
         }
 
-        int confirm = javax.swing.JOptionPane.showConfirmDialog(this,
-                "Dikit lagi data reservasi ID " + idReservasi + " akan dibatalkan. Lanjutkan?",
-                "Konfirmasi Admin", javax.swing.JOptionPane.YES_NO_OPTION);
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Data reservasi ID " + idReservasi + " akan dibatalkan. Lanjutkan?",
+                "Konfirmasi Admin", JOptionPane.YES_NO_OPTION);
 
-        if (confirm == javax.swing.JOptionPane.YES_OPTION) {
+        if (confirm == JOptionPane.YES_OPTION) {
             try {
-                java.net.Socket socket = new java.net.Socket("localhost", 12345);
-                java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
-                java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
-
-                // Panggil mesin pembatalan universal yang sudah kita buat sebelumnya
+                // Tembak perintah batal ke server
                 out.writeBytes("CANCEL_RESERVASI;" + idReservasi + "\n");
-                String response = in.readLine();
-
-                if (response.equals("SUCCESS")) {
-                    javax.swing.JOptionPane.showMessageDialog(this, "Reservasi berhasil dibatalkan oleh Admin. Meja dilepas!");
-                    tampilkanSemuaReservasi(); // Refresh tabel
-                } else {
-                    javax.swing.JOptionPane.showMessageDialog(this, "Gagal membatalkan: " + response);
-                }
-                socket.close();
             } catch (Exception e) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Error koneksi Admin: " + e.getMessage());
+                JOptionPane.showMessageDialog(this, "Error koneksi Admin: " + e.getMessage());
             }
         }
     }//GEN-LAST:event_btnBatalActionPerformed
 
     private void btnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCariActionPerformed
         // TODO add your handling code here:
-        java.util.Date tglAwal = (java.util.Date) txtTglAwal.getValue(); // contoh input: 2026-06-01
-        java.util.Date tglAkhir = (java.util.Date) txtTglAkhir.getValue(); // contoh input: 2026-06-01
+     java.util.Date tglAwal = (java.util.Date) txtTglAwal.getValue(); 
+        java.util.Date tglAkhir = (java.util.Date) txtTglAkhir.getValue(); 
 
         java.text.SimpleDateFormat formatDB = new java.text.SimpleDateFormat("yyyy-MM-dd");
         String strTglAwal = formatDB.format(tglAwal);
         String strTglAkhir = formatDB.format(tglAkhir);
 
-        javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) tReservasi.getModel();
-        model.setRowCount(0);
-
         try {
-            java.net.Socket socket = new java.net.Socket("localhost", 12345);
-            java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
-            java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
-
-            // Kirim payload FILTER
+            // Tembak perintah pencarian laporan ke server
             out.writeBytes("GET_LAPORAN;" + strTglAwal + ";" + strTglAkhir + "\n");
-            String response = in.readLine();
-
-            if (response != null && !response.equals("KOSONG") && !response.startsWith("ERROR")) {
-                String[] baris = response.split(";");
-                for (String b : baris) {
-                    String[] kolom = b.split(",");
-                    model.addRow(kolom);
-                }
-            } else if (response.equals("KOSONG")) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Tidak ada aktivitas reservasi pada periode tersebut.");
-            }
-            socket.close();
         } catch (Exception e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Error memuat laporan: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Error memuat laporan: " + e.getMessage());
         }
     }//GEN-LAST:event_btnCariActionPerformed
 
@@ -250,10 +215,65 @@ public class FormKelolaReservasi extends javax.swing.JFrame {
         int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(this, "Yakin ingin Kembali ke Dashboard?", "Kembali ke Dashboard", javax.swing.JOptionPane.YES_NO_OPTION);
         if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
             new FormAdminMain(usernameAktif).setVisible(true);
+            t=null;
             this.dispose();
         }
     }//GEN-LAST:event_btnKembaliActionPerformed
 
+    @Override
+    public void run() {
+        try {
+            out.writeBytes("GET_ALL_RESERVASI\n");
+        } catch (Exception e) {
+            System.out.println("Gagal request data reservasi awal.");
+        }
+
+        while (true) {
+            try {
+                String response = in.readLine();
+                
+                if (response != null) {
+                    if (response.equals("REFRESH_RESERVASI")) {
+                        out.writeBytes("GET_ALL_RESERVASI\n"); 
+                    }
+                    // A. Tangkapan Jika Pembatalan Sukses
+                    else if (response.equals("SUCCESS")) {
+                        JOptionPane.showMessageDialog(this, "Reservasi berhasil dibatalkan oleh Admin. Meja dilepas!");
+                        out.writeBytes("GET_ALL_RESERVASI\n"); // Tembak request untuk refresh tabel otomatis
+                    } 
+                    
+                    // B. Tangkapan Jika Tabel Kosong (Terutama saat Cari Laporan)
+                    else if (response.equals("KOSONG")) {
+                        DefaultTableModel model = (DefaultTableModel) tReservasi.getModel();
+                        model.setRowCount(0); // Bersihkan tabel
+                    } 
+                    
+                    // C. Tangkapan Jika Error
+                    else if (response.startsWith("ERROR") || response.contains("FAILED")) {
+                        JOptionPane.showMessageDialog(this, "Sistem membalas:\n" + response);
+                    } 
+                    
+                    // D. Tangkapan Data Tabel (Bisa dari ALL_RESERVASI atau LAPORAN, cirinya ada koma)
+                    else if (response.contains(",")) {
+                        DefaultTableModel model = (DefaultTableModel) tReservasi.getModel();
+                        model.setRowCount(0); // Bersihkan sisa data lama sebelum diisi baru
+                        
+                        String[] baris = response.split(";");
+                        for (String b : baris) {
+                            if (!b.trim().isEmpty()) {
+                                String[] kolom = b.split(",");
+                                model.addRow(kolom);
+                            }
+                        }
+                    }
+                    
+                }
+            } catch (Exception e) {
+                System.out.println("Thread Kelola Reservasi ditutup.");
+                break; // Keluar dari loop jika koneksi terputus
+            }
+        }
+    }
     /**
      * @param args the command line arguments
      */

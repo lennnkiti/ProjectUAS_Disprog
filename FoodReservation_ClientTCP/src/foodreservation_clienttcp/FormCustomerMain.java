@@ -190,7 +190,7 @@ public class FormCustomerMain extends javax.swing.JFrame implements Runnable {
                         t = null;
                         this.dispose();
                         break;
-                    } else if (response.equals("TIDAK_ADA")) { 
+                    } else if (response.equals("KOSONG")) { 
                         new FormCustomerReservasi(usernameAktif).setVisible(true);
                         t = null;
                         this.dispose();

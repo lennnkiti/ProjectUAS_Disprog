@@ -1,0 +1,111 @@
+<?xml version='1.0' encoding='UTF-8'?><!-- Published by JAX-WS RI (http://jax-ws.java.net). RI's version is Metro/2.4.0 (wsit240-7e98ff4; 2017-08-03T21:19:54+0200) JAXWS-RI/2.3.0 JAXWS-API/2.3.0 JAXB-RI/2.3.0 JAXB-API/2.3.0 svn-revision#unknown. --><xs:schema xmlns:tns="http://services.foodreservation.com/" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="1.0" targetNamespace="http://services.foodreservation.com/">
+
+<xs:element name="checkoutOrder" type="tns:checkoutOrder"/>
+
+<xs:element name="checkoutOrderResponse" type="tns:checkoutOrderResponse"/>
+
+<xs:element name="getAntreanDapur" type="tns:getAntreanDapur"/>
+
+<xs:element name="getAntreanDapurResponse" type="tns:getAntreanDapurResponse"/>
+
+<xs:element name="getAntreanStaff" type="tns:getAntreanStaff"/>
+
+<xs:element name="getAntreanStaffResponse" type="tns:getAntreanStaffResponse"/>
+
+<xs:element name="getOrdersKasir" type="tns:getOrdersKasir"/>
+
+<xs:element name="getOrdersKasirResponse" type="tns:getOrdersKasirResponse"/>
+
+<xs:element name="hello" type="tns:hello"/>
+
+<xs:element name="helloResponse" type="tns:helloResponse"/>
+
+<xs:element name="prosesPembayaran" type="tns:prosesPembayaran"/>
+
+<xs:element name="prosesPembayaranResponse" type="tns:prosesPembayaranResponse"/>
+
+<xs:element name="updateStatusPesanan" type="tns:updateStatusPesanan"/>
+
+<xs:element name="updateStatusPesananResponse" type="tns:updateStatusPesananResponse"/>
+
+<xs:complexType name="getAntreanDapur">
+<xs:sequence/>
+</xs:complexType>
+
+<xs:complexType name="getAntreanDapurResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="getOrdersKasir">
+<xs:sequence/>
+</xs:complexType>
+
+<xs:complexType name="getOrdersKasirResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="prosesPembayaran">
+<xs:sequence>
+<xs:element name="idOrders" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="prosesPembayaranResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="checkoutOrder">
+<xs:sequence>
+<xs:element name="idReservasi" type="xs:string" minOccurs="0"/>
+<xs:element name="totalHarga" type="xs:string" minOccurs="0"/>
+<xs:element name="detailItems" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="checkoutOrderResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="hello">
+<xs:sequence>
+<xs:element name="name" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="helloResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="getAntreanStaff">
+<xs:sequence/>
+</xs:complexType>
+
+<xs:complexType name="getAntreanStaffResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="updateStatusPesanan">
+<xs:sequence>
+<xs:element name="idOrders" type="xs:string" minOccurs="0"/>
+<xs:element name="statusBaru" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="updateStatusPesananResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+</xs:schema>

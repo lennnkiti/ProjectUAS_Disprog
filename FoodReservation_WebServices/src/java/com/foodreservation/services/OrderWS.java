@@ -28,7 +28,7 @@ public class OrderWS {
             @WebParam(name = "totalHarga") String totalHarga,
             @WebParam(name = "detailItems") String detailItems) {
 
-        com.foodreservation.model.Order orderModel = new com.foodreservation.model.Order();
+        com.foodreservation.model.Order  orderModel = new com.foodreservation.model.Order();
         return orderModel.insertOrder(idReservasi, totalHarga, detailItems);
     }
 

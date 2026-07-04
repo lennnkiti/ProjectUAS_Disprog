@@ -84,5 +84,39 @@
         <delete dir="${build.generated.dir}/jax-wsCache/Reservation"/>
         <delete dir="${build.generated.sources.dir}/jax-ws/com/foodreservation/services"/>
     </target>
-    <target name="wsimport-client-generate" depends="wsimport-client-UserServices, wsimport-client-MenuServices, wsimport-client-TableServices, wsimport-client-Reservation"/>
+    <target name="wsimport-client-OrderWS" depends="wsimport-init">
+        <mkdir dir="${build.generated.dir}/jax-wsCache/OrderWS"/>
+        <property name="wsdl-OrderWS" location="xml-resources/web-service-references/OrderWS/wsdl/localhost_8080/FoodReservation_WebServices/OrderWS.wsdl"/>
+        <wsimport sourcedestdir="${build.generated.dir}/jax-wsCache/OrderWS" destdir="${build.generated.dir}/jax-wsCache/OrderWS" wsdl="${wsdl-OrderWS}" catalog="catalog.xml" encoding="${source.encoding}" extension="true" verbose="true" fork="false" wsdlLocation="http://localhost:8080/FoodReservation_WebServices/OrderWS?wsdl" xnocompile="true" xendorsed="true">
+            <depends file="${wsdl-OrderWS}"/>
+            <produces dir="${build.generated.dir}/jax-wsCache/OrderWS"/>
+        </wsimport>
+        <copy todir="${build.generated.sources.dir}/jax-ws">
+            <fileset dir="${build.generated.dir}/jax-wsCache/OrderWS">
+                <include name="**/*.java"/>
+            </fileset>
+        </copy>
+    </target>
+    <target name="wsimport-client-clean-OrderWS" depends="-init-project">
+        <delete dir="${build.generated.dir}/jax-wsCache/OrderWS"/>
+        <delete dir="${build.generated.sources.dir}/jax-ws/com/foodreservation/services"/>
+    </target>
+    <target name="wsimport-client-OrderDetailsWS" depends="wsimport-init">
+        <mkdir dir="${build.generated.dir}/jax-wsCache/OrderDetailsWS"/>
+        <property name="wsdl-OrderDetailsWS" location="xml-resources/web-service-references/OrderDetailsWS/wsdl/localhost_8080/FoodReservation_WebServices/OrderDetailsWS.wsdl"/>
+        <wsimport sourcedestdir="${build.generated.dir}/jax-wsCache/OrderDetailsWS" destdir="${build.generated.dir}/jax-wsCache/OrderDetailsWS" wsdl="${wsdl-OrderDetailsWS}" catalog="catalog.xml" encoding="${source.encoding}" extension="true" verbose="true" fork="false" wsdlLocation="http://localhost:8080/FoodReservation_WebServices/OrderDetailsWS?wsdl" xnocompile="true" xendorsed="true">
+            <depends file="${wsdl-OrderDetailsWS}"/>
+            <produces dir="${build.generated.dir}/jax-wsCache/OrderDetailsWS"/>
+        </wsimport>
+        <copy todir="${build.generated.sources.dir}/jax-ws">
+            <fileset dir="${build.generated.dir}/jax-wsCache/OrderDetailsWS">
+                <include name="**/*.java"/>
+            </fileset>
+        </copy>
+    </target>
+    <target name="wsimport-client-clean-OrderDetailsWS" depends="-init-project">
+        <delete dir="${build.generated.dir}/jax-wsCache/OrderDetailsWS"/>
+        <delete dir="${build.generated.sources.dir}/jax-ws/com/foodreservation/services"/>
+    </target>
+    <target name="wsimport-client-generate" depends="wsimport-client-UserServices, wsimport-client-MenuServices, wsimport-client-TableServices, wsimport-client-Reservation, wsimport-client-OrderWS, wsimport-client-OrderDetailsWS"/>
 </project>

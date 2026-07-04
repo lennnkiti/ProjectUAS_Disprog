@@ -4,50 +4,50 @@
  */
 package foodreservation_clienttcp;
 
+import java.io.BufferedReader;
+import java.io.DataOutputStream;
+import java.io.InputStreamReader;
+import java.net.Socket;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author Valent
  */
-public class FormStaff extends javax.swing.JFrame {
+public class FormStaff extends javax.swing.JFrame implements Runnable {
 
     private String usernameAktif;
+
+    Thread t;
+    Socket clientSocket;
+    BufferedReader in;
+    DataOutputStream out;
+
     /**
      * Creates new form FormStaff
      */
     public FormStaff(String username) {
         initComponents();
-       this.usernameAktif = username;
-       tampilAntreanStaff();
-    }
-
-    private void tampilAntreanStaff() {
-        javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) tStaff.getModel();
-        model.setRowCount(0);
-
+        this.usernameAktif = username;
         try {
-            java.net.Socket socket = new java.net.Socket("localhost", 12345);
-            java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
-            java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
+            clientSocket = new Socket("localhost", 12345);
+            out = new DataOutputStream(clientSocket.getOutputStream());
+            in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
 
-            // Minta data antrean staff ke server TCP
-            out.writeBytes("GET_ANTREAN_STAFF\n");
-            String response = in.readLine();
-
-            if (response != null && !response.equals("KOSONG") && !response.startsWith("ERROR")) {
-                String[] baris = response.split(";");
-                for (String b : baris) {
-                    String[] kolom = b.split(",");
-                    // Sesuai dengan query: idOrders, nomorMeja, namaPemesan, namaMenu, quantity, statusPesanan
-                    model.addRow(kolom);
-                }
-            } else if (response.equals("KOSONG")) {
-                // Biarkan tabel kosong jika tidak ada pesanan
+            if (t == null) {
+                t = new Thread(this, "Staff Thread");
+                t.start();
             }
-            socket.close();
+
+            // Langsung minta data antrean staff saat form pertama kali nyala
+            out.writeBytes("GET_ANTREAN_STAFF\n");
+
         } catch (Exception e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Gagal memuat antrean staff: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Gagal koneksi ke Server TCP: " + e.getMessage());
         }
     }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -58,7 +58,7 @@ public class FormStaff extends javax.swing.JFrame {
     private void initComponents() {
 
         cbStatus = new javax.swing.JComboBox<>();
-        btnRefresh = new javax.swing.JButton();
+        btnLogout = new javax.swing.JButton();
         btnUpdate = new javax.swing.JButton();
         jLabel2 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
@@ -69,10 +69,10 @@ public class FormStaff extends javax.swing.JFrame {
 
         cbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Served" }));
 
-        btnRefresh.setText("Refresh");
-        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+        btnLogout.setText("Logout");
+        btnLogout.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnRefreshActionPerformed(evt);
+                btnLogoutActionPerformed(evt);
             }
         });
 
@@ -116,7 +116,7 @@ public class FormStaff extends javax.swing.JFrame {
                                     .addGroup(layout.createSequentialGroup()
                                         .addComponent(btnUpdate)
                                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addComponent(btnRefresh))
+                                        .addComponent(btnLogout))
                                     .addGroup(layout.createSequentialGroup()
                                         .addComponent(jLabel1)
                                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -139,7 +139,7 @@ public class FormStaff extends javax.swing.JFrame {
                     .addComponent(cbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnRefresh)
+                    .addComponent(btnLogout)
                     .addComponent(btnUpdate))
                 .addContainerGap(216, Short.MAX_VALUE))
         );
@@ -147,16 +147,21 @@ public class FormStaff extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+    private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
         // TODO add your handling code here:
-        tampilAntreanStaff();
-    }//GEN-LAST:event_btnRefreshActionPerformed
+        int konfirmasi = JOptionPane.showConfirmDialog(this, "Yakin ingin Logout?", "Logout", JOptionPane.YES_NO_OPTION);
+        if (konfirmasi == JOptionPane.YES_OPTION) {
+            new FormLogin().setVisible(true);
+            t = null; // Matikan thread form ini
+            this.dispose();
+        }
+    }//GEN-LAST:event_btnLogoutActionPerformed
 
     private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
         // TODO add your handling code here:
         int baris = tStaff.getSelectedRow();
         if (baris == -1) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Pilih pesanan yang mau di-update dulu dari tabel!");
+            JOptionPane.showMessageDialog(this, "Pilih pesanan yang mau di-update dulu dari tabel!");
             return;
         }
 
@@ -164,25 +169,55 @@ public class FormStaff extends javax.swing.JFrame {
         String statusBaru = cbStatus.getSelectedItem().toString();
 
         try {
-            java.net.Socket socket = new java.net.Socket("localhost", 12345);
-            java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
-            java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
-
             // Tembak perintah update status ke Server TCP
-            out.writeBytes("UPDATE_STATUS_PESANAN;" + idOrders + ";" + statusBaru + "\n");
-            String response = in.readLine();
-
-            if (response.equals("SUCCESS")) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Status masakan berhasil diubah menjadi: " + statusBaru);
-                tampilAntreanStaff(); // Refresh layar dapur otomatis
-            } else {
-                javax.swing.JOptionPane.showMessageDialog(this, "Gagal update: " + response);
-            }
-            socket.close();
+            String payload = "UPDATE_STATUS_PESANAN;" + idOrders + ";" + statusBaru;
+            out.writeBytes(payload + "\n");
         } catch (Exception e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Error update dapur: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Error koneksi Staff: " + e.getMessage());
         }
     }//GEN-LAST:event_btnUpdateActionPerformed
+    @Override
+    public void run() {
+        while (true) {
+            try {
+                String response = in.readLine();
+
+                if (response != null) {
+                    if (response.equals("REFRESH_ORDER")) {
+                        out.writeBytes("GET_ANTREAN_STAFF\n");
+                    }
+                    // A. Tangkapan Jika Update Status Sukses
+                    else if (response.equals("SUCCESS")) {
+                        JOptionPane.showMessageDialog(this, "Status pesanan berhasil diubah menjadi Served!");
+                        out.writeBytes("GET_ANTREAN_STAFF\n"); // Tembak request refresh tabel otomatis
+                    } // B. Tangkapan Jika Antrean Staff Kosong
+                    else if (response.equals("KOSONG")) {
+                        DefaultTableModel model = (DefaultTableModel) tStaff.getModel();
+                        model.setRowCount(0); // Bersihkan tabel
+                    } // C. Tangkapan Jika Error
+                    else if (response.startsWith("ERROR") || response.contains("FAILED")) {
+                        JOptionPane.showMessageDialog(this, "Sistem membalas:\n" + response);
+                    } // D. Tangkapan Data Tabel (Selalu mengandung koma)
+                    else if (response.contains(",")) {
+                        DefaultTableModel model = (DefaultTableModel) tStaff.getModel();
+                        model.setRowCount(0); // Bersihkan sisa data lama sebelum diisi baru
+
+                        String[] baris = response.split(";");
+                        for (String b : baris) {
+                            if (!b.trim().isEmpty()) {
+                                String[] kolom = b.split(",");
+                                model.addRow(kolom);
+                            }
+                        }
+                    }
+
+                }
+            } catch (Exception e) {
+                System.out.println("Thread Staff ditutup.");
+                break; // Hentikan loop jika form di-close / koneksi putus
+            }
+        }
+    }
 
     /**
      * @param args the command line arguments
@@ -220,7 +255,7 @@ public class FormStaff extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnRefresh;
+    private javax.swing.JButton btnLogout;
     private javax.swing.JButton btnUpdate;
     private javax.swing.JComboBox<String> cbStatus;
     private javax.swing.JLabel jLabel1;

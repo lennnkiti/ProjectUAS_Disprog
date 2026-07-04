@@ -10,4 +10,8 @@
     <system systemId="http://localhost:8080/FoodReservation_WebServices/TableServices?xsd=1" uri="wsdl/localhost_8080/FoodReservation_WebServices/TableServices.xsd_1.xsd"/>
     <system systemId="http://localhost:8080/FoodReservation_WebServices/Reservation?wsdl" uri="wsdl/localhost_8080/FoodReservation_WebServices/Reservation.wsdl"/>
     <system systemId="http://localhost:8080/FoodReservation_WebServices/Reservation?xsd=1" uri="wsdl/localhost_8080/FoodReservation_WebServices/Reservation.xsd_1.xsd"/>
+    <system systemId="http://localhost:8080/FoodReservation_WebServices/OrderWS?wsdl" uri="wsdl/localhost_8080/FoodReservation_WebServices/OrderWS.wsdl"/>
+    <system systemId="http://localhost:8080/FoodReservation_WebServices/OrderWS?xsd=1" uri="wsdl/localhost_8080/FoodReservation_WebServices/OrderWS.xsd_1.xsd"/>
+    <system systemId="http://localhost:8080/FoodReservation_WebServices/OrderDetailsWS?wsdl" uri="wsdl/localhost_8080/FoodReservation_WebServices/OrderDetailsWS.wsdl"/>
+    <system systemId="http://localhost:8080/FoodReservation_WebServices/OrderDetailsWS?xsd=1" uri="wsdl/localhost_8080/FoodReservation_WebServices/OrderDetailsWS.xsd_1.xsd"/>
 </catalog>

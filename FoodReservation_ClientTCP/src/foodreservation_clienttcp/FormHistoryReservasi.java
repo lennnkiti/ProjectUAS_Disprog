@@ -4,45 +4,46 @@
  */
 package foodreservation_clienttcp;
 
+import java.io.BufferedReader;
+import java.io.DataOutputStream;
+import java.io.InputStreamReader;
+import java.net.Socket;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author Valent
  */
-public class FormHistoryReservasi extends javax.swing.JFrame {
+public class FormHistoryReservasi extends javax.swing.JFrame implements Runnable {
 
     private String usernameAktif;
-
+    Thread t;
+    Socket clientSocket;
+    BufferedReader in;
+    DataOutputStream out;
     /**
      * Creates new form FormHistoryReservasi
      */
     public FormHistoryReservasi(String username) {
         initComponents();
         this.usernameAktif = username;
-        tampilHistory();
-    }
-
-    private void tampilHistory() {
-        javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) tHistory.getModel();
-        model.setRowCount(0); // Bersihkan tabel bawaan NetBeans
-
+        
         try {
-            java.net.Socket socket = new java.net.Socket("localhost", 12345);
-            java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
-            java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
+            clientSocket = new Socket("localhost", 12345);
+            out = new DataOutputStream(clientSocket.getOutputStream());
+            in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
 
-            out.writeBytes("HISTORY_RESERVASI;" + usernameAktif + "\n");
-            String response = in.readLine();
-
-            if (response != null && !response.equals("KOSONG") && !response.startsWith("ERROR")) {
-                String[] baris = response.split(";");
-                for (String b : baris) {
-                    String[] kolom = b.split(",");
-                    model.addRow(kolom);
-                }
+            if (t == null) {
+                t = new Thread(this, "History Reservasi Thread");
+                t.start(); 
             }
-            socket.close();
+            
+            // Langsung minta data history sesaat setelah form dan koneksi siap
+            out.writeBytes("HISTORY_RESERVASI;" + usernameAktif + "\n");
+            
         } catch (Exception e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Gagal memuat riwayat: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Gagal koneksi ke Server TCP: " + e.getMessage());
         }
     }
 
@@ -120,46 +121,31 @@ public class FormHistoryReservasi extends javax.swing.JFrame {
 
     private void btnBatalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBatalActionPerformed
         // TODO add your handling code here:
-        int baris = tHistory.getSelectedRow();
+       int baris = tHistory.getSelectedRow();
         if (baris == -1) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Pilih baris riwayat yang ingin dibatalkan!");
+            JOptionPane.showMessageDialog(this, "Pilih baris riwayat yang ingin dibatalkan!");
             return;
         }
 
-        // Ambil data penting dari tabel
         String idReservasi = tHistory.getValueAt(baris, 0).toString();
         String status = tHistory.getValueAt(baris, 4).toString();
 
-        // VALIDASI CRITICAL: Hanya status 'menunggu' yang boleh dibatalkan
         if (!status.equalsIgnoreCase("menunggu")) {
-            javax.swing.JOptionPane.showMessageDialog(this, 
+            JOptionPane.showMessageDialog(this, 
                     "Maaf, reservasi bertanda status '" + status + "' tidak dapat dibatalkan!");
             return;
         }
 
-        int confirm = javax.swing.JOptionPane.showConfirmDialog(this, 
+        int confirm = JOptionPane.showConfirmDialog(this, 
                 "Apakah Anda yakin ingin membatalkan reservasi ID " + idReservasi + "?", 
-                "Konfirmasi", javax.swing.JOptionPane.YES_NO_OPTION);
+                "Konfirmasi", JOptionPane.YES_NO_OPTION);
 
-        if (confirm == javax.swing.JOptionPane.YES_OPTION) {
+        if (confirm == JOptionPane.YES_OPTION) {
             try {
-                java.net.Socket socket = new java.net.Socket("localhost", 12345);
-                java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
-                java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
-
-                // Tembak ke rute CANCEL_RESERVASI yang sudah ready di server
+                // Tembak perintah batal ke server
                 out.writeBytes("CANCEL_RESERVASI;" + idReservasi + "\n");
-                String response = in.readLine();
-
-                if (response.equals("SUCCESS")) {
-                    javax.swing.JOptionPane.showMessageDialog(this, "Reservasi sukses dibatalkan!");
-                    tampilHistory(); // Refresh isi tabel biar langsung update jadi 'dibatalkan'
-                } else {
-                    javax.swing.JOptionPane.showMessageDialog(this, "Gagal membatalkan: " + response);
-                }
-                socket.close();
             } catch (Exception e) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Error koneksi: " + e.getMessage());
+                JOptionPane.showMessageDialog(this, "Error koneksi: " + e.getMessage());
             }
         }
     }//GEN-LAST:event_btnBatalActionPerformed
@@ -167,9 +153,55 @@ public class FormHistoryReservasi extends javax.swing.JFrame {
     private void btnKembaliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKembaliActionPerformed
         // TODO add your handling code here:
         new FormCustomerMain(usernameAktif).setVisible(true);
+        t=null;
         this.dispose();
     }//GEN-LAST:event_btnKembaliActionPerformed
 
+    @Override
+    public void run() {
+        while (true) {
+            try {
+                String response = in.readLine();
+                
+                if (response != null) {
+                    
+                    // A. Tangkapan Jika Batal Reservasi Berhasil
+                    if (response.equals("SUCCESS")) {
+                        JOptionPane.showMessageDialog(this, "Reservasi sukses dibatalkan!");
+                        // Request data history terbaru biar tabel langsung ke-update
+                        out.writeBytes("HISTORY_RESERVASI;" + usernameAktif + "\n");
+                    } 
+                    
+                    // B. Tangkapan Jika Data History Kosong
+                    else if (response.equals("KOSONG")) {
+                        DefaultTableModel model = (DefaultTableModel) tHistory.getModel();
+                        model.setRowCount(0); // Bersihkan tabel
+                    } 
+                    
+                    // C. Tangkapan Jika Ada Error dari Server
+                    else if (response.startsWith("ERROR")) {
+                        JOptionPane.showMessageDialog(this, "Sistem membalas: " + response);
+                    } 
+                    
+                    // D. Tangkapan Jika Server Mengirim Data History Tabel (Pasti mengandung koma)
+                    else if (response.contains(",")) {
+                        DefaultTableModel model = (DefaultTableModel) tHistory.getModel();
+                        model.setRowCount(0); // Bersihkan sisa tabel lama
+                        
+                        String[] baris = response.split(";");
+                        for (String b : baris) {
+                            String[] kolom = b.split(",");
+                            model.addRow(kolom);
+                        }
+                    }
+                    
+                }
+            } catch (Exception e) {
+                System.out.println("Thread History Reservasi ditutup.");
+                break; // Keluar dari loop jika koneksi putus
+            }
+        }
+    }
     /**
      * @param args the command line arguments
      */

@@ -4,14 +4,26 @@
  */
 package foodreservation_clienttcp;
 
+import java.io.BufferedReader;
+import java.io.DataOutputStream;
+import java.io.InputStreamReader;
+import java.net.Socket;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author Valent
  */
-public class FormPesanMenu extends javax.swing.JFrame {
+public class FormPesanMenu extends javax.swing.JFrame implements Runnable {
 
     private int idReservasiAktif;
     private String usernameAktif;
+
+    Thread t;
+    Socket clientSocket;
+    BufferedReader in;
+    DataOutputStream out;
 
     /**
      * Creates new form FormPesanMenu
@@ -20,27 +32,50 @@ public class FormPesanMenu extends javax.swing.JFrame {
         initComponents();
         this.idReservasiAktif = idReservasi;
         this.usernameAktif = username;
-        
-        ((javax.swing.table.DefaultTableModel) tKeranjang.getModel()).setRowCount(0);
-        
-        tampilMenu("", "Semua");
+
+        ((DefaultTableModel) tKeranjang.getModel()).setRowCount(0);
+
+        // 3. INISIALISASI KONEKSI DAN THREAD SAAT FORM DIBUKA
+        try {
+            clientSocket = new Socket("localhost", 12345);
+            out = new DataOutputStream(clientSocket.getOutputStream());
+            in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+
+            if (t == null) {
+                t = new Thread(this, "Pesan Menu Thread");
+                t.start();
+            }
+
+            // Langsung request data menu saat pertama kali buka
+            tampilMenu("", "Semua");
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Gagal koneksi ke Server TCP: " + e.getMessage());
+        }
     }
-private void hitungTotal() {
+
+    private void hitungTotal() {
         int total = 0;
-        javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) tKeranjang.getModel();
-        
+        DefaultTableModel model = (DefaultTableModel) tKeranjang.getModel();
+
         for (int i = 0; i < model.getRowCount(); i++) {
-            // Ambil nilainya dulu
             Object nilaiSubtotal = model.getValueAt(i, 4);
-            
-            // Cek apakah nilainya tidak null dan tidak kosong
             if (nilaiSubtotal != null && !nilaiSubtotal.toString().trim().isEmpty()) {
                 total += Integer.parseInt(nilaiSubtotal.toString());
             }
         }
-        
         lblTotalHarga.setText("Total Harga : Rp " + total);
     }
+
+    private void tampilMenu(String keyword, String kategori) {
+        try {
+            String payload = "SEARCH_MENU;" + keyword + ";" + kategori;
+            out.writeBytes(payload + "\n");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Gagal mengirim request daftar menu: " + e.getMessage());
+        }
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -261,8 +296,6 @@ private void hitungTotal() {
         // TODO add your handling code here:
         String keyword = txtCari.getText();
         String kategori = cmbKategori.getSelectedItem().toString();
-
-        // Panggil method tampilMenu dengan filter tersebut
         tampilMenu(keyword, kategori);
     }//GEN-LAST:event_txtCariKeyReleased
 
@@ -270,19 +303,13 @@ private void hitungTotal() {
         // TODO add your handling code here:
         String keyword = txtCari.getText(); // Kalau txtCari kosong, dia akan nampil semua berdasarkan kategori
         String kategori = cmbKategori.getSelectedItem().toString();
-        
         tampilMenu(keyword, kategori);
     }//GEN-LAST:event_cmbKategoriActionPerformed
 
     private void btnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCariActionPerformed
         // TODO add your handling code here:
-        // Ambil teks dari kotak pencarian (sesuaikan nama variabelnya, misal txtCari)
         String keyword = txtCari.getText();
-        
-        // Ambil pilihan dari combo box kategori (sesuaikan nama variabelnya, misal cmbKategori)
         String kategori = cmbKategori.getSelectedItem().toString();
-        
-        // Lempar ke method penarik data
         tampilMenu(keyword, kategori);
     }//GEN-LAST:event_btnCariActionPerformed
 
@@ -291,6 +318,7 @@ private void hitungTotal() {
         int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(this, "Yakin ingin Kembali ke Dashboard?", "Kembali ke Dashboard", javax.swing.JOptionPane.YES_NO_OPTION);
         if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
             new FormCustomerMain(usernameAktif).setVisible(true);
+            t=null;
             this.dispose();
         }
     }//GEN-LAST:event_btnKembaliActionPerformed
@@ -305,24 +333,17 @@ private void hitungTotal() {
 
     private void tDaftarMenuKeyPressed(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_tDaftarMenuKeyPressed
         // TODO add your handling code here:
-        
+
     }//GEN-LAST:event_tDaftarMenuKeyPressed
 
     private void tDaftarMenuMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tDaftarMenuMouseClicked
         // TODO add your handling code here:
         int baris = tDaftarMenu.getSelectedRow();
         if (baris != -1) {
-            // Kita ambil Nama Menu. 
-            // Catatan: Pastikan indeksnya sesuai dengan urutan kolommu.
-            // Misalnya kalau kolom tabelmu: (0) ID, (1) Nama Menu, (2) Harga, (3) Kategori
-            // Berarti Nama Menu ada di indeks 1.
+            // Asumsi index 1 adalah Nama Menu
             String namaMenu = tDaftarMenu.getValueAt(baris, 1).toString();
-            
-            // Masukkan ke textfield Menu Dipilih
             txtMenuDipilih.setText(namaMenu);
-            
-            // Set otomatis jumlahnya jadi 1 biar Customer gak perlu ngetik dari 0
-            txtJumlah.setText("1"); 
+            txtJumlah.setText("1");
         }
     }//GEN-LAST:event_tDaftarMenuMouseClicked
 
@@ -331,144 +352,135 @@ private void hitungTotal() {
         // 1. Cek apakah ada baris yang sedang diklik di tabel kiri
         int barisKiri = tDaftarMenu.getSelectedRow();
         if (barisKiri == -1) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Pilih menu dari tabel daftar menu dulu bro!");
+            JOptionPane.showMessageDialog(this, "Pilih menu dari tabel daftar menu dulu bro!");
             return;
         }
 
         try {
-            // 2. Ambil data dari tabel kiri
-            // ⚠️ PENTING: Sesuaikan indeks angka ini dengan urutan kolom di tabel kirimu!
-            // Asumsi urutan data dari servermu: (0) ID, (1) Nama, (2) Harga, (3) Kategori
-            String idMenu = tDaftarMenu.getValueAt(barisKiri, 0).toString(); 
+            // Ambil data dari tabel kiri (Asumsi: 0=ID, 1=Nama, 2=Harga)
+            String idMenu = tDaftarMenu.getValueAt(barisKiri, 0).toString();
             String namaMenu = tDaftarMenu.getValueAt(barisKiri, 1).toString();
             int harga = Integer.parseInt(tDaftarMenu.getValueAt(barisKiri, 2).toString());
-            
-            // 3. Ambil jumlah (Qty) dari textfield
+
             int qty = Integer.parseInt(txtJumlah.getText());
-            if(qty <= 0) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Jumlah pesanan minimal 1 porsi!");
+            if (qty <= 0) {
+                JOptionPane.showMessageDialog(this, "Jumlah pesanan minimal 1 porsi!");
                 return;
             }
 
-            // 4. Hitung uangnya
             int subtotal = harga * qty;
 
-            // 5. Lempar ke tabel kanan (Keranjang)
-            // Asumsi urutan kolom keranjang: (0) ID Menu, (1) Nama, (2) Harga, (3) Jumlah, (4) Subtotal
-            javax.swing.table.DefaultTableModel modelKanan = (javax.swing.table.DefaultTableModel) tKeranjang.getModel();
-            modelKanan.addRow(new Object[]{idMenu,namaMenu, harga, qty, subtotal});
+            // Lempar ke tabel kanan (Keranjang)
+            DefaultTableModel modelKanan = (DefaultTableModel) tKeranjang.getModel();
+            modelKanan.addRow(new Object[]{idMenu, namaMenu, harga, qty, subtotal});
 
-            // 6. Update label total harga di bawah
+            // Update label total harga
             hitungTotal();
 
-            // 7. Bersihkan area inputan biar rapi lagi
+            // Bersihkan input
             txtMenuDipilih.setText("");
             txtJumlah.setText("");
-            tDaftarMenu.clearSelection(); 
+            tDaftarMenu.clearSelection();
 
         } catch (Exception e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Pastikan jumlah diisi dengan angka yang benar!\n" + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Pastikan jumlah diisi dengan angka yang benar!");
         }
     }//GEN-LAST:event_btnTambahActionPerformed
 
     private void btnCheckoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCheckoutActionPerformed
         // TODO add your handling code here:
-        javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) tKeranjang.getModel();
-        
-        // 1. Validasi keranjang kosong
+        DefaultTableModel model = (DefaultTableModel) tKeranjang.getModel();
+
         if (model.getRowCount() == 0) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Keranjang masih kosong bro! Pilih menu dulu.");
+            JOptionPane.showMessageDialog(this, "Keranjang masih kosong bro! Pilih menu dulu.");
             return;
         }
 
-        // 2. Susun data keranjang menjadi teks panjang
-        StringBuilder detailItems = new StringBuilder();
+        // Pakai String biasa, bukan StringBuilder
+        String detailItems = "";
         int totalHarga = 0;
 
         for (int i = 0; i < model.getRowCount(); i++) {
-            String idMenu = model.getValueAt(i, 0).toString(); // Ambil ID Menu
-            String qty = model.getValueAt(i, 3).toString();    // Ambil Jumlah Porsi
-            String subtotal = model.getValueAt(i, 4).toString(); // Ambil Subtotal
+            String idMenu = model.getValueAt(i, 0).toString();
+            String qty = model.getValueAt(i, 3).toString();
+            String subtotal = model.getValueAt(i, 4).toString();
 
-            // Susun format: idMenu,qty,subtotal
-            detailItems.append(idMenu).append(",").append(qty).append(",").append(subtotal);
-            
+            // Digabung pakai +=
+            detailItems += idMenu + "," + qty + "," + subtotal;
+
             // Tambahkan pemisah "|" jika bukan baris terakhir
             if (i < model.getRowCount() - 1) {
-                detailItems.append("|"); 
+                detailItems += "|";
             }
             totalHarga += Integer.parseInt(subtotal);
         }
 
-        // 3. Kirim ke Server TCP
         try {
-            java.net.Socket socket = new java.net.Socket("localhost", 12345);
-            java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
-            java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
-
-            // Format Payload: CHECKOUT;idReservasi;totalHarga;detailItems
-            String payload = "CHECKOUT;" + idReservasiAktif + ";" + totalHarga + ";" + detailItems.toString();
+            // Tembak Data ke Server, biar Method Run() yang nangkep jawabannya
+            String payload = "CHECKOUT;" + idReservasiAktif + ";" + totalHarga + ";" + detailItems;
             out.writeBytes(payload + "\n");
-            
-            String response = in.readLine();
-            
-            if(response.equals("SUCCESS")) {
-                javax.swing.JOptionPane.showMessageDialog(this, " Mantap! Pesanan berhasil diproses dan dikirim ke dapur.");
-                
-                // Lempar kembali ke Dashboard Customer
-                new FormCustomerMain(usernameAktif).setVisible(true);
-                this.dispose(); // Tutup form kasir
-            } else {
-                javax.swing.JOptionPane.showMessageDialog(this, "Yah, Gagal Checkout:\n" + response);
-            }
-            socket.close();
         } catch (Exception e) {
-             javax.swing.JOptionPane.showMessageDialog(this, "Error koneksi Client: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Error koneksi Client: " + e.getMessage());
         }
     }//GEN-LAST:event_btnCheckoutActionPerformed
 
     private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
         // TODO add your handling code here:
         int baris = tKeranjang.getSelectedRow();
-        
-        // Validasi kalau Customer belum milih baris yang mau dihapus
-        if(baris == -1) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Pilih menu di keranjang yang mau dihapus dulu bro!");
+
+        if (baris == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih menu di keranjang yang mau dihapus dulu bro!");
             return;
         }
-        
-        // Hapus barisnya
-        javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) tKeranjang.getModel();
+
+        DefaultTableModel model = (DefaultTableModel) tKeranjang.getModel();
         model.removeRow(baris);
-        
-        // Panggil method hitungTotal biar harganya otomatis berkurang
+
         hitungTotal();
     }//GEN-LAST:event_btnHapusActionPerformed
-  private void tampilMenu(String keyword, String kategori) {
-        javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) tDaftarMenu.getModel();
-        model.setRowCount(0); // Bersihkan tabel kiri
 
-        try {
-            java.net.Socket socket = new java.net.Socket("localhost", 12345);
-            java.io.DataOutputStream out = new java.io.DataOutputStream(socket.getOutputStream());
-            java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(socket.getInputStream()));
+    @Override
+    public void run() {
+        while (true) {
+            try {
+                String response = in.readLine();
 
-            // Pakai rute SEARCH_MENU dan kirimkan keyword + kategori
-            String payload = "SEARCH_MENU;" + keyword + ";" + kategori;
-            out.writeBytes(payload + "\n"); 
-            
-            String response = in.readLine();
+                if (response != null) {
+                    if (response.equals("REFRESH_MENU")) {
+                        // Otomatis request ulang semua menu terbaru
+                        out.writeBytes("SEARCH_MENU;;Semua\n"); 
+                    }
+                    // A. Tangkapan Jika Tabel Menu Kosong
+                    else if (response.equals("KOSONG")) {
+                        DefaultTableModel model = (DefaultTableModel) tDaftarMenu.getModel();
+                        model.setRowCount(0);
+                    } // B. Tangkapan Jika Checkout Sukses
+                    else if (response.equals("SUCCESS")) {
+                        JOptionPane.showMessageDialog(this, "Mantap! Pesanan berhasil diproses dan dikirim ke dapur.");
+                        new FormCustomerMain(usernameAktif).setVisible(true);
+                        t = null;
+                        this.dispose();
+                        break;
+                    } // C. Tangkapan Error dari Server
+                    else if (response.startsWith("ERROR")) {
+                        JOptionPane.showMessageDialog(this, "Sistem Membalas:\n" + response);
+                    } // D. Tangkapan Data Tabel Daftar Menu (Mengandung Koma)
+                    else if (response.contains(",")) {
+                        DefaultTableModel model = (DefaultTableModel) tDaftarMenu.getModel();
+                        model.setRowCount(0); // Bersihkan sisa tabel lama
 
-            if (response != null && !response.equals("KOSONG") && !response.startsWith("ERROR")) {
-                String[] baris = response.split(";");
-                for (String b : baris) {
-                    String[] kolom = b.split(","); 
-                    model.addRow(kolom); 
+                        String[] baris = response.split(";");
+                        for (String b : baris) {
+                            String[] kolom = b.split(",");
+                            model.addRow(kolom);
+                        }
+                    }
+
                 }
+            } catch (Exception e) {
+                System.out.println("Thread Pesan Menu ditutup.");
+                break;
             }
-            socket.close();
-        } catch (Exception e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Gagal memuat daftar menu: " + e.getMessage());
         }
     }
 
@@ -502,7 +514,7 @@ private void hitungTotal() {
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                new FormPesanMenu(0,"").setVisible(true);
+                new FormPesanMenu(0, "").setVisible(true);
             }
         });
     }
