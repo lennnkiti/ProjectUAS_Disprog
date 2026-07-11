@@ -34,8 +34,7 @@ public class FormPesanMenu extends javax.swing.JFrame implements Runnable {
         this.usernameAktif = username;
 
         ((DefaultTableModel) tKeranjang.getModel()).setRowCount(0);
-
-        // 3. INISIALISASI KONEKSI DAN THREAD SAAT FORM DIBUKA
+        
         try {
             clientSocket = new Socket("localhost", 12345);
             out = new DataOutputStream(clientSocket.getOutputStream());
@@ -45,8 +44,6 @@ public class FormPesanMenu extends javax.swing.JFrame implements Runnable {
                 t = new Thread(this, "Pesan Menu Thread");
                 t.start();
             }
-
-            // Langsung request data menu saat pertama kali buka
             tampilMenu("", "Semua");
 
         } catch (Exception e) {
@@ -301,7 +298,7 @@ public class FormPesanMenu extends javax.swing.JFrame implements Runnable {
 
     private void cmbKategoriActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbKategoriActionPerformed
         // TODO add your handling code here:
-        String keyword = txtCari.getText(); // Kalau txtCari kosong, dia akan nampil semua berdasarkan kategori
+        String keyword = txtCari.getText();
         String kategori = cmbKategori.getSelectedItem().toString();
         tampilMenu(keyword, kategori);
     }//GEN-LAST:event_cmbKategoriActionPerformed
@@ -340,7 +337,6 @@ public class FormPesanMenu extends javax.swing.JFrame implements Runnable {
         // TODO add your handling code here:
         int baris = tDaftarMenu.getSelectedRow();
         if (baris != -1) {
-            // Asumsi index 1 adalah Nama Menu
             String namaMenu = tDaftarMenu.getValueAt(baris, 1).toString();
             txtMenuDipilih.setText(namaMenu);
             txtJumlah.setText("1");
@@ -349,7 +345,6 @@ public class FormPesanMenu extends javax.swing.JFrame implements Runnable {
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
         // TODO add your handling code here:
-        // 1. Cek apakah ada baris yang sedang diklik di tabel kiri
         int barisKiri = tDaftarMenu.getSelectedRow();
         if (barisKiri == -1) {
             JOptionPane.showMessageDialog(this, "Pilih menu dari tabel daftar menu dulu bro!");
@@ -357,7 +352,6 @@ public class FormPesanMenu extends javax.swing.JFrame implements Runnable {
         }
 
         try {
-            // Ambil data dari tabel kiri (Asumsi: 0=ID, 1=Nama, 2=Harga)
             String idMenu = tDaftarMenu.getValueAt(barisKiri, 0).toString();
             String namaMenu = tDaftarMenu.getValueAt(barisKiri, 1).toString();
             int harga = Integer.parseInt(tDaftarMenu.getValueAt(barisKiri, 2).toString());
@@ -369,15 +363,12 @@ public class FormPesanMenu extends javax.swing.JFrame implements Runnable {
             }
 
             int subtotal = harga * qty;
-
-            // Lempar ke tabel kanan (Keranjang)
+            
             DefaultTableModel modelKanan = (DefaultTableModel) tKeranjang.getModel();
             modelKanan.addRow(new Object[]{idMenu, namaMenu, harga, qty, subtotal});
 
-            // Update label total harga
             hitungTotal();
 
-            // Bersihkan input
             txtMenuDipilih.setText("");
             txtJumlah.setText("");
             tDaftarMenu.clearSelection();
@@ -396,7 +387,6 @@ public class FormPesanMenu extends javax.swing.JFrame implements Runnable {
             return;
         }
 
-        // Pakai String biasa, bukan StringBuilder
         String detailItems = "";
         int totalHarga = 0;
 
@@ -405,10 +395,8 @@ public class FormPesanMenu extends javax.swing.JFrame implements Runnable {
             String qty = model.getValueAt(i, 3).toString();
             String subtotal = model.getValueAt(i, 4).toString();
 
-            // Digabung pakai +=
             detailItems += idMenu + "," + qty + "," + subtotal;
 
-            // Tambahkan pemisah "|" jika bukan baris terakhir
             if (i < model.getRowCount() - 1) {
                 detailItems += "|";
             }
@@ -416,7 +404,6 @@ public class FormPesanMenu extends javax.swing.JFrame implements Runnable {
         }
 
         try {
-            // Tembak Data ke Server, biar Method Run() yang nangkep jawabannya
             String payload = "CHECKOUT;" + idReservasiAktif + ";" + totalHarga + ";" + detailItems;
             out.writeBytes(payload + "\n");
         } catch (Exception e) {
@@ -447,27 +434,25 @@ public class FormPesanMenu extends javax.swing.JFrame implements Runnable {
 
                 if (response != null) {
                     if (response.equals("REFRESH_MENU")) {
-                        // Otomatis request ulang semua menu terbaru
                         out.writeBytes("SEARCH_MENU;;Semua\n"); 
                     }
-                    // A. Tangkapan Jika Tabel Menu Kosong
                     else if (response.equals("KOSONG")) {
                         DefaultTableModel model = (DefaultTableModel) tDaftarMenu.getModel();
                         model.setRowCount(0);
-                    } // B. Tangkapan Jika Checkout Sukses
+                    }
                     else if (response.equals("SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Mantap! Pesanan berhasil diproses dan dikirim ke dapur.");
                         new FormCustomerMain(usernameAktif).setVisible(true);
                         t = null;
                         this.dispose();
                         break;
-                    } // C. Tangkapan Error dari Server
+                    }
                     else if (response.startsWith("ERROR")) {
                         JOptionPane.showMessageDialog(this, "Sistem Membalas:\n" + response);
-                    } // D. Tangkapan Data Tabel Daftar Menu (Mengandung Koma)
+                    }
                     else if (response.contains(",")) {
                         DefaultTableModel model = (DefaultTableModel) tDaftarMenu.getModel();
-                        model.setRowCount(0); // Bersihkan sisa tabel lama
+                        model.setRowCount(0);
 
                         String[] baris = response.split(";");
                         for (String b : baris) {

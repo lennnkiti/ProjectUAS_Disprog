@@ -33,7 +33,7 @@ public class FormLogin extends javax.swing.JFrame implements Runnable {
 
             if (t == null) {
                 t = new Thread(this, "Login Thread");
-                t.start(); // Menjalankan method run() di background
+                t.start(); 
             }
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Gagal koneksi ke Server TCP: " + e.getMessage());
@@ -152,7 +152,6 @@ public class FormLogin extends javax.swing.JFrame implements Runnable {
         }
 
         try {
-            // Cukup kirim datanya, balasan akan ditangkap oleh method run()
             String payload = "LOGIN;" + username + ";" + password;
             out.writeBytes(payload + "\n");
         } catch (Exception e) {

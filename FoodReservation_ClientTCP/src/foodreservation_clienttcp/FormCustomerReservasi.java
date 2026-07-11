@@ -33,7 +33,6 @@ public class FormCustomerReservasi extends javax.swing.JFrame implements Runnabl
         javax.swing.JSpinner.DateEditor editor = new javax.swing.JSpinner.DateEditor(txtTanggal, "yyyy-MM-dd");
         txtTanggal.setEditor(editor);
 
-        // 3. BUKA KONEKSI DAN JALANKAN THREAD DI CONSTRUCTOR
         try {
             clientSocket = new Socket("localhost", 12345);
             out = new DataOutputStream(clientSocket.getOutputStream());
@@ -44,7 +43,6 @@ public class FormCustomerReservasi extends javax.swing.JFrame implements Runnabl
                 t.start();
             }
 
-            // Langsung minta data meja saat form dibuka
             out.writeBytes("VIEW_TABLE\n");
 
         } catch (Exception e) {
@@ -256,7 +254,6 @@ public class FormCustomerReservasi extends javax.swing.JFrame implements Runnabl
                 return;
             }
 
-            // Langsung tembak ke server, mesin DB yang mencocokkan kapasitas (Wajib ada \n)
             String payload = "BOOKING;" + usernameAktif + ";" + namaPemesan + ";" + tanggal + ";" + jam + ";" + jumlahOrang + "\n";
             out.writeBytes(payload);
 
@@ -285,25 +282,23 @@ public class FormCustomerReservasi extends javax.swing.JFrame implements Runnabl
                     if (response.equals("REFRESH_TABLE")) {
                         out.writeBytes("VIEW_TABLE\n"); 
                     }
-                    // A. Tangkapan Data VIEW_TABLE (Tabel Meja Tersedia)
                    else if (response.contains(",") && !response.startsWith("ERROR") && !response.startsWith("SUCCESS") && !response.startsWith("ERROR_FULL")) {
                         DefaultTableModel model = (DefaultTableModel) tMejaTersedia.getModel();
-                        model.setRowCount(0); // Bersihkan tabel
+                        model.setRowCount(0); 
 
                         String[] baris = response.split(";");
                         for (String b : baris) {
                             String[] kolom = b.split(",");
-                            // Filter: Hanya masukkan meja yang statusnya "Tersedia"
                             if (kolom.length >= 4 && kolom[3].equals("Tersedia")) {
                                 String[] dataTampil = {kolom[1], kolom[2], kolom[3]};
                                 model.addRow(dataTampil);
                             }
                         }
-                    } // B. Tangkapan Jika Meja Kosong
+                    }
                     else if (response.equals("KOSONG")) {
                         DefaultTableModel model = (DefaultTableModel) tMejaTersedia.getModel();
                         model.setRowCount(0);
-                    } // C. Tangkapan Jika Booking Sukses
+                    }
                     else if (response.startsWith("SUCCESS;")) {
                         String[] parts = response.split(";");
                         int idReservasi = Integer.parseInt(parts[1]);
@@ -311,16 +306,15 @@ public class FormCustomerReservasi extends javax.swing.JFrame implements Runnabl
 
                         JOptionPane.showMessageDialog(this, " Berhasil! Anda otomatis mendapatkan Meja Nomor: " + nomorMejaDapat);
 
-                        // Lanjut ke Menu
                         new FormPesanMenu(idReservasi, usernameAktif).setVisible(true);
                         t = null;
                         this.dispose();
                         break;
-                    } // D. Tangkapan Jika Kapasitas Meja Penuh / Gagal Booking
+                    }
                     else if (response.startsWith("ERROR_FULL;")) {
                         String pesanFull = response.split(";")[1];
                         JOptionPane.showMessageDialog(this, pesanFull);
-                    } // E. Tangkapan Error Lainnya
+                    } 
                     else if (response.startsWith("ERROR")) {
                         JOptionPane.showMessageDialog(this, "Sistem membalas: " + response);
                     }

@@ -285,7 +285,6 @@ public class FormKelolaMenu extends javax.swing.JFrame implements Runnable {
         try {
             int stok = Integer.parseInt(stokText.trim());
 
-            // Validasi lokal: Hanya stok 0 yang boleh dihapus
             if (stok != 0) {
                 JOptionPane.showMessageDialog(this, "Menu tidak bisa dihapus! Hanya menu dengan stok 0 (sudah tidak tersedia) yang boleh dihapus.");
                 return; 
@@ -318,7 +317,6 @@ public class FormKelolaMenu extends javax.swing.JFrame implements Runnable {
     public void run() {
         
         try {
-            // Minta data pertama kali persis saat Thread baru lahir
             out.writeBytes("VIEW_MENU\n");
         } catch (Exception e) {
             System.out.println("Gagal request data awal.");
@@ -332,42 +330,31 @@ public class FormKelolaMenu extends javax.swing.JFrame implements Runnable {
                     if (response.equals("REFRESH_TABLE")) {
                         out.writeBytes("VIEW_TABLE\n"); 
                     }
-                    // A. Tangkapan Jika Tambah Sukses
                     else if (response.equals("ADD_MENU_SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Menu Berhasil Ditambahkan!");
                         txtNamaMenu.setText(""); txtHarga.setText(""); txtStok.setText("");
                         out.writeBytes("VIEW_MENU\n"); // Tembak request refresh tabel
                     } 
-                    
-                    // B. Tangkapan Jika Ubah Sukses
                     else if (response.equals("UPDATE_MENU_SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Data Menu Berhasil Diubah!");
                         txtID.setText(""); txtNamaMenu.setText(""); txtHarga.setText(""); txtStok.setText("");
                         out.writeBytes("VIEW_MENU\n"); // Tembak request refresh tabel
                     } 
-                    
-                    // C. Tangkapan Jika Hapus Sukses
                     else if (response.equals("DELETE_MENU_SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Data Menu Berhasil Dihapus!");
                         txtID.setText(""); txtNamaMenu.setText(""); txtHarga.setText(""); txtStok.setText("");
                         out.writeBytes("VIEW_MENU\n"); // Tembak request refresh tabel
                     } 
-                    
-                    // D. Tangkapan Jika Tabel Kosong
                     else if (response.equals("KOSONG")) {
                         DefaultTableModel model = (DefaultTableModel) tDaftarMenu.getModel();
                         model.setRowCount(0); 
                     } 
-                    
-                    // E. Tangkapan Jika Error
                     else if (response.startsWith("ERROR") || response.contains("FAILED")) {
                         JOptionPane.showMessageDialog(this, "Sistem membalas:\n" + response);
                     } 
-                    
-                    // F. Tangkapan Data Tabel (Selalu mengandung koma)
                     else if (response.contains(",")) {
                         DefaultTableModel model = (DefaultTableModel) tDaftarMenu.getModel();
-                        model.setRowCount(0); // Bersihkan sisa data lama sebelum diisi
+                        model.setRowCount(0); 
                         
                         String[] baris = response.split(";");
                         for (String b : baris) {
@@ -380,7 +367,7 @@ public class FormKelolaMenu extends javax.swing.JFrame implements Runnable {
                 }
             } catch (Exception e) {
                 System.out.println("Thread Kelola Menu ditutup.");
-                break; // Keluar dari loop jika terputus
+                break; 
             }
         }
     }

@@ -52,7 +52,6 @@ public class Order extends MyModel {
 
     public String insertOrder(String idReservasi, String totalHarga, String detailItems) {
         try {
-            // statusPesanan diisi 'Pending' sesuai item ENUM pertama kamu
             String q1 = "INSERT INTO orders (idReservasi, totalHarga, statusPesanan, statusPembayaran) VALUES (?, ?, 'Pending','Belum Bayar')";
             java.sql.PreparedStatement ps1 = conn.prepareStatement(q1, java.sql.Statement.RETURN_GENERATED_KEYS);
             ps1.setInt(1, Integer.parseInt(idReservasi));
@@ -79,7 +78,6 @@ public class Order extends MyModel {
                 }
             }
 
-            // MODUL POIN 3: statusReservasi diubah menjadi 'diterima' setelah checkout makan
             String q3 = "UPDATE reservations SET statusReservasi = 'diterima' WHERE idReservasi = ?";
             java.sql.PreparedStatement ps3 = conn.prepareStatement(q3);
             ps3.setInt(1, Integer.parseInt(idReservasi));
@@ -99,13 +97,12 @@ public class Order extends MyModel {
     public String getAntreanStaff() {
         String result = "";
         try {
-            // STAFF LIHAT Pending, Preparing, dan Ready
             String query = "SELECT o.idOrders, t.nomorMeja, r.namaPemesan, m.namaMenu, od.quantity, o.statusPesanan "
                     + "FROM orders o "
-                    + "JOIN reservations r ON o.idReservasi = r.idReservasi "
-                    + "JOIN tables t ON r.idTables = t.idTables "
-                    + "JOIN orderdetails od ON o.idOrders = od.idOrders "
-                    + "JOIN menus m ON od.idMenu = m.idMenu "
+                    + "INNER JOIN reservations r ON o.idReservasi = r.idReservasi "
+                    + "INNER JOIN tables t ON r.idTables = t.idTables "
+                    + "INNER JOIN orderdetails od ON o.idOrders = od.idOrders "
+                    + "INNER JOIN menus m ON od.idMenu = m.idMenu "
                     + "WHERE o.statusPesanan IN ('Pending', 'Preparing', 'Ready') "
                     + "ORDER BY o.idOrders ASC";
 
@@ -132,13 +129,12 @@ public class Order extends MyModel {
     public String getAntreanDapur() {
         String result = "";
         try {
-            // DAPUR HANYA LIHAT Pending dan Preparing
             String query = "SELECT o.idOrders, t.nomorMeja, r.namaPemesan, m.namaMenu, od.quantity, o.statusPesanan "
                     + "FROM orders o "
-                    + "JOIN reservations r ON o.idReservasi = r.idReservasi "
-                    + "JOIN tables t ON r.idTables = t.idTables "
-                    + "JOIN orderdetails od ON o.idOrders = od.idOrders "
-                    + "JOIN menus m ON od.idMenu = m.idMenu "
+                    + "INNER JOIN reservations r ON o.idReservasi = r.idReservasi "
+                    + "INNER JOIN tables t ON r.idTables = t.idTables "
+                    + "INNER JOIN orderdetails od ON o.idOrders = od.idOrders "
+                    + "INNER JOIN menus m ON od.idMenu = m.idMenu "
                     + "WHERE o.statusPesanan IN ('Pending', 'Preparing') "
                     + "ORDER BY o.idOrders ASC";
 
@@ -178,9 +174,8 @@ public class Order extends MyModel {
 
     public String prosesPembayaran(String idOrders) {
         try {
-            // 1. Cari idTables yang terikat dengan idOrders ini
             String qGetMeja = "SELECT r.idTables FROM orders o "
-                    + "JOIN reservations r ON o.idReservasi = r.idReservasi "
+                    + "INNER JOIN reservations r ON o.idReservasi = r.idReservasi "
                     + "WHERE o.idOrders = ?";
             java.sql.PreparedStatement psGet = conn.prepareStatement(qGetMeja);
             psGet.setInt(1, Integer.parseInt(idOrders));
@@ -188,8 +183,7 @@ public class Order extends MyModel {
 
             if (rs.next()) {
                 int idTables = rs.getInt("idTables");
-
-                // 2. Sesuai revisi: Kembalikan status meja menjadi 'Kosong' HANYA setelah bayar
+                
                 String qUpdateMeja = "UPDATE tables SET status = 'Tersedia' WHERE idTables = ?";
                 java.sql.PreparedStatement psMeja = conn.prepareStatement(qUpdateMeja);
                 psMeja.setInt(1, idTables);
@@ -208,13 +202,12 @@ public class Order extends MyModel {
     }
 
     public String getOrdersKasir() {
-        String result = ""; // Pakai String biasa
+        String result = ""; 
         try {
-            // Filter HANYA yang belum bayar
             String query = "SELECT o.idOrders, t.nomorMeja, r.namaPemesan, o.totalHarga, o.statusPesanan "
                     + "FROM orders o "
-                    + "JOIN reservations r ON o.idReservasi = r.idReservasi "
-                    + "JOIN tables t ON r.idTables = t.idTables "
+                    + "INNER JOIN reservations r ON o.idReservasi = r.idReservasi "
+                    + "INNER JOIN tables t ON r.idTables = t.idTables "
                     + "WHERE o.statusPembayaran = 'Belum Bayar' AND o.statusPesanan = 'Served' "
                     + "ORDER BY o.idOrders ASC";
 
@@ -222,7 +215,6 @@ public class Order extends MyModel {
             java.sql.ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                // Rangkai teks menggunakan +=
                 result += rs.getInt("idOrders") + ","
                         + rs.getInt("nomorMeja") + ","
                         + rs.getString("namaPemesan") + ","
@@ -240,20 +232,18 @@ public class Order extends MyModel {
     }
 
     public String getOrdersAll() {
-        String result = ""; // Pakai String biasa
+        String result = "";
         try {
-            // Filter HANYA yang belum bayar
             String query = "SELECT o.idOrders, t.nomorMeja, r.namaPemesan, o.totalHarga, o.statusPesanan, o.statusPembayaran "
                     + "FROM orders o "
-                    + "JOIN reservations r ON o.idReservasi = r.idReservasi "
-                    + "JOIN tables t ON r.idTables = t.idTables "
+                    + "INNER JOIN reservations r ON o.idReservasi = r.idReservasi "
+                    + "INNER JOIN tables t ON r.idTables = t.idTables "
                     + "ORDER BY o.idOrders ASC";
 
             java.sql.PreparedStatement ps = conn.prepareStatement(query);
             java.sql.ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                // Rangkai teks menggunakan +=
                 result += rs.getInt("idOrders") + ","
                         + rs.getInt("nomorMeja") + ","
                         + rs.getString("namaPemesan") + ","

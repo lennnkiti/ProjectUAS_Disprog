@@ -146,13 +146,10 @@ public class FormKelolaOrder extends javax.swing.JFrame implements Runnable {
             JOptionPane.showMessageDialog(this, "Pilih pesanan yang mau di-update dari tabel dulu!");
             return;
         }
-
-        // Ambil ID Order (asumsi ada di kolom indeks 0)
         String idOrders = tReservasi.getValueAt(baris, 0).toString();
         String statusBaru = cmbStatus.getSelectedItem().toString();
 
         try {
-            // Tembak perintah update ke Server TCP
             String payload = "UPDATE_STATUS_PESANAN;" + idOrders + ";" + statusBaru;
             out.writeBytes(payload + "\n");
         } catch (Exception e) {
@@ -178,12 +175,10 @@ public class FormKelolaOrder extends javax.swing.JFrame implements Runnable {
             return;
         }
 
-        // Ambil ID Order (asumsi ada di kolom indeks 0)
         String idOrders = tReservasi.getValueAt(baris, 0).toString();
         String statusPembayaranBaru = cmbPembayaran.getSelectedItem().toString();
 
         try {
-            // Tembak perintah update ke Server TCP
             String payload = "UPDATE_STATUS_PEMBAYARAN;" + idOrders + ";" + statusPembayaranBaru;
             out.writeBytes(payload + "\n");
         } catch (Exception e) {
@@ -196,7 +191,6 @@ public class FormKelolaOrder extends javax.swing.JFrame implements Runnable {
     public void run() {
         
         try {
-            // Minta data pertama kali persis saat Thread baru lahir
             out.writeBytes("GET_ALL_ORDERS\n");
         } catch (Exception e) {
             System.out.println("Gagal request data antrean awal.");
@@ -210,27 +204,20 @@ public class FormKelolaOrder extends javax.swing.JFrame implements Runnable {
                     if (response.equals("REFRESH_ORDER")) {
                         out.writeBytes("GET_ALL_ORDERS\n");
                     }
-                    // A. Tangkapan Jika Update Status Sukses
                     else if (response.equals("SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Status berhasil diubah!");
-                        out.writeBytes("GET_ALL_ORDERS\n"); // Tembak request refresh tabel otomatis
+                        out.writeBytes("GET_ALL_ORDERS\n"); 
                     } 
-                   
-                    // B. Tangkapan Jika Antrean Kosong
                     else if (response.equals("KOSONG")) {
                         DefaultTableModel model = (DefaultTableModel) tReservasi.getModel();
-                        model.setRowCount(0); // Bersihkan tabel
+                        model.setRowCount(0);
                     } 
-                    
-                    // C. Tangkapan Jika Error
                     else if (response.startsWith("ERROR")) {
                         JOptionPane.showMessageDialog(this, "Sistem membalas:\n" + response);
                     } 
-                    
-                    // D. Tangkapan Data Tabel (Selalu mengandung koma)
                     else if (response.contains(",")) {
                         DefaultTableModel model = (DefaultTableModel) tReservasi.getModel();
-                        model.setRowCount(0); // Bersihkan sisa data lama sebelum diisi
+                        model.setRowCount(0);
                         
                         String[] baris = response.split(";");
                         for (String b : baris) {
@@ -243,7 +230,7 @@ public class FormKelolaOrder extends javax.swing.JFrame implements Runnable {
                 }
             } catch (Exception e) {
                 System.out.println("Thread Kelola Order ditutup.");
-                break; // Hentikan loop jika form di-close / koneksi putus
+                break;
             }
         }
     }     

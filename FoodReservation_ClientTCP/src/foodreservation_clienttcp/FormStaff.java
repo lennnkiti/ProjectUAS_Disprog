@@ -39,8 +39,6 @@ public class FormStaff extends javax.swing.JFrame implements Runnable {
                 t = new Thread(this, "Staff Thread");
                 t.start();
             }
-
-            // Langsung minta data antrean staff saat form pertama kali nyala
             out.writeBytes("GET_ANTREAN_STAFF\n");
 
         } catch (Exception e) {
@@ -152,7 +150,7 @@ public class FormStaff extends javax.swing.JFrame implements Runnable {
         int konfirmasi = JOptionPane.showConfirmDialog(this, "Yakin ingin Logout?", "Logout", JOptionPane.YES_NO_OPTION);
         if (konfirmasi == JOptionPane.YES_OPTION) {
             new FormLogin().setVisible(true);
-            t = null; // Matikan thread form ini
+            t = null;
             this.dispose();
         }
     }//GEN-LAST:event_btnLogoutActionPerformed
@@ -169,7 +167,6 @@ public class FormStaff extends javax.swing.JFrame implements Runnable {
         String statusBaru = cbStatus.getSelectedItem().toString();
 
         try {
-            // Tembak perintah update status ke Server TCP
             String payload = "UPDATE_STATUS_PESANAN;" + idOrders + ";" + statusBaru;
             out.writeBytes(payload + "\n");
         } catch (Exception e) {
@@ -186,21 +183,20 @@ public class FormStaff extends javax.swing.JFrame implements Runnable {
                     if (response.equals("REFRESH_ORDER")) {
                         out.writeBytes("GET_ANTREAN_STAFF\n");
                     }
-                    // A. Tangkapan Jika Update Status Sukses
                     else if (response.equals("SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Status pesanan berhasil diubah menjadi Served!");
-                        out.writeBytes("GET_ANTREAN_STAFF\n"); // Tembak request refresh tabel otomatis
-                    } // B. Tangkapan Jika Antrean Staff Kosong
+                        out.writeBytes("GET_ANTREAN_STAFF\n");
+                    } 
                     else if (response.equals("KOSONG")) {
                         DefaultTableModel model = (DefaultTableModel) tStaff.getModel();
-                        model.setRowCount(0); // Bersihkan tabel
-                    } // C. Tangkapan Jika Error
+                        model.setRowCount(0); 
+                    } 
                     else if (response.startsWith("ERROR") || response.contains("FAILED")) {
                         JOptionPane.showMessageDialog(this, "Sistem membalas:\n" + response);
-                    } // D. Tangkapan Data Tabel (Selalu mengandung koma)
+                    }
                     else if (response.contains(",")) {
                         DefaultTableModel model = (DefaultTableModel) tStaff.getModel();
-                        model.setRowCount(0); // Bersihkan sisa data lama sebelum diisi baru
+                        model.setRowCount(0); 
 
                         String[] baris = response.split(";");
                         for (String b : baris) {
@@ -214,7 +210,7 @@ public class FormStaff extends javax.swing.JFrame implements Runnable {
                 }
             } catch (Exception e) {
                 System.out.println("Thread Staff ditutup.");
-                break; // Hentikan loop jika form di-close / koneksi putus
+                break; 
             }
         }
     }

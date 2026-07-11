@@ -21,7 +21,6 @@ public class HandleSocket extends Thread {
     Socket client;
     DataOutputStream out;
     BufferedReader in;
-    // LIST GLOBAL: Nyimpen semua client yang lagi konek (Biar gampang di-refresh massal)
     public static ArrayList<HandleSocket> allClients = new ArrayList<>();
 
     public HandleSocket(FormServer _parent, Socket _client) {
@@ -37,7 +36,6 @@ public class HandleSocket extends Thread {
         }
     }
 
-    // Method kirim balasan ke client pakai DataOutputStream
     public void sendChat(String tmp) {
         try {
             out.writeBytes(tmp + "\n");
@@ -65,9 +63,6 @@ public class HandleSocket extends Thread {
                 String[] data = msg.split(";");
                 String command = data[0];
 
-                // ==========================================
-                // BLOK USER SERVICES
-                // ==========================================
                 if (command.equals("LOGIN")) {
                     try {
                         com.foodreservation.services.UserServices_Service service = new com.foodreservation.services.UserServices_Service();
@@ -108,9 +103,7 @@ public class HandleSocket extends Thread {
                     } catch (Exception e) {
                         sendChat("ERROR_DB");
                     }
-                } // ==========================================
-                // BLOK MENU SERVICES
-                // ==========================================
+                } 
                 else if (command.equals("ADD_MENU")) {
                     try {
                         com.foodreservation.services.MenuServices_Service service = new com.foodreservation.services.MenuServices_Service();
@@ -165,9 +158,7 @@ public class HandleSocket extends Thread {
                     } catch (Exception e) {
                         sendChat("ERROR_DB: " + e.getMessage());
                     }
-                } // ==========================================
-                // BLOK TABLE SERVICES 
-                // ==========================================
+                } 
                 else if (command.equals("ADD_TABLE")) {
                     try {
                         com.foodreservation.services.TableServices_Service service = new com.foodreservation.services.TableServices_Service();
@@ -212,9 +203,7 @@ public class HandleSocket extends Thread {
                     } catch (Exception e) {
                         sendChat("ERROR_DB");
                     }
-                } // ==========================================
-                // BLOK RESERVATION SERVICES 
-                // ==========================================
+                } 
                 else if (command.equals("BOOKING")) {
                     try {
                         com.foodreservation.services.Reservation_Service service = new com.foodreservation.services.Reservation_Service();
@@ -222,7 +211,6 @@ public class HandleSocket extends Thread {
                         String result = port.addReservation(data[1], data[2], data[3], data[4], data[5]);
                         sendChat(result);
 
-                        // TERIAK! Biar layar Admin & Customer lain auto-refresh meja
                         if (result.startsWith("SUCCESS")) {
                             broadcastRefresh("REFRESH_TABLE");
                             broadcastRefresh("REFRESH_RESERVASI");
@@ -244,8 +232,7 @@ public class HandleSocket extends Thread {
                         com.foodreservation.services.Reservation port = service.getReservationPort();
                         String result = port.cancelReservation(data[1]);
                         sendChat(result);
-
-                        // TERIAK! Biar meja dilepas secara massal
+                        
                         if (result.equals("SUCCESS")) {
                             broadcastRefresh("REFRESH_TABLE");
                             broadcastRefresh("REFRESH_RESERVASI");
@@ -277,17 +264,14 @@ public class HandleSocket extends Thread {
                     } catch (Exception e) {
                         sendChat("ERROR_SERVER_TCP");
                     }
-                } // ==========================================
-                // BLOK ORDER SERVICES 
-                // ==========================================
+                } 
                 else if (command.equals("CHECKOUT")) {
                     try {
                         com.foodreservation.services.OrderWS_Service service = new com.foodreservation.services.OrderWS_Service();
                         com.foodreservation.services.OrderWS port = service.getOrderWSPort();
                         String result = port.checkoutOrder(data[1], data[2], data[3]);
                         sendChat(result);
-
-                        // TERIAK! Checkout berhasil -> layar dapur, staff, & kasir harus kedip!
+                        
                         if (result.equals("SUCCESS")) {
                             broadcastRefresh("REFRESH_ORDER");
                             broadcastRefresh("REFRESH_TABLE");
@@ -302,7 +286,6 @@ public class HandleSocket extends Thread {
                         String result = port.prosesPembayaran(data[1]);
                         sendChat(result);
 
-                        // TERIAK! Pembayaran lunas = Meja kembali tersedia!
                         if (result.equals("SUCCESS")) {
                             broadcastRefresh("REFRESH_TABLE");
                             broadcastRefresh("REFRESH_ORDER");
@@ -325,7 +308,6 @@ public class HandleSocket extends Thread {
                         String result = port.updateStatusPesanan(data[1], data[2]);
                         sendChat(result);
 
-                        // TERIAK! Status update -> Refresh semua orderan dapur/staff/kasir
                         if (result.equals("SUCCESS")) {
                             broadcastRefresh("REFRESH_ORDER");
                         }
@@ -348,9 +330,7 @@ public class HandleSocket extends Thread {
                     } catch (Exception e) {
                         sendChat("ERROR_SERVER_TCP");
                     }
-                } // ==========================================
-                // BLOK ORDER DETAILS SERVICES
-                // ==========================================
+                } 
                 else if (command.equals("GET_KASIR_DETAIL")) {
                     try {
                         com.foodreservation.services.OrderDetailsWS_Service service = new com.foodreservation.services.OrderDetailsWS_Service();
@@ -363,7 +343,6 @@ public class HandleSocket extends Thread {
                     try {
                         com.foodreservation.services.OrderWS_Service service = new com.foodreservation.services.OrderWS_Service();
                         com.foodreservation.services.OrderWS port = service.getOrderWSPort();
-                        // Asumsi di Web Service OrderWS lu udah bikin method getAllOrders()
                         sendChat(port.getOrdersAll());
                     } catch (Exception e) {
                         sendChat("ERROR_SERVER_TCP");
@@ -372,10 +351,8 @@ public class HandleSocket extends Thread {
                     try {
                         com.foodreservation.services.OrderWS_Service service = new com.foodreservation.services.OrderWS_Service();
                         com.foodreservation.services.OrderWS port = service.getOrderWSPort();
-                        // Asumsi di Web Service OrderWS lu udah bikin method getAllOrders()
                         String res = port.updateStatusPembayaran(data[1], data[2]);
                         sendChat(res);
-                        // --- TAMBAHAN PENTING ---
                         if (res.equals("SUCCESS")) {
                             broadcastRefresh("REFRESH_ORDER");
 

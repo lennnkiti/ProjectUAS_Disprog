@@ -234,7 +234,6 @@ public class FormKelolaMeja extends javax.swing.JFrame implements Runnable {
         int konfirmasi = JOptionPane.showConfirmDialog(this, "Yakin ingin menghapus meja ini?", "Hapus Meja", JOptionPane.YES_NO_OPTION);
         if (konfirmasi == JOptionPane.YES_OPTION) {
             try {
-                // Tembak perintah Hapus ke Server
                 String payload = "DELETE_TABLE;" + id;
                 out.writeBytes(payload + "\n");
             } catch (Exception e) {
@@ -256,7 +255,6 @@ public class FormKelolaMeja extends javax.swing.JFrame implements Runnable {
         }
 
         try {
-            // Tembak perintah Update ke Server
             String payload = "UPDATE_TABLE;" + id + ";" + nomor + ";" + kapasitas + ";" + status;
             out.writeBytes(payload + "\n");
         } catch (Exception e) {
@@ -276,7 +274,6 @@ public class FormKelolaMeja extends javax.swing.JFrame implements Runnable {
         }
 
         try {
-            // Tembak perintah Tambah ke Server
             String payload = "ADD_TABLE;" + nomor + ";" + kapasitas + ";" + status;
             out.writeBytes(payload + "\n");
         } catch (Exception e) {
@@ -297,7 +294,6 @@ public class FormKelolaMeja extends javax.swing.JFrame implements Runnable {
     @Override
     public void run() { 
         try {
-            // 1. TEMBAK DI SINI: Minta data pertama kali persis saat Thread baru lahir (sebelum masuk while)
             out.writeBytes("VIEW_TABLE\n");
         } catch (Exception e) {
             System.out.println("Gagal request data awal.");
@@ -314,21 +310,18 @@ public class FormKelolaMeja extends javax.swing.JFrame implements Runnable {
                         JOptionPane.showMessageDialog(this, "Meja Berhasil Ditambahkan!");
                         txtNomorMeja.setText(""); txtKapasitas.setText("");
                         
-                        // 2. TEMBAK DI SINI: Request tabel ulang HANYA kalau sukses nambah
                         out.writeBytes("VIEW_TABLE\n"); 
                     } 
                     else if (response.equals("UPDATE_TABLE_SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Meja Berhasil Diubah!");
                         txtIDMeja.setText(""); txtNomorMeja.setText(""); txtKapasitas.setText("");
                         
-                        // TEMBAK DI SINI JUGA
                         out.writeBytes("VIEW_TABLE\n"); 
                     } 
                     else if (response.equals("DELETE_TABLE_SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Meja Berhasil Dihapus!");
                         txtIDMeja.setText(""); txtNomorMeja.setText(""); txtKapasitas.setText("");
                         
-                        // TEMBAK DI SINI JUGA
                         out.writeBytes("VIEW_TABLE\n"); 
                     } 
                     else if (response.equals("KOSONG")) {

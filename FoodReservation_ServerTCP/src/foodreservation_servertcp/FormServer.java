@@ -37,11 +37,9 @@ public class FormServer extends javax.swing.JFrame implements Runnable {
     public void run() {
         try {
             while (true) {
-                // Menunggu client login/register
                 Socket incoming = s.accept();
                 txtLog.append("Client baru terhubung dari: " + incoming.getInetAddress().getHostAddress() + "\n");
-                
-                // Masukkan ke HandleSocket
+
                 HandleSocket hs = new HandleSocket(this, incoming);
                 hs.start();
                 clients.add(hs);

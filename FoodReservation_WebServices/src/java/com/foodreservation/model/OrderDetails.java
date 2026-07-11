@@ -45,7 +45,7 @@ public class OrderDetails extends MyModel {
     @Override
     public ArrayList<Object> viewListData() { return null; }
      public String getDetailPesananKasir(String idOrders) {
-        String result = ""; // Pakai String biasa
+        String result = ""; 
         try {
             String query = "SELECT m.namaMenu, m.harga, od.quantity, od.subtotal " +
                            "FROM orderdetails od " +
@@ -56,7 +56,6 @@ public class OrderDetails extends MyModel {
             java.sql.ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                // Rangkai teks menggunakan +=
                 result += rs.getString("namaMenu") + "," +
                           rs.getInt("harga") + "," +
                           rs.getInt("quantity") + "," +

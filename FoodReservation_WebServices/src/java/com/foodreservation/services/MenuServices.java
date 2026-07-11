@@ -31,7 +31,6 @@ public class MenuServices {
             @WebParam(name = "stok") int stok) {
 
         try {
-            // Memanggil class model Menu yang sudah pernah kita buat
             com.foodreservation.model.Menu newMenu = new com.foodreservation.model.Menu(namaMenu, harga, kategori, stok);
             newMenu.insertData();
             return "ADD_MENU_SUCCESS";
@@ -45,13 +44,9 @@ public class MenuServices {
         try {
             com.foodreservation.model.Menu menuModel = new com.foodreservation.model.Menu();
             java.util.ArrayList<Object> listMenu = menuModel.viewListData();
-
-            // Kita ubah list dari database menjadi satu baris String panjang
-            // Agar mudah dikirim balik lewat TCP Socket ke Client
             String hasil = "";
             for (Object obj : listMenu) {
                 com.foodreservation.model.Menu m = (com.foodreservation.model.Menu) obj;
-                // Format pemisah: id,nama,harga,kategori;
                 hasil += m.getIdMenu() + "," + m.getNamaMenu() + "," + m.getHarga() + "," + m.getKategori() + "," + m.getStokMenu() + ";";
             }
 
@@ -74,7 +69,7 @@ public class MenuServices {
 
         try {
             com.foodreservation.model.Menu updateObj = new com.foodreservation.model.Menu(namaMenu, harga, kategori, stok);
-            updateObj.setIdMenu(idMenu); // Pastikan kamu punya method setIdMenu() di class Menu.java
+            updateObj.setIdMenu(idMenu);
             updateObj.updateData();
             return "UPDATE_MENU_SUCCESS";
         } catch (Exception e) {
@@ -101,12 +96,10 @@ public class MenuServices {
         try {
             com.foodreservation.model.Menu menuModel = new com.foodreservation.model.Menu();
             java.util.ArrayList<Object> listMenu = menuModel.searchData(keyword, kategori);
-
-            // Kita ubah list dari database menjadi format String panjang seperti viewMenu
+            
             String hasil = "";
             for (Object obj : listMenu) {
                 com.foodreservation.model.Menu m = (com.foodreservation.model.Menu) obj;
-                // Format pemisah: id,nama,harga,kategori;
                 hasil += m.getIdMenu() + "," + m.getNamaMenu() + "," + m.getHarga() + "," + m.getKategori() + ";";
             }
 
@@ -123,17 +116,14 @@ public class MenuServices {
     public String getDaftarMenu() {
         StringBuilder result = new StringBuilder();
         try {
-            // Setup koneksi ke database
             Class.forName("com.mysql.cj.jdbc.Driver");
             java.sql.Connection conn = java.sql.DriverManager.getConnection("jdbc:mysql://localhost:3306/foodreservation_uas", "root", "");
-
-            // Ambil semua menu dari tabel menus (opsional: tambah 'WHERE stok > 0' kalau mau nyembunyiin menu habis)
+            
             String query = "SELECT idMenu, namaMenu, harga, kategori FROM menus";
             java.sql.PreparedStatement ps = conn.prepareStatement(query);
             java.sql.ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                // Susun data jadi string panjang dipisah koma (,) dan antar baris dipisah titik koma (;)
                 result.append(rs.getInt("idMenu")).append(",")
                         .append(rs.getString("namaMenu")).append(",")
                         .append(rs.getInt("harga")).append(",")

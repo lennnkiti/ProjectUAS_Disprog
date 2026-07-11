@@ -135,27 +135,24 @@ public class Menu extends MyModel {
         }
         return list;
     }
-    // Fungsi khusus untuk Pencarian Menu
+    
     public ArrayList<Object> searchData(String keyword, String kategori) {
         ArrayList<Object> list = new ArrayList<>();
         try {
-            // Logika pintar: Kalau kategori "Semua" dipilih, kita pakai wildcard "%"
             String filterKategori = kategori.equalsIgnoreCase("Semua") ? "%" : kategori;
             
-            // Query mencari nama yang mengandung keyword DAN sesuai kategori
             String query = "SELECT * FROM menus WHERE namaMenu LIKE ? AND kategori LIKE ?";
             java.sql.PreparedStatement ps = conn.prepareStatement(query);
             
-            // Menambahkan % di depan dan belakang keyword agar bisa cari di tengah kata
             ps.setString(1, "%" + keyword + "%"); 
             ps.setString(2, filterKategori);
             
             java.sql.ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 Menu m = new Menu();
-                m.setIdMenu(rs.getInt("idMenu")); // Sesuaikan dengan nama kolom ID di database-mu
+                m.setIdMenu(rs.getInt("idMenu")); 
                 m.setNamaMenu(rs.getString("namaMenu"));
-                m.setHarga(rs.getInt("harga")); // Atau getInt jika harga pakai integer
+                m.setHarga(rs.getInt("harga"));
                 m.setKategori(rs.getString("kategori"));
                 list.add(m);
             }

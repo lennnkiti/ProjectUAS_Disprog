@@ -47,7 +47,7 @@ public class UserServices {
             @WebParam(name = "password") String password) {
 
         User userObj = new User();
-        return userObj.checkLogin(username, password); // Menghasilkan 'Admin', 'Customer', atau 'NONE'
+        return userObj.checkLogin(username, password); 
     }
 
     @WebMethod(operationName = "getProfile")
@@ -65,7 +65,6 @@ public class UserServices {
             @WebParam(name = "password") String password) {
         try {
             com.foodreservation.model.User userObj = new com.foodreservation.model.User();
-            // Panggil method dengan 5 parameter
             userObj.updateProfile(nama, email, oldUsername, newUsername, password);
             return "UPDATE_PROFILE_SUCCESS";
         } catch (Exception e) {

@@ -197,13 +197,11 @@ public class FormKasir extends javax.swing.JFrame implements Runnable {
         String idOrders = tKasir.getValueAt(baris, 0).toString();
         String totalHarga = tKasir.getValueAt(baris, 3).toString();
 
-        // Set text total, kosongkan bayar & kembali
         txtTotal.setText(totalHarga);
         txtBayar.setText("");
         txtKembalian.setText("");
 
         try {
-            // Tembak perintah request detail pesanan ke server
             out.writeBytes("GET_KASIR_DETAIL;" + idOrders + "\n");
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Gagal mengirim request detail: " + e.getMessage());
@@ -227,7 +225,6 @@ public class FormKasir extends javax.swing.JFrame implements Runnable {
 
             String idOrders = tKasir.getValueAt(baris, 0).toString();
 
-            // Tembak perintah bayar lunas ke server
             out.writeBytes("BAYAR_PESANAN;" + idOrders + "\n");
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Input pembayaran tidak valid / belum diisi.");
@@ -267,7 +264,6 @@ public class FormKasir extends javax.swing.JFrame implements Runnable {
     public void run() {
         
         try {
-            // Minta data pertama kali persis saat Thread baru lahir
             out.writeBytes("GET_KASIR\n");
         } catch (Exception e) {
             System.out.println("Gagal request data antrean awal.");
@@ -281,41 +277,29 @@ public class FormKasir extends javax.swing.JFrame implements Runnable {
                     if (response.equals("REFRESH_ORDER")) {
                         out.writeBytes("GET_KASIR\n");
                     }
-                    // A. Tangkapan Jika Pembayaran Sukses
                     else if (response.equals("SUCCESS")) {
                         String kembalian = txtKembalian.getText();
                         JOptionPane.showMessageDialog(this, "Pembayaran LUNAS! Kembalian: Rp " + kembalian + "\nMeja otomatis kembali tersedia.");
-
-                        // Bersihkan seluruh UI
+                        
                         txtTotal.setText("");
                         txtBayar.setText("");
                         txtKembalian.setText("");
                         ((DefaultTableModel) tDetail.getModel()).setRowCount(0);
-                        
-                        // Tembak request refresh antrean kasir otomatis
+
                         out.writeBytes("GET_KASIR\n"); 
                     } 
-                    
-                    // B. Tangkapan Jika Antrean Kosong
                     else if (response.equals("KOSONG")) {
-                        // Bersihkan kedua tabel untuk jaga-jaga
                         ((DefaultTableModel) tKasir.getModel()).setRowCount(0);
                         ((DefaultTableModel) tDetail.getModel()).setRowCount(0);
                     } 
-                    
-                    // C. Tangkapan Jika Error
                     else if (response.startsWith("ERROR") || response.contains("FAILED")) {
                         JOptionPane.showMessageDialog(this, "Sistem membalas:\n" + response);
                     } 
-                    
-                    // D. Tangkapan Data Tabel (Kasir ATAU Detail)
                     else if (response.contains(",")) {
                         String[] baris = response.split(";");
                         String[] cekKolomPertama = baris[0].split(",");
-                        
-                        // TRIK PRO: Cek jumlah kolom untuk menentukan target tabel
+
                         if (cekKolomPertama.length == 5) {
-                            // Jika 5 Kolom = Data Antrean Kasir Utama
                             DefaultTableModel modelKasir = (DefaultTableModel) tKasir.getModel();
                             modelKasir.setRowCount(0); 
                             for (String b : baris) {
@@ -324,7 +308,6 @@ public class FormKasir extends javax.swing.JFrame implements Runnable {
                                 }
                             }
                         } else if (cekKolomPertama.length == 4) {
-                            // Jika 4 Kolom = Data Detail Menu Pesanan
                             DefaultTableModel modelDetail = (DefaultTableModel) tDetail.getModel();
                             modelDetail.setRowCount(0); 
                             for (String b : baris) {
@@ -337,7 +320,7 @@ public class FormKasir extends javax.swing.JFrame implements Runnable {
                 }
             } catch (Exception e) {
                 System.out.println("Thread Kasir ditutup.");
-                break; // Hentikan loop jika koneksi putus
+                break; 
             }
         }
     }

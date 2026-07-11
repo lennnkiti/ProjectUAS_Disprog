@@ -38,8 +38,6 @@ public class FormKelolaProfil extends javax.swing.JFrame implements Runnable{
                 t = new Thread(this, "Profil Thread");
                 t.start(); 
             }
-            
-            // Langsung minta data profil sesaat setelah form dibuka (Hanya kirim, balasan ditangkap di run())
             out.writeBytes("GET_PROFILE;" + usernameAktif + "\n");
             
         } catch (Exception e) {
@@ -223,7 +221,6 @@ private void loadDataProfil() {
                 
         if (konfirmasi == JOptionPane.YES_OPTION) {
             try {
-                // Tembak perintah hapus ke server
                 out.writeBytes("DELETE_ACCOUNT;" + usernameAktif + "\n");
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this, "Error koneksi: " + e.getMessage());
@@ -244,7 +241,6 @@ private void loadDataProfil() {
         }
 
         try {
-            // Tembak perintah update ke server
             String payload = "UPDATE_PROFILE;" + nama + ";" + email + ";" + usernameAktif + ";" + usernameBaru + ";" + pass;
             out.writeBytes(payload + "\n");
         } catch (Exception e) {
@@ -257,7 +253,7 @@ private void loadDataProfil() {
        int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(this, "Yakin ingin Kembali ke Dashboard?", "Kembali ke Dashboard", javax.swing.JOptionPane.YES_NO_OPTION);
         if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
             new FormCustomerMain(usernameAktif).setVisible(true);
-            t = null; // Matikan thread form profil ini
+            t = null; 
             this.dispose(); 
         }
     }//GEN-LAST:event_btnKembaliActionPerformed
@@ -285,7 +281,6 @@ private void loadDataProfil() {
                     } 
                     else if (!response.equals("NOT_FOUND") && response.contains(",")) {
                         String[] data = response.split(",");
-                        // Pastikan data yang dikembalikan pas 4 potong
                         if (data.length >= 4) {
                             txtNama.setText(data[0]);
                             txtEmail.setText(data[1]);

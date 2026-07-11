@@ -168,7 +168,8 @@ public class FormCustomerMain extends javax.swing.JFrame implements Runnable {
 
     private void btnHistoryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHistoryActionPerformed
         // TODO add your handling code here:
-        new FormHistoryReservasi(usernameAktif).setVisible(true);
+        FormHistoryReservasi formHistoryReservasi = new FormHistoryReservasi(usernameAktif);
+        formHistoryReservasi.setVisible(true);
         t = null;
         this.dispose();
     }//GEN-LAST:event_btnHistoryActionPerformed

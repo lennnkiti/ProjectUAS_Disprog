@@ -171,9 +171,8 @@ public class FormKelolaReservasi extends javax.swing.JFrame implements Runnable 
         }
 
         String idReservasi = tReservasi.getValueAt(baris, 0).toString();
-        String status = tReservasi.getValueAt(baris, 6).toString(); // Kolom indeks 6 = Status
-
-        // Validasi: Hanya 'Menunggu' yang boleh dibatalkan
+        String status = tReservasi.getValueAt(baris, 6).toString();
+        
         if (!status.equalsIgnoreCase("Menunggu")) {
             JOptionPane.showMessageDialog(this, "Hanya reservasi berstatus 'Menunggu' yang bisa dibatalkan Admin!");
             return;
@@ -185,7 +184,6 @@ public class FormKelolaReservasi extends javax.swing.JFrame implements Runnable 
 
         if (confirm == JOptionPane.YES_OPTION) {
             try {
-                // Tembak perintah batal ke server
                 out.writeBytes("CANCEL_RESERVASI;" + idReservasi + "\n");
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this, "Error koneksi Admin: " + e.getMessage());
@@ -203,7 +201,6 @@ public class FormKelolaReservasi extends javax.swing.JFrame implements Runnable 
         String strTglAkhir = formatDB.format(tglAkhir);
 
         try {
-            // Tembak perintah pencarian laporan ke server
             out.writeBytes("GET_LAPORAN;" + strTglAwal + ";" + strTglAkhir + "\n");
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Error memuat laporan: " + e.getMessage());
@@ -236,27 +233,20 @@ public class FormKelolaReservasi extends javax.swing.JFrame implements Runnable 
                     if (response.equals("REFRESH_RESERVASI")) {
                         out.writeBytes("GET_ALL_RESERVASI\n"); 
                     }
-                    // A. Tangkapan Jika Pembatalan Sukses
                     else if (response.equals("SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Reservasi berhasil dibatalkan oleh Admin. Meja dilepas!");
-                        out.writeBytes("GET_ALL_RESERVASI\n"); // Tembak request untuk refresh tabel otomatis
+                        out.writeBytes("GET_ALL_RESERVASI\n"); 
                     } 
-                    
-                    // B. Tangkapan Jika Tabel Kosong (Terutama saat Cari Laporan)
                     else if (response.equals("KOSONG")) {
                         DefaultTableModel model = (DefaultTableModel) tReservasi.getModel();
-                        model.setRowCount(0); // Bersihkan tabel
+                        model.setRowCount(0); 
                     } 
-                    
-                    // C. Tangkapan Jika Error
                     else if (response.startsWith("ERROR") || response.contains("FAILED")) {
                         JOptionPane.showMessageDialog(this, "Sistem membalas:\n" + response);
                     } 
-                    
-                    // D. Tangkapan Data Tabel (Bisa dari ALL_RESERVASI atau LAPORAN, cirinya ada koma)
                     else if (response.contains(",")) {
                         DefaultTableModel model = (DefaultTableModel) tReservasi.getModel();
-                        model.setRowCount(0); // Bersihkan sisa data lama sebelum diisi baru
+                        model.setRowCount(0); 
                         
                         String[] baris = response.split(";");
                         for (String b : baris) {
@@ -270,7 +260,7 @@ public class FormKelolaReservasi extends javax.swing.JFrame implements Runnable 
                 }
             } catch (Exception e) {
                 System.out.println("Thread Kelola Reservasi ditutup.");
-                break; // Keluar dari loop jika koneksi terputus
+                break;
             }
         }
     }

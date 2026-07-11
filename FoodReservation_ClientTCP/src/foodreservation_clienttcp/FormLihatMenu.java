@@ -39,8 +39,6 @@ public class FormLihatMenu extends javax.swing.JFrame implements Runnable {
                 t = new Thread(this, "Lihat Menu Thread");
                 t.start();
             }
-
-            // Langsung minta semua data menu sesaat setelah form & koneksi siap
             tampilMenu("", "Semua");
 
         } catch (Exception e) {
@@ -188,7 +186,6 @@ public class FormLihatMenu extends javax.swing.JFrame implements Runnable {
     }//GEN-LAST:event_btnKembaliActionPerformed
     private void tampilMenu(String keyword, String kategori) {
         try {
-            // Payload pencarian ditembak ke server
             String payload = "SEARCH_MENU;" + keyword + ";" + kategori;
             out.writeBytes(payload + "\n");
         } catch (Exception e) {
@@ -206,28 +203,27 @@ public class FormLihatMenu extends javax.swing.JFrame implements Runnable {
                     if (response.equals("REFRESH_MENU")) {
                         out.writeBytes("SEARCH_MENU;;Semua\n"); 
                     }
-                    // A. Tangkapan Jika Menu Kosong
                     else if (response.equals("KOSONG")) {
                         DefaultTableModel model = (DefaultTableModel) tDaftarMenu.getModel();
-                        model.setRowCount(0); // Bersihkan tabel
-                    } // B. Tangkapan Jika Ada Error DB
+                        model.setRowCount(0);
+                    }
                     else if (response.startsWith("ERROR")) {
                         JOptionPane.showMessageDialog(this, "Sistem membalas:\n" + response);
-                    } // C. Tangkapan Data Tabel (Pasti mengandung koma)
+                    } 
                     else if (response.contains(",")) {
                         DefaultTableModel model = (DefaultTableModel) tDaftarMenu.getModel();
-                        model.setRowCount(0); // Bersihkan sisa data lama sebelum diisi baru
+                        model.setRowCount(0);
 
                         String[] baris = response.split(";");
                         for (String b : baris) {
                             String[] kolom = b.split(",");
-                            model.addRow(kolom); // Masukkan data ke tabel
+                            model.addRow(kolom); 
                         }
                     }
                 }
             } catch (Exception e) {
                 System.out.println("Thread Lihat Menu ditutup.");
-                break; // Hentikan while loop jika koneksi terputus
+                break; 
             }
         }
     }

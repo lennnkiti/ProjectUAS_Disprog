@@ -39,7 +39,6 @@ public class FormHistoryReservasi extends javax.swing.JFrame implements Runnable
                 t.start(); 
             }
             
-            // Langsung minta data history sesaat setelah form dan koneksi siap
             out.writeBytes("HISTORY_RESERVASI;" + usernameAktif + "\n");
             
         } catch (Exception e) {
@@ -123,7 +122,7 @@ public class FormHistoryReservasi extends javax.swing.JFrame implements Runnable
         // TODO add your handling code here:
        int baris = tHistory.getSelectedRow();
         if (baris == -1) {
-            JOptionPane.showMessageDialog(this, "Pilih baris riwayat yang ingin dibatalkan!");
+            JOptionPane.showMessageDialog(this, "Pilih history yang ingin dibatalkan!");
             return;
         }
 
@@ -142,7 +141,6 @@ public class FormHistoryReservasi extends javax.swing.JFrame implements Runnable
 
         if (confirm == JOptionPane.YES_OPTION) {
             try {
-                // Tembak perintah batal ke server
                 out.writeBytes("CANCEL_RESERVASI;" + idReservasi + "\n");
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this, "Error koneksi: " + e.getMessage());
@@ -165,28 +163,20 @@ public class FormHistoryReservasi extends javax.swing.JFrame implements Runnable
                 
                 if (response != null) {
                     
-                    // A. Tangkapan Jika Batal Reservasi Berhasil
                     if (response.equals("SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Reservasi sukses dibatalkan!");
-                        // Request data history terbaru biar tabel langsung ke-update
                         out.writeBytes("HISTORY_RESERVASI;" + usernameAktif + "\n");
                     } 
-                    
-                    // B. Tangkapan Jika Data History Kosong
                     else if (response.equals("KOSONG")) {
                         DefaultTableModel model = (DefaultTableModel) tHistory.getModel();
                         model.setRowCount(0); // Bersihkan tabel
                     } 
-                    
-                    // C. Tangkapan Jika Ada Error dari Server
                     else if (response.startsWith("ERROR")) {
                         JOptionPane.showMessageDialog(this, "Sistem membalas: " + response);
                     } 
-                    
-                    // D. Tangkapan Jika Server Mengirim Data History Tabel (Pasti mengandung koma)
                     else if (response.contains(",")) {
                         DefaultTableModel model = (DefaultTableModel) tHistory.getModel();
-                        model.setRowCount(0); // Bersihkan sisa tabel lama
+                        model.setRowCount(0);
                         
                         String[] baris = response.split(";");
                         for (String b : baris) {
@@ -198,7 +188,7 @@ public class FormHistoryReservasi extends javax.swing.JFrame implements Runnable
                 }
             } catch (Exception e) {
                 System.out.println("Thread History Reservasi ditutup.");
-                break; // Keluar dari loop jika koneksi putus
+                break;
             }
         }
     }

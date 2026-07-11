@@ -68,7 +68,6 @@ public class User extends MyModel {
         this.role = role;
     }
 
-    // Constructor Kosong
     public User() {
         this.username = "";
         this.password = "";
@@ -80,7 +79,6 @@ public class User extends MyModel {
         this.password = password;
     }
 
-    // Constructor untuk Register
     public User(String nama, String email, String username, String password, String role) {
         super();
         this.nama = nama;
@@ -90,7 +88,6 @@ public class User extends MyModel {
         this.role = role;
     }
 
-    // Prosedur simpan data register ke database
     @Override
     public void insertData() {
         try {
@@ -108,7 +105,6 @@ public class User extends MyModel {
         }
     }
 
-    // Fungsi bantu untuk mengecek login
     public String checkLogin(String username, String password) {
         try {
             String query = "SELECT role FROM users WHERE username = ? AND password = ?";
@@ -118,15 +114,14 @@ public class User extends MyModel {
             result = sql.executeQuery();
 
             if (result.next()) {
-                return result.getString("role"); // Mengembalikan 'Admin' atau 'Customer'
+                return result.getString("role"); 
             }
         } catch (Exception e) {
             System.out.println("Error Login: " + e.getMessage());
         }
-        return "NONE"; // Jika data tidak ditemukan
+        return "NONE";
     }
-// 1. Fungsi Ambil Data Profil
-
+    
     public String getProfile(String targetUsername) {
         try {
             String query = "SELECT nama, email, username, password FROM users WHERE username = ?";
@@ -135,7 +130,6 @@ public class User extends MyModel {
             java.sql.ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
-                // Return format: nama,email,username,password
                 return rs.getString("nama") + "," + rs.getString("email") + "," + rs.getString("username") + "," + rs.getString("password");
             }
             return "NOT_FOUND";
@@ -144,24 +138,21 @@ public class User extends MyModel {
         }
     }
 
-    /// 2. Fungsi Update Profil (Username bisa diubah)
     public void updateProfile(String namaBaru, String emailBaru, String usernameLama, String usernameBaru, String passBaru) {
         try {
-            // Tambahkan SET username = ?
             String query = "UPDATE users SET nama = ?, email = ?, username = ?, password = ? WHERE username = ?";
             java.sql.PreparedStatement ps = conn.prepareStatement(query);
             ps.setString(1, namaBaru);
             ps.setString(2, emailBaru);
-            ps.setString(3, usernameBaru); // Username baru untuk disimpan
+            ps.setString(3, usernameBaru); 
             ps.setString(4, passBaru);
-            ps.setString(5, usernameLama); // Username lama sebagai acuan pencarian
+            ps.setString(5, usernameLama); 
             ps.executeUpdate();
         } catch (Exception e) {
             throw new RuntimeException("Error Update Profil: " + e.getMessage());
         }
     }
 
-    // 3. Fungsi Hapus Akun
     public void deleteAccount(String targetUsername) {
         try {
             String query = "DELETE FROM users WHERE username = ?";

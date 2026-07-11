@@ -17,9 +17,9 @@ public class Reservation extends MyModel {
     private int idReservasi;
     private int idUser;
     private int idTables;
-    private String waktuReservasi; // Dikirim berwujud format String DATETIME YYYY-MM-DD HH:MM:SS
+    private String waktuReservasi;
     private int jumlahTamu;
-    private String statusReservasi; // 'Pending', 'Confirmed', 'Cancelled'
+    private String statusReservasi; 
     private String namaPemesan;
 
     public String getNamaPemesan() {
@@ -125,7 +125,6 @@ public class Reservation extends MyModel {
             String waktuRes = tanggal + " " + jam + ":00";
             int jmlTamu = Integer.parseInt(jumlahOrang);
 
-            // Cari meja kosong yang muat
             String qCariMeja = "SELECT nomorMeja FROM tables WHERE status = 'Tersedia' AND kapasitas >= ? ORDER BY kapasitas ASC LIMIT 1";
             java.sql.PreparedStatement psCari = conn.prepareStatement(qCariMeja);
             psCari.setInt(1, jmlTamu);
@@ -136,10 +135,9 @@ public class Reservation extends MyModel {
             }
             int noMejaOtomatis = rsMeja.getInt("nomorMeja");
 
-            // Gunakan 'menunggu' (huruf kecil semua sesuai ENUM barumu)
             String q1 = "INSERT INTO reservations (idUser, idTables, waktuReservasi, jumlahTamu, statusReservasi, namaPemesan) "
                     + "VALUES ((SELECT idUser FROM users WHERE username = ?), "
-                    + "(SELECT idTables FROM tables WHERE nomorMeja = ?), ?, ?, 'menunggu', ?)";
+                    + "(SELECT idTables FROM tables WHERE nomorMeja = ?), ?, ?, 'Menunggu', ?)";
 
             java.sql.PreparedStatement ps1 = conn.prepareStatement(q1, java.sql.Statement.RETURN_GENERATED_KEYS);
             ps1.setString(1, username);
@@ -194,7 +192,6 @@ public class Reservation extends MyModel {
 
     public String cekReservasiAktif(String username) {
         try {
-            // Logika SQL: Cari idReservasi milik user ini yang BELUM ADA di tabel orders
             String query = "SELECT idReservasi FROM reservations WHERE idUser = (SELECT idUser FROM users WHERE username = ?) "
                     + "AND idReservasi NOT IN (SELECT idReservasi FROM orders) AND statusReservasi = 'Menunggu' LIMIT 1";
 
@@ -214,10 +211,9 @@ public class Reservation extends MyModel {
     public String getHistoryReservasi(String username) {
         StringBuilder result = new StringBuilder();
         try {
-            // Kita JOIN dengan tabel tables untuk mendapatkan nomor mejamu
             String query = "SELECT r.idReservasi, t.nomorMeja, r.waktuReservasi, r.jumlahTamu, r.statusReservasi "
                     + "FROM reservations r "
-                    + "JOIN tables t ON r.idTables = t.idTables "
+                    + "INNER JOIN tables t ON r.idTables = t.idTables "
                     + "WHERE r.idUser = (SELECT idUser FROM users WHERE username = ?) "
                     + "ORDER BY r.idReservasi DESC";
 
@@ -244,12 +240,11 @@ public class Reservation extends MyModel {
     public String getAllReservations() {
         StringBuilder result = new StringBuilder();
         try {
-            // JOIN dengan users dan tables biar nama customer dan nomor meja kelihatan jelas
             String query = "SELECT r.idReservasi, u.username, r.namaPemesan, t.nomorMeja, r.waktuReservasi, r.jumlahTamu, r.statusReservasi "
                     + "FROM reservations r "
-                    + "JOIN users u ON r.idUser = u.idUser "
-                    + "JOIN tables t ON r.idTables = t.idTables "
-                    + "ORDER BY r.idReservasi DESC"; // Yang terbaru ada di atas
+                    + "INNER JOIN users u ON r.idUser = u.idUser "
+                    + "INNER JOIN tables t ON r.idTables = t.idTables "
+                    + "ORDER BY r.idReservasi DESC";
 
             java.sql.PreparedStatement ps = conn.prepareStatement(query);
             java.sql.ResultSet rs = ps.executeQuery();
@@ -276,17 +271,16 @@ public class Reservation extends MyModel {
     public String getLaporanPeriode(String tglAwal, String tglAkhir) {
         StringBuilder result = new StringBuilder();
         try {
-            // Filter menggunakan DATE(waktuReservasi) BETWEEN tglAwal AND tglAkhir
             String query = "SELECT r.idReservasi, u.username, r.namaPemesan, t.nomorMeja, r.waktuReservasi, r.jumlahTamu, r.statusReservasi "
                     + "FROM reservations r "
-                    + "JOIN users u ON r.idUser = u.idUser "
-                    + "JOIN tables t ON r.idTables = t.idTables "
+                    + "INNER JOIN users u ON r.idUser = u.idUser "
+                    + "INNER JOIN tables t ON r.idTables = t.idTables "
                     + "WHERE DATE(r.waktuReservasi) BETWEEN ? AND ? "
                     + "ORDER BY r.waktuReservasi DESC";
 
             java.sql.PreparedStatement ps = conn.prepareStatement(query);
-            ps.setString(1, tglAwal); // Format: YYYY-MM-DD
-            ps.setString(2, tglAkhir); // Format: YYYY-MM-DD
+            ps.setString(1, tglAwal); 
+            ps.setString(2, tglAkhir);
             java.sql.ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {

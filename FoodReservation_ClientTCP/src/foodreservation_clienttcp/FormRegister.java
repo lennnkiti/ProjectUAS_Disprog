@@ -185,22 +185,19 @@ public class FormRegister extends javax.swing.JFrame implements Runnable {
         String username = txtUsername.getText();
         String password = new String(txtPassword.getPassword());
         String rePassword = new String(txtReenterPassword.getPassword());
-        String role = "Customer"; // Di-hardcode khusus untuk Customer
+        String role = "Customer"; 
 
-        // 1. Validasi input kosong
         if (nama.isEmpty() || email.isEmpty() || username.isEmpty() || password.isEmpty() || rePassword.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Semua data wajib diisi!");
             return;
         }
 
-        // 2. Validasi kecocokan re-enter password
         if (!password.equals(rePassword)) {
             JOptionPane.showMessageDialog(this, "Password dan Re-enter Password tidak cocok!");
             return;
         }
 
         try {
-            // Tembak perintah register ke server (tanpa nunggu balasan di sini)
             String payload = "REGISTER;" + nama + ";" + email + ";" + username + ";" + password + ";" + role;
             out.writeBytes(payload + "\n");
         } catch (Exception e) {
@@ -233,9 +230,9 @@ public class FormRegister extends javax.swing.JFrame implements Runnable {
                     if (response.equals("REGISTER_SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Registrasi Berhasil! Silakan Login.");
                         new FormLogin().setVisible(true);
-                        t = null; // Matikan thread
+                        t = null; 
                         this.dispose();
-                        break; // Keluar dari perputaran loop
+                        break; 
                     } else {
                         JOptionPane.showMessageDialog(this, "Registrasi Gagal: " + response);
                     }
