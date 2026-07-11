@@ -29,7 +29,6 @@ public class TableServices {
             @WebParam(name = "status") String status) {
 
         try {
-            // Memanggil class model Menu yang sudah pernah kita buat
             com.foodreservation.model.Table newTable = new com.foodreservation.model.Table(nomorMeja, kapasitas, status);
             newTable.insertData();
             return "ADD_TABLE_SUCCESS";
@@ -43,13 +42,10 @@ public class TableServices {
         try {
             com.foodreservation.model.Table tableModel = new com.foodreservation.model.Table();
             java.util.ArrayList<Object> listTable = tableModel.viewListData();
-
-            // Kita ubah list dari database menjadi satu baris String panjang
-            // Agar mudah dikirim balik lewat TCP Socket ke Client
+            
             String hasil = "";
             for (Object obj : listTable) {
                 com.foodreservation.model.Table t = (com.foodreservation.model.Table) obj;
-                // Format pemisah: id,nama,harga,kategori;
                 hasil += t.getIdMeja() + "," + t.getNomorMeja() + "," + t.getKapasitas() + "," + t.getStatus() + ";";
             }
 
@@ -71,7 +67,7 @@ public class TableServices {
 
         try {
             com.foodreservation.model.Table updateObj = new com.foodreservation.model.Table(idMeja, nomorMeja, kapasitas, status);
-            updateObj.setIdMeja(idMeja); // Pastikan kamu punya method setIdMenu() di class Menu.java
+            updateObj.setIdMeja(idMeja); 
             updateObj.updateData();
             return "UPDATE_TABLE_SUCCESS";
         } catch (Exception e) {
