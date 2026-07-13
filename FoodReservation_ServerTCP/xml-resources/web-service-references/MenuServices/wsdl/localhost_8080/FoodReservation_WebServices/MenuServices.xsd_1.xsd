@@ -56,7 +56,6 @@
 <xs:element name="namaMenu" type="xs:string" minOccurs="0"/>
 <xs:element name="harga" type="xs:int"/>
 <xs:element name="kategori" type="xs:string" minOccurs="0"/>
-<xs:element name="stok" type="xs:int"/>
 </xs:sequence>
 </xs:complexType>
 
@@ -72,7 +71,6 @@
 <xs:element name="namaMenu" type="xs:string" minOccurs="0"/>
 <xs:element name="harga" type="xs:int"/>
 <xs:element name="kategori" type="xs:string" minOccurs="0"/>
-<xs:element name="stok" type="xs:int"/>
 </xs:sequence>
 </xs:complexType>
 
@@ -94,6 +92,16 @@
 </xs:sequence>
 </xs:complexType>
 
+<xs:complexType name="getDaftarMenu">
+<xs:sequence/>
+</xs:complexType>
+
+<xs:complexType name="getDaftarMenuResponse">
+<xs:sequence>
+<xs:element name="return" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
 <xs:complexType name="hello">
 <xs:sequence>
 <xs:element name="name" type="xs:string" minOccurs="0"/>
@@ -101,16 +109,6 @@
 </xs:complexType>
 
 <xs:complexType name="helloResponse">
-<xs:sequence>
-<xs:element name="return" type="xs:string" minOccurs="0"/>
-</xs:sequence>
-</xs:complexType>
-
-<xs:complexType name="getDaftarMenu">
-<xs:sequence/>
-</xs:complexType>
-
-<xs:complexType name="getDaftarMenuResponse">
 <xs:sequence>
 <xs:element name="return" type="xs:string" minOccurs="0"/>
 </xs:sequence>

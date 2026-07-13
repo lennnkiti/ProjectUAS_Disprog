@@ -4,35 +4,11 @@
 <xsd:import namespace="http://services.foodreservation.com/" schemaLocation="http://localhost:8080/FoodReservation_WebServices/MenuServices?xsd=1"/>
 </xsd:schema>
 </types>
-<message name="hello">
-<part name="parameters" element="tns:hello"/>
-</message>
-<message name="helloResponse">
-<part name="parameters" element="tns:helloResponse"/>
-</message>
-<message name="addMenu">
-<part name="parameters" element="tns:addMenu"/>
-</message>
-<message name="addMenuResponse">
-<part name="parameters" element="tns:addMenuResponse"/>
-</message>
 <message name="getDaftarMenu">
 <part name="parameters" element="tns:getDaftarMenu"/>
 </message>
 <message name="getDaftarMenuResponse">
 <part name="parameters" element="tns:getDaftarMenuResponse"/>
-</message>
-<message name="updateMenu">
-<part name="parameters" element="tns:updateMenu"/>
-</message>
-<message name="updateMenuResponse">
-<part name="parameters" element="tns:updateMenuResponse"/>
-</message>
-<message name="viewMenu">
-<part name="parameters" element="tns:viewMenu"/>
-</message>
-<message name="viewMenuResponse">
-<part name="parameters" element="tns:viewMenuResponse"/>
 </message>
 <message name="searchMenu">
 <part name="parameters" element="tns:searchMenu"/>
@@ -46,26 +22,34 @@
 <message name="deleteMenuResponse">
 <part name="parameters" element="tns:deleteMenuResponse"/>
 </message>
+<message name="addMenu">
+<part name="parameters" element="tns:addMenu"/>
+</message>
+<message name="addMenuResponse">
+<part name="parameters" element="tns:addMenuResponse"/>
+</message>
+<message name="viewMenu">
+<part name="parameters" element="tns:viewMenu"/>
+</message>
+<message name="viewMenuResponse">
+<part name="parameters" element="tns:viewMenuResponse"/>
+</message>
+<message name="updateMenu">
+<part name="parameters" element="tns:updateMenu"/>
+</message>
+<message name="updateMenuResponse">
+<part name="parameters" element="tns:updateMenuResponse"/>
+</message>
+<message name="hello">
+<part name="parameters" element="tns:hello"/>
+</message>
+<message name="helloResponse">
+<part name="parameters" element="tns:helloResponse"/>
+</message>
 <portType name="MenuServices">
-<operation name="hello">
-<input wsam:Action="http://services.foodreservation.com/MenuServices/helloRequest" message="tns:hello"/>
-<output wsam:Action="http://services.foodreservation.com/MenuServices/helloResponse" message="tns:helloResponse"/>
-</operation>
-<operation name="addMenu">
-<input wsam:Action="http://services.foodreservation.com/MenuServices/addMenuRequest" message="tns:addMenu"/>
-<output wsam:Action="http://services.foodreservation.com/MenuServices/addMenuResponse" message="tns:addMenuResponse"/>
-</operation>
 <operation name="getDaftarMenu">
 <input wsam:Action="http://services.foodreservation.com/MenuServices/getDaftarMenuRequest" message="tns:getDaftarMenu"/>
 <output wsam:Action="http://services.foodreservation.com/MenuServices/getDaftarMenuResponse" message="tns:getDaftarMenuResponse"/>
-</operation>
-<operation name="updateMenu">
-<input wsam:Action="http://services.foodreservation.com/MenuServices/updateMenuRequest" message="tns:updateMenu"/>
-<output wsam:Action="http://services.foodreservation.com/MenuServices/updateMenuResponse" message="tns:updateMenuResponse"/>
-</operation>
-<operation name="viewMenu">
-<input wsam:Action="http://services.foodreservation.com/MenuServices/viewMenuRequest" message="tns:viewMenu"/>
-<output wsam:Action="http://services.foodreservation.com/MenuServices/viewMenuResponse" message="tns:viewMenuResponse"/>
 </operation>
 <operation name="searchMenu">
 <input wsam:Action="http://services.foodreservation.com/MenuServices/searchMenuRequest" message="tns:searchMenu"/>
@@ -75,46 +59,26 @@
 <input wsam:Action="http://services.foodreservation.com/MenuServices/deleteMenuRequest" message="tns:deleteMenu"/>
 <output wsam:Action="http://services.foodreservation.com/MenuServices/deleteMenuResponse" message="tns:deleteMenuResponse"/>
 </operation>
+<operation name="addMenu">
+<input wsam:Action="http://services.foodreservation.com/MenuServices/addMenuRequest" message="tns:addMenu"/>
+<output wsam:Action="http://services.foodreservation.com/MenuServices/addMenuResponse" message="tns:addMenuResponse"/>
+</operation>
+<operation name="viewMenu">
+<input wsam:Action="http://services.foodreservation.com/MenuServices/viewMenuRequest" message="tns:viewMenu"/>
+<output wsam:Action="http://services.foodreservation.com/MenuServices/viewMenuResponse" message="tns:viewMenuResponse"/>
+</operation>
+<operation name="updateMenu">
+<input wsam:Action="http://services.foodreservation.com/MenuServices/updateMenuRequest" message="tns:updateMenu"/>
+<output wsam:Action="http://services.foodreservation.com/MenuServices/updateMenuResponse" message="tns:updateMenuResponse"/>
+</operation>
+<operation name="hello">
+<input wsam:Action="http://services.foodreservation.com/MenuServices/helloRequest" message="tns:hello"/>
+<output wsam:Action="http://services.foodreservation.com/MenuServices/helloResponse" message="tns:helloResponse"/>
+</operation>
 </portType>
 <binding name="MenuServicesPortBinding" type="tns:MenuServices">
 <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
-<operation name="hello">
-<soap:operation soapAction=""/>
-<input>
-<soap:body use="literal"/>
-</input>
-<output>
-<soap:body use="literal"/>
-</output>
-</operation>
-<operation name="addMenu">
-<soap:operation soapAction=""/>
-<input>
-<soap:body use="literal"/>
-</input>
-<output>
-<soap:body use="literal"/>
-</output>
-</operation>
 <operation name="getDaftarMenu">
-<soap:operation soapAction=""/>
-<input>
-<soap:body use="literal"/>
-</input>
-<output>
-<soap:body use="literal"/>
-</output>
-</operation>
-<operation name="updateMenu">
-<soap:operation soapAction=""/>
-<input>
-<soap:body use="literal"/>
-</input>
-<output>
-<soap:body use="literal"/>
-</output>
-</operation>
-<operation name="viewMenu">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>
@@ -133,6 +97,42 @@
 </output>
 </operation>
 <operation name="deleteMenu">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="addMenu">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="viewMenu">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="updateMenu">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="hello">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>

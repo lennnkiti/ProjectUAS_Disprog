@@ -118,15 +118,14 @@
         <Component class="javax.swing.JTable" name="tReservasi">
           <Properties>
             <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
-              <Table columnCount="8" rowCount="4">
+              <Table columnCount="7" rowCount="4">
                 <Column editable="true" title="ID" type="java.lang.Object"/>
                 <Column editable="true" title="Username" type="java.lang.Object"/>
                 <Column editable="true" title="Nama Pemesan" type="java.lang.Object"/>
                 <Column editable="true" title="Nomor Meja" type="java.lang.Object"/>
                 <Column editable="true" title="Waktu" type="java.lang.Object"/>
                 <Column editable="true" title="Jumlah Pesanan" type="java.lang.Object"/>
-                <Column editable="true" title="Status Menu" type="java.lang.Object"/>
-                <Column editable="true" title="Status Pembayaran" type="java.lang.Object"/>
+                <Column editable="true" title="Status Reservasi" type="java.lang.Object"/>
               </Table>
             </Property>
             <Property name="columnModel" type="javax.swing.table.TableColumnModel" editor="org.netbeans.modules.form.editors2.TableColumnModelEditor">

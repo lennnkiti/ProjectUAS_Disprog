@@ -247,7 +247,7 @@ public class Reservation extends MyModel {
     public String getAllReservations() {
         String result = "";
         try {
-            String query = "SELECT r.idReservasi, u.username, r.namaPemesan, t.nomorMeja, r.waktuReservasi, r.jumlahTamu, r.statusReservasi, r.statusPembayaran "
+            String query = "SELECT r.idReservasi, u.username, r.namaPemesan, t.nomorMeja, r.waktuReservasi, r.jumlahTamu, r.statusReservasi "
                     + "FROM reservations r "
                     + "INNER JOIN users u ON r.idUser = u.idUser "
                     + "INNER JOIN tables t ON r.idTables = t.idTables "

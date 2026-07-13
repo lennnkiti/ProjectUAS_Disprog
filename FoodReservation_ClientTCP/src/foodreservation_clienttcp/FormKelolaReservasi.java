@@ -78,13 +78,13 @@ public class FormKelolaReservasi extends javax.swing.JFrame implements Runnable 
 
         tReservasi.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null}
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null}
             },
             new String [] {
-                "ID", "Username", "Nama Pemesan", "Nomor Meja", "Waktu", "Jumlah Pesanan", "Status Menu", "Status Pembayaran"
+                "ID", "Username", "Nama Pemesan", "Nomor Meja", "Waktu", "Jumlah Pesanan", "Status Reservasi"
             }
         ));
         jScrollPane1.setViewportView(tReservasi);
@@ -186,7 +186,7 @@ public class FormKelolaReservasi extends javax.swing.JFrame implements Runnable 
         }
 
         String idReservasi = tReservasi.getValueAt(baris, 0).toString();
-        String status = tReservasi.getValueAt(baris, 7).toString();
+        String status = tReservasi.getValueAt(baris, 6).toString();
         
         if (!status.equalsIgnoreCase("Menunggu")) {
             JOptionPane.showMessageDialog(this, "Hanya reservasi berstatus 'Menunggu' yang bisa dibatalkan Admin!");

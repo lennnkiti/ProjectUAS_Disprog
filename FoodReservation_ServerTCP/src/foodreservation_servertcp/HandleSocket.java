@@ -108,7 +108,7 @@ public class HandleSocket extends Thread {
                     try {
                         com.foodreservation.services.MenuServices_Service service = new com.foodreservation.services.MenuServices_Service();
                         com.foodreservation.services.MenuServices port = service.getMenuServicesPort();
-                        String res = port.addMenu(data[1], Integer.parseInt(data[2]), data[3], Integer.parseInt(data[4]));
+                        String res = port.addMenu(data[1], Integer.parseInt(data[2]), data[3]);
                         sendChat(res);
                         if (res.equals("ADD_MENU_SUCCESS")) {
                             broadcastRefresh("REFRESH_MENU");
@@ -128,7 +128,7 @@ public class HandleSocket extends Thread {
                     try {
                         com.foodreservation.services.MenuServices_Service service = new com.foodreservation.services.MenuServices_Service();
                         com.foodreservation.services.MenuServices port = service.getMenuServicesPort();
-                        String res = port.updateMenu(Integer.parseInt(data[1]), data[2], Integer.parseInt(data[3]), data[4], Integer.parseInt(data[5]));
+                        String res = port.updateMenu(Integer.parseInt(data[1]), data[2], Integer.parseInt(data[3]), data[4]);
                         sendChat(res);
                         if (res.equals("UPDATE_MENU_SUCCESS")) {
                             broadcastRefresh("REFRESH_MENU");

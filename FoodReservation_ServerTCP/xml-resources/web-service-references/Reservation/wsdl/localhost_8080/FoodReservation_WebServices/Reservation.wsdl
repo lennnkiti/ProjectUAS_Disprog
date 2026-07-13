@@ -4,23 +4,17 @@
 <xsd:import namespace="http://services.foodreservation.com/" schemaLocation="http://localhost:8080/FoodReservation_WebServices/Reservation?xsd=1"/>
 </xsd:schema>
 </types>
+<message name="addReservation">
+<part name="parameters" element="tns:addReservation"/>
+</message>
+<message name="addReservationResponse">
+<part name="parameters" element="tns:addReservationResponse"/>
+</message>
 <message name="hello">
 <part name="parameters" element="tns:hello"/>
 </message>
 <message name="helloResponse">
 <part name="parameters" element="tns:helloResponse"/>
-</message>
-<message name="getLaporanPeriode">
-<part name="parameters" element="tns:getLaporanPeriode"/>
-</message>
-<message name="getLaporanPeriodeResponse">
-<part name="parameters" element="tns:getLaporanPeriodeResponse"/>
-</message>
-<message name="getAllReservations">
-<part name="parameters" element="tns:getAllReservations"/>
-</message>
-<message name="getAllReservationsResponse">
-<part name="parameters" element="tns:getAllReservationsResponse"/>
 </message>
 <message name="cancelReservation">
 <part name="parameters" element="tns:cancelReservation"/>
@@ -28,11 +22,11 @@
 <message name="cancelReservationResponse">
 <part name="parameters" element="tns:cancelReservationResponse"/>
 </message>
-<message name="getHistoryReservasi">
-<part name="parameters" element="tns:getHistoryReservasi"/>
+<message name="getLaporanPeriode">
+<part name="parameters" element="tns:getLaporanPeriode"/>
 </message>
-<message name="getHistoryReservasiResponse">
-<part name="parameters" element="tns:getHistoryReservasiResponse"/>
+<message name="getLaporanPeriodeResponse">
+<part name="parameters" element="tns:getLaporanPeriodeResponse"/>
 </message>
 <message name="cekReservasiAktif">
 <part name="parameters" element="tns:cekReservasiAktif"/>
@@ -40,63 +34,60 @@
 <message name="cekReservasiAktifResponse">
 <part name="parameters" element="tns:cekReservasiAktifResponse"/>
 </message>
-<message name="addReservation">
-<part name="parameters" element="tns:addReservation"/>
+<message name="getAllReservations">
+<part name="parameters" element="tns:getAllReservations"/>
 </message>
-<message name="addReservationResponse">
-<part name="parameters" element="tns:addReservationResponse"/>
+<message name="getAllReservationsResponse">
+<part name="parameters" element="tns:getAllReservationsResponse"/>
+</message>
+<message name="getHistoryReservasi">
+<part name="parameters" element="tns:getHistoryReservasi"/>
+</message>
+<message name="getHistoryReservasiResponse">
+<part name="parameters" element="tns:getHistoryReservasiResponse"/>
 </message>
 <portType name="Reservation">
+<operation name="addReservation">
+<input wsam:Action="http://services.foodreservation.com/Reservation/addReservationRequest" message="tns:addReservation"/>
+<output wsam:Action="http://services.foodreservation.com/Reservation/addReservationResponse" message="tns:addReservationResponse"/>
+</operation>
 <operation name="hello">
 <input wsam:Action="http://services.foodreservation.com/Reservation/helloRequest" message="tns:hello"/>
 <output wsam:Action="http://services.foodreservation.com/Reservation/helloResponse" message="tns:helloResponse"/>
-</operation>
-<operation name="getLaporanPeriode">
-<input wsam:Action="http://services.foodreservation.com/Reservation/getLaporanPeriodeRequest" message="tns:getLaporanPeriode"/>
-<output wsam:Action="http://services.foodreservation.com/Reservation/getLaporanPeriodeResponse" message="tns:getLaporanPeriodeResponse"/>
-</operation>
-<operation name="getAllReservations">
-<input wsam:Action="http://services.foodreservation.com/Reservation/getAllReservationsRequest" message="tns:getAllReservations"/>
-<output wsam:Action="http://services.foodreservation.com/Reservation/getAllReservationsResponse" message="tns:getAllReservationsResponse"/>
 </operation>
 <operation name="cancelReservation">
 <input wsam:Action="http://services.foodreservation.com/Reservation/cancelReservationRequest" message="tns:cancelReservation"/>
 <output wsam:Action="http://services.foodreservation.com/Reservation/cancelReservationResponse" message="tns:cancelReservationResponse"/>
 </operation>
-<operation name="getHistoryReservasi">
-<input wsam:Action="http://services.foodreservation.com/Reservation/getHistoryReservasiRequest" message="tns:getHistoryReservasi"/>
-<output wsam:Action="http://services.foodreservation.com/Reservation/getHistoryReservasiResponse" message="tns:getHistoryReservasiResponse"/>
+<operation name="getLaporanPeriode">
+<input wsam:Action="http://services.foodreservation.com/Reservation/getLaporanPeriodeRequest" message="tns:getLaporanPeriode"/>
+<output wsam:Action="http://services.foodreservation.com/Reservation/getLaporanPeriodeResponse" message="tns:getLaporanPeriodeResponse"/>
 </operation>
 <operation name="cekReservasiAktif">
 <input wsam:Action="http://services.foodreservation.com/Reservation/cekReservasiAktifRequest" message="tns:cekReservasiAktif"/>
 <output wsam:Action="http://services.foodreservation.com/Reservation/cekReservasiAktifResponse" message="tns:cekReservasiAktifResponse"/>
 </operation>
-<operation name="addReservation">
-<input wsam:Action="http://services.foodreservation.com/Reservation/addReservationRequest" message="tns:addReservation"/>
-<output wsam:Action="http://services.foodreservation.com/Reservation/addReservationResponse" message="tns:addReservationResponse"/>
+<operation name="getAllReservations">
+<input wsam:Action="http://services.foodreservation.com/Reservation/getAllReservationsRequest" message="tns:getAllReservations"/>
+<output wsam:Action="http://services.foodreservation.com/Reservation/getAllReservationsResponse" message="tns:getAllReservationsResponse"/>
+</operation>
+<operation name="getHistoryReservasi">
+<input wsam:Action="http://services.foodreservation.com/Reservation/getHistoryReservasiRequest" message="tns:getHistoryReservasi"/>
+<output wsam:Action="http://services.foodreservation.com/Reservation/getHistoryReservasiResponse" message="tns:getHistoryReservasiResponse"/>
 </operation>
 </portType>
 <binding name="ReservationPortBinding" type="tns:Reservation">
 <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="document"/>
+<operation name="addReservation">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
 <operation name="hello">
-<soap:operation soapAction=""/>
-<input>
-<soap:body use="literal"/>
-</input>
-<output>
-<soap:body use="literal"/>
-</output>
-</operation>
-<operation name="getLaporanPeriode">
-<soap:operation soapAction=""/>
-<input>
-<soap:body use="literal"/>
-</input>
-<output>
-<soap:body use="literal"/>
-</output>
-</operation>
-<operation name="getAllReservations">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>
@@ -114,7 +105,7 @@
 <soap:body use="literal"/>
 </output>
 </operation>
-<operation name="getHistoryReservasi">
+<operation name="getLaporanPeriode">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>
@@ -132,7 +123,16 @@
 <soap:body use="literal"/>
 </output>
 </operation>
-<operation name="addReservation">
+<operation name="getAllReservations">
+<soap:operation soapAction=""/>
+<input>
+<soap:body use="literal"/>
+</input>
+<output>
+<soap:body use="literal"/>
+</output>
+</operation>
+<operation name="getHistoryReservasi">
 <soap:operation soapAction=""/>
 <input>
 <soap:body use="literal"/>
