@@ -37,7 +37,7 @@ public class FormCustomerMain extends javax.swing.JFrame implements Runnable {
 
             if (t == null) {
                 t = new Thread(this, "Customer Main Thread");
-                t.start(); 
+                t.start();
             }
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Gagal koneksi ke Server TCP: " + e.getMessage());
@@ -54,88 +54,140 @@ public class FormCustomerMain extends javax.swing.JFrame implements Runnable {
     private void initComponents() {
 
         jTextField1 = new javax.swing.JTextField();
+        btnLogout = new javax.swing.JButton();
         lblNama = new javax.swing.JLabel();
         btnProfil = new javax.swing.JButton();
         jLabel3 = new javax.swing.JLabel();
         btnLihatMenu = new javax.swing.JButton();
         btnPesanMeja = new javax.swing.JButton();
         btnHistory = new javax.swing.JButton();
+        btnLogOut = new javax.swing.JButton();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        jLabel5 = new javax.swing.JLabel();
+        jLabel6 = new javax.swing.JLabel();
 
         jTextField1.setText("jTextField1");
+
+        btnLogout.setText("Logout");
+        btnLogout.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnLogoutActionPerformed(evt);
+            }
+        });
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         lblNama.setText("Nama");
 
-        btnProfil.setText("Profil");
+        btnProfil.setText("Lihat Profil");
         btnProfil.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnProfilActionPerformed(evt);
             }
         });
 
-        jLabel3.setText("Selamat datang, ");
+        jLabel3.setText("Selamat datang di Restoran PriaSurabaya, ");
 
-        btnLihatMenu.setText("Lihat Menu");
+        btnLihatMenu.setText("Lihat Menu Restoran");
         btnLihatMenu.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnLihatMenuActionPerformed(evt);
             }
         });
 
-        btnPesanMeja.setText("Pesan Meja");
+        btnPesanMeja.setText("Reservasi Meja");
         btnPesanMeja.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnPesanMejaActionPerformed(evt);
             }
         });
 
-        btnHistory.setText("History");
+        btnHistory.setText("History Reservasi");
         btnHistory.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnHistoryActionPerformed(evt);
             }
         });
 
+        btnLogOut.setText("Logout");
+        btnLogOut.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnLogOutActionPerformed(evt);
+            }
+        });
+
+        jLabel1.setText("Ingin mengganti isi profil? Tekan Lihat Profil");
+
+        jLabel2.setText("Ingin melihat menu? Tekan Lihat Menu Restoran");
+
+        jLabel4.setText("Ingin Reservasi Meja? Tekan Reservasi Meja");
+
+        jLabel5.setText("Ingin melihat history / membatalkan reservasi? Tekan History Reservasi.");
+
+        jLabel6.setText("Apabila pesan makanan di restoran, wajib melakukan reservasi dahulu.");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(266, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addComponent(btnProfil)
-                        .addGap(27, 27, 27))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(jLabel2)
+                                .addComponent(jLabel5)
+                                .addComponent(jLabel1)
+                                .addComponent(jLabel6))
+                            .addGroup(layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(btnLihatMenu, javax.swing.GroupLayout.PREFERRED_SIZE, 203, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jLabel4))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnPesanMeja, javax.swing.GroupLayout.PREFERRED_SIZE, 203, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(btnLogOut, javax.swing.GroupLayout.PREFERRED_SIZE, 107, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(0, 0, Short.MAX_VALUE))))
+                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(jLabel3)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(lblNama)
-                        .addGap(220, 220, 220))))
-            .addGroup(layout.createSequentialGroup()
-                .addGap(86, 86, 86)
-                .addComponent(btnLihatMenu)
-                .addGap(78, 78, 78)
-                .addComponent(btnPesanMeja)
-                .addGap(86, 86, 86)
-                .addComponent(btnHistory)
-                .addGap(0, 0, Short.MAX_VALUE))
+                        .addComponent(lblNama)))
+                .addGap(41, 41, 41)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(btnHistory, javax.swing.GroupLayout.PREFERRED_SIZE, 154, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnProfil, javax.swing.GroupLayout.PREFERRED_SIZE, 106, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(184, 184, 184))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(18, 18, 18)
+                .addGap(15, 15, 15)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblNama)
-                    .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 16, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 16, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnProfil))
+                .addGap(18, 18, 18)
+                .addComponent(jLabel6)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jLabel1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnProfil)
-                .addGap(88, 88, 88)
+                .addComponent(jLabel5)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel2)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel4)
+                .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnLihatMenu)
-                    .addComponent(btnPesanMeja)
-                    .addComponent(btnHistory))
-                .addContainerGap(488, Short.MAX_VALUE))
+                    .addComponent(btnLihatMenu, javax.swing.GroupLayout.PREFERRED_SIZE, 67, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnPesanMeja, javax.swing.GroupLayout.PREFERRED_SIZE, 72, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnHistory, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(26, 26, 26)
+                .addComponent(btnLogOut, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(333, Short.MAX_VALUE))
         );
 
         pack();
@@ -153,7 +205,7 @@ public class FormCustomerMain extends javax.swing.JFrame implements Runnable {
         // TODO add your handling code here:
         FormLihatMenu formLihatMenu = new FormLihatMenu(this.usernameAktif);
         formLihatMenu.setVisible(true);
-        t = null; 
+        t = null;
         this.dispose();
     }//GEN-LAST:event_btnLihatMenuActionPerformed
 
@@ -174,12 +226,26 @@ public class FormCustomerMain extends javax.swing.JFrame implements Runnable {
         this.dispose();
     }//GEN-LAST:event_btnHistoryActionPerformed
 
+    private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnLogoutActionPerformed
+
+    private void btnLogOutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogOutActionPerformed
+        // TODO add your handling code here:
+        int konfirmasi = javax.swing.JOptionPane.showConfirmDialog(this, "Yakin ingin Logout?", "Logout", javax.swing.JOptionPane.YES_NO_OPTION);
+        if (konfirmasi == javax.swing.JOptionPane.YES_OPTION) {
+            new FormLogin().setVisible(true);
+            t = null;
+            this.dispose();
+        }
+    }//GEN-LAST:event_btnLogOutActionPerformed
+
     @Override
     public void run() {
         while (true) {
             try {
                 String response = in.readLine();
-                
+
                 if (response != null) {
                     if (response.startsWith("ADA;")) {
                         String[] parts = response.split(";");
@@ -191,11 +257,11 @@ public class FormCustomerMain extends javax.swing.JFrame implements Runnable {
                         t = null;
                         this.dispose();
                         break;
-                    } else if (response.equals("KOSONG")) { 
+                    } else if (response.equals("KOSONG")) {
                         new FormCustomerReservasi(usernameAktif).setVisible(true);
                         t = null;
                         this.dispose();
-                        break; 
+                        break;
                     }
                 }
             } catch (Exception e) {
@@ -251,9 +317,16 @@ public class FormCustomerMain extends javax.swing.JFrame implements Runnable {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnHistory;
     private javax.swing.JButton btnLihatMenu;
+    private javax.swing.JButton btnLogOut;
+    private javax.swing.JButton btnLogout;
     private javax.swing.JButton btnPesanMeja;
     private javax.swing.JButton btnProfil;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
     private javax.swing.JTextField jTextField1;
     private javax.swing.JLabel lblNama;
     // End of variables declaration//GEN-END:variables
