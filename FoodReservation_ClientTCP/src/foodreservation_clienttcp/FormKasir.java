@@ -231,8 +231,12 @@ public class FormKasir extends javax.swing.JFrame implements Runnable {
                 JOptionPane.showMessageDialog(this, "Uang pembayaran masih kurang!");
                 return;
             }
+            
             String idOrders = tKasir.getValueAt(baris, 0).toString();
-            out.writeBytes("BAYAR_PESANAN;" + idOrders + "\n");
+            String uangBayar = txtBayar.getText(); 
+            String uangKembali = txtKembalian.getText();
+            
+            out.writeBytes("BAYAR_PESANAN;" + idOrders + ";" + uangBayar + ";" + uangKembali + "\n");
             
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Input pembayaran tidak valid / belum diisi.");

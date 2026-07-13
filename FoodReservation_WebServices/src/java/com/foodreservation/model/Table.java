@@ -118,9 +118,9 @@ public class Table extends MyModel {
                          + "    WHEN EXISTS ("
                          + "        SELECT 1 FROM reservations r "
                          + "        WHERE r.idTables = tables.idTables "
-                         + "        AND r.statusReservasi IN ('Menunggu', 'diterima') "
+                         + "        AND r.statusReservasi IN ('Menunggu', 'Diterima') "
                          + "        AND r.waktuReservasi BETWEEN NOW() AND DATE_ADD(NOW(), INTERVAL 1 HOUR)"
-                         + "    ) THEN 'Dipesan' "
+                         + "    ) THEN 'Digunakan' "
                          + "    ELSE status "
                          + "END AS status_aktif "
                          + "FROM tables";

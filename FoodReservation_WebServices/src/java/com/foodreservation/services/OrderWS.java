@@ -34,9 +34,13 @@ public class OrderWS {
     }
 
     @WebMethod(operationName = "prosesPembayaran")
-    public String prosesPembayaran(@WebParam(name = "idOrders") String idOrders) {
+    public String prosesPembayaran(
+            @WebParam(name = "idOrders") String idOrders,
+            @WebParam(name = "uangBayar") String uangBayar,
+            @WebParam(name = "kembalian") String kembalian) {
+        
         com.foodreservation.model.Order orderModel = new com.foodreservation.model.Order();
-        return orderModel.prosesPembayaran(idOrders);
+        return orderModel.prosesPembayaran(idOrders, uangBayar, kembalian);
     }
 
     @WebMethod(operationName = "getOrdersKasir")

@@ -283,7 +283,7 @@ public class HandleSocket extends Thread {
                     try {
                         com.foodreservation.services.OrderWS_Service service = new com.foodreservation.services.OrderWS_Service();
                         com.foodreservation.services.OrderWS port = service.getOrderWSPort();
-                        String result = port.prosesPembayaran(data[1]);
+                        String result = port.prosesPembayaran(data[1], data[2], data[3]);
                         sendChat(result);
 
                         if (result.equals("SUCCESS")) {

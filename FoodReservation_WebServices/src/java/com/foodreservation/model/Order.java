@@ -5,6 +5,7 @@
 package com.foodreservation.model;
 
 import java.sql.PreparedStatement;
+import java.sql.Statement;
 import java.util.ArrayList;
 
 /**
@@ -53,7 +54,7 @@ public class Order extends MyModel {
     public String insertOrder(String idReservasi, String totalHarga, String detailItems) {
         try {
             String q1 = "INSERT INTO orders (idReservasi, totalHarga, statusPesanan, statusPembayaran) VALUES (?, ?, 'Pending','Belum Bayar')";
-            java.sql.PreparedStatement ps1 = conn.prepareStatement(q1, java.sql.Statement.RETURN_GENERATED_KEYS);
+            PreparedStatement ps1 = conn.prepareStatement(q1, Statement.RETURN_GENERATED_KEYS);
             ps1.setInt(1, Integer.parseInt(idReservasi));
             ps1.setInt(2, Integer.parseInt(totalHarga));
             ps1.executeUpdate();
@@ -172,9 +173,9 @@ public class Order extends MyModel {
         }
     }
 
-    public String prosesPembayaran(String idOrders) {
+    public String prosesPembayaran(String idOrders, String uangBayar, String kembalian) {
         try {
-            String qGetMeja = "SELECT r.idTables FROM orders o "
+            String qGetMeja = "SELECT r.idTables, r.idReservasi FROM orders o "
                     + "INNER JOIN reservations r ON o.idReservasi = r.idReservasi "
                     + "WHERE o.idOrders = ?";
             java.sql.PreparedStatement psGet = conn.prepareStatement(qGetMeja);
@@ -183,16 +184,25 @@ public class Order extends MyModel {
 
             if (rs.next()) {
                 int idTables = rs.getInt("idTables");
+                int idReservasi = rs.getInt("idReservasi");
                 
                 String qUpdateMeja = "UPDATE tables SET status = 'Tersedia' WHERE idTables = ?";
                 java.sql.PreparedStatement psMeja = conn.prepareStatement(qUpdateMeja);
                 psMeja.setInt(1, idTables);
                 psMeja.executeUpdate();
 
-                String qUpdateOrder = "UPDATE orders SET statusPembayaran = 'Lunas' WHERE idOrders = ?";
+                String qUpdateOrder = "UPDATE orders SET statusPembayaran = 'Lunas', uangBayar = ?, kembalian = ? WHERE idOrders = ?";
                 java.sql.PreparedStatement psOrder = conn.prepareStatement(qUpdateOrder);
-                psOrder.setInt(1, Integer.parseInt(idOrders));
+                psOrder.setInt(1, Integer.parseInt(uangBayar));
+                psOrder.setInt(2, Integer.parseInt(kembalian));
+                psOrder.setInt(3, Integer.parseInt(idOrders));
                 psOrder.executeUpdate();
+                
+                String qUpdateReservasi = "UPDATE reservations SET statusReservasi = 'Selesai' WHERE idReservasi = ?";
+                java.sql.PreparedStatement psRes = conn.prepareStatement(qUpdateReservasi);
+                psRes.setInt(1, idReservasi);
+                psRes.executeUpdate();
+
                 return "SUCCESS";
             }
             return "ERROR_MEJA_NOT_FOUND";
