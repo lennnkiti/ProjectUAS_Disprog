@@ -125,21 +125,34 @@ public class Reservation extends MyModel {
             String waktuRes = tanggal + " " + jam + ":00";
             int jmlTamu = Integer.parseInt(jumlahOrang);
 
-            String qCariMeja = "SELECT nomorMeja FROM tables WHERE status = 'Tersedia' AND kapasitas >= ? ORDER BY kapasitas ASC LIMIT 1";
+            String qCariMeja = "SELECT nomorMeja FROM tables "
+                             + "WHERE kapasitas >= ? "
+                             + "AND idTables NOT IN ("
+                             + "    SELECT idTables FROM reservations "
+                             + "    WHERE statusReservasi IN ('Menunggu', 'Dipesan') "
+                             + "    AND STR_TO_DATE(waktuReservasi, '%Y-%m-%d %H:%i:%s') "
+                             + "        BETWEEN DATE_SUB(STR_TO_DATE(?, '%Y-%m-%d %H:%i:%s'), INTERVAL 2 HOUR) "
+                             + "        AND DATE_ADD(STR_TO_DATE(?, '%Y-%m-%d %H:%i:%s'), INTERVAL 2 HOUR)"
+                             + ") "
+                             + "ORDER BY kapasitas ASC LIMIT 1";
             java.sql.PreparedStatement psCari = conn.prepareStatement(qCariMeja);
             psCari.setInt(1, jmlTamu);
+            psCari.setString(2, waktuRes);
+            psCari.setString(3, waktuRes);
+            
             java.sql.ResultSet rsMeja = psCari.executeQuery();
 
             if (!rsMeja.next()) {
                 return "ERROR_FULL;Maaf, tidak ada meja kosong yang memenuhi kapasitas tersebut!";
             }
+            
             int noMejaOtomatis = rsMeja.getInt("nomorMeja");
 
             String q1 = "INSERT INTO reservations (idUser, idTables, waktuReservasi, jumlahTamu, statusReservasi, namaPemesan) "
                     + "VALUES ((SELECT idUser FROM users WHERE username = ?), "
                     + "(SELECT idTables FROM tables WHERE nomorMeja = ?), ?, ?, 'Menunggu', ?)";
 
-            java.sql.PreparedStatement ps1 = conn.prepareStatement(q1, java.sql.Statement.RETURN_GENERATED_KEYS);
+            java.sql.PreparedStatement ps1 = conn.prepareStatement(q1, Statement.RETURN_GENERATED_KEYS);
             ps1.setString(1, username);
             ps1.setInt(2, noMejaOtomatis);
             ps1.setString(3, waktuRes);
@@ -152,12 +165,6 @@ public class Reservation extends MyModel {
             if (rs.next()) {
                 idReservasiBaru = rs.getInt(1);
             }
-
-            String q2 = "UPDATE tables SET status = 'Dipesan' WHERE nomorMeja = ?";
-            java.sql.PreparedStatement ps2 = conn.prepareStatement(q2);
-            ps2.setInt(1, noMejaOtomatis);
-            ps2.executeUpdate();
-
             return "SUCCESS;" + idReservasiBaru + ";" + noMejaOtomatis;
         } catch (Exception e) {
             return "ERROR_DB_BOOKING: " + e.getMessage();
@@ -209,7 +216,7 @@ public class Reservation extends MyModel {
     }
 
     public String getHistoryReservasi(String username) {
-        StringBuilder result = new StringBuilder();
+        String result = "";
         try {
             String query = "SELECT r.idReservasi, t.nomorMeja, r.waktuReservasi, r.jumlahTamu, r.statusReservasi "
                     + "FROM reservations r "
@@ -222,11 +229,11 @@ public class Reservation extends MyModel {
             java.sql.ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                result.append(rs.getInt("idReservasi")).append(",")
-                        .append(rs.getInt("nomorMeja")).append(",")
-                        .append(rs.getString("waktuReservasi")).append(",")
-                        .append(rs.getInt("jumlahTamu")).append(",")
-                        .append(rs.getString("statusReservasi")).append(";");
+                result += rs.getInt("idReservasi") + ","
+                        + rs.getInt("nomorMeja") + ","
+                        + rs.getString("waktuReservasi") + ","
+                        + rs.getInt("jumlahTamu") + ","
+                        + rs.getString("statusReservasi") + ";";
             }
 
             if (result.length() == 0) {
@@ -238,9 +245,9 @@ public class Reservation extends MyModel {
         }
     }
     public String getAllReservations() {
-        StringBuilder result = new StringBuilder();
+        String result = "";
         try {
-            String query = "SELECT r.idReservasi, u.username, r.namaPemesan, t.nomorMeja, r.waktuReservasi, r.jumlahTamu, r.statusReservasi "
+            String query = "SELECT r.idReservasi, u.username, r.namaPemesan, t.nomorMeja, r.waktuReservasi, r.jumlahTamu, r.statusReservasi, r.statusPembayaran "
                     + "FROM reservations r "
                     + "INNER JOIN users u ON r.idUser = u.idUser "
                     + "INNER JOIN tables t ON r.idTables = t.idTables "
@@ -250,13 +257,13 @@ public class Reservation extends MyModel {
             java.sql.ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                result.append(rs.getInt("idReservasi")).append(",")
-                        .append(rs.getString("username")).append(",")
-                        .append(rs.getString("namaPemesan")).append(",")
-                        .append(rs.getInt("nomorMeja")).append(",")
-                        .append(rs.getString("waktuReservasi")).append(",")
-                        .append(rs.getInt("jumlahTamu")).append(",")
-                        .append(rs.getString("statusReservasi")).append(";");
+                result += rs.getInt("idReservasi") + ","
+                        + rs.getString("username") + ","
+                        + rs.getString("namaPemesan") + ","
+                        + rs.getInt("nomorMeja") + ","
+                        + rs.getString("waktuReservasi") + ","
+                        + rs.getInt("jumlahTamu") + ","
+                        + rs.getString("statusReservasi") + ";";
             }
 
             if (result.length() == 0) {
@@ -269,13 +276,13 @@ public class Reservation extends MyModel {
     }
 
     public String getLaporanPeriode(String tglAwal, String tglAkhir) {
-        StringBuilder result = new StringBuilder();
+        String result = "";
         try {
             String query = "SELECT r.idReservasi, u.username, r.namaPemesan, t.nomorMeja, r.waktuReservasi, r.jumlahTamu, r.statusReservasi "
                     + "FROM reservations r "
                     + "INNER JOIN users u ON r.idUser = u.idUser "
                     + "INNER JOIN tables t ON r.idTables = t.idTables "
-                    + "WHERE DATE(r.waktuReservasi) BETWEEN ? AND ? "
+                    + "WHERE r.waktuReservasi BETWEEN ? AND ? "
                     + "ORDER BY r.waktuReservasi DESC";
 
             java.sql.PreparedStatement ps = conn.prepareStatement(query);
@@ -283,16 +290,15 @@ public class Reservation extends MyModel {
             ps.setString(2, tglAkhir);
             java.sql.ResultSet rs = ps.executeQuery();
 
-            while (rs.next()) {
-                result.append(rs.getInt("idReservasi")).append(",")
-                        .append(rs.getString("username")).append(",")
-                        .append(rs.getString("namaPemesan")).append(",")
-                        .append(rs.getInt("nomorMeja")).append(",")
-                        .append(rs.getString("waktuReservasi")).append(",")
-                        .append(rs.getInt("jumlahTamu")).append(",")
-                        .append(rs.getString("statusReservasi")).append(";");
+           while (rs.next()) {
+                result += rs.getInt("idReservasi") + ","
+                        + rs.getString("username") + ","
+                        + rs.getString("namaPemesan") + ","
+                        + rs.getInt("nomorMeja") + ","
+                        + rs.getString("waktuReservasi") + ","
+                        + rs.getInt("jumlahTamu") + ","
+                        + rs.getString("statusReservasi") + ";";
             }
-
             if (result.length() == 0) {
                 return "KOSONG";
             }

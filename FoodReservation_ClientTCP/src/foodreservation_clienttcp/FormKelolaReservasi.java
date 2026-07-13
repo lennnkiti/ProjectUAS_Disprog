@@ -8,6 +8,8 @@ import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.InputStreamReader;
 import java.net.Socket;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
@@ -76,13 +78,13 @@ public class FormKelolaReservasi extends javax.swing.JFrame implements Runnable 
 
         tReservasi.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null}
+                {null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null}
             },
             new String [] {
-                "ID", "Username", "Nama Pemesan", "Nomor Meja", "Waktu", "Status Menu", "Status Pembayaran"
+                "ID", "Username", "Nama Pemesan", "Nomor Meja", "Waktu", "Jumlah Pesanan", "Status Menu", "Status Pembayaran"
             }
         ));
         jScrollPane1.setViewportView(tReservasi);
@@ -184,7 +186,7 @@ public class FormKelolaReservasi extends javax.swing.JFrame implements Runnable 
         }
 
         String idReservasi = tReservasi.getValueAt(baris, 0).toString();
-        String status = tReservasi.getValueAt(baris, 6).toString();
+        String status = tReservasi.getValueAt(baris, 7).toString();
         
         if (!status.equalsIgnoreCase("Menunggu")) {
             JOptionPane.showMessageDialog(this, "Hanya reservasi berstatus 'Menunggu' yang bisa dibatalkan Admin!");
@@ -206,10 +208,10 @@ public class FormKelolaReservasi extends javax.swing.JFrame implements Runnable 
 
     private void btnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCariActionPerformed
         // TODO add your handling code here:
-     java.util.Date tglAwal = (java.util.Date) txtTglAwal.getValue(); 
-        java.util.Date tglAkhir = (java.util.Date) txtTglAkhir.getValue(); 
+        Date tglAwal = (Date) txtTglAwal.getValue(); 
+        Date tglAkhir = (Date) txtTglAkhir.getValue(); 
 
-        java.text.SimpleDateFormat formatDB = new java.text.SimpleDateFormat("yyyy-MM-dd");
+        SimpleDateFormat formatDB = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         String strTglAwal = formatDB.format(tglAwal);
         String strTglAkhir = formatDB.format(tglAkhir);
 

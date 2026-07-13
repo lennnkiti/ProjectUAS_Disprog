@@ -113,15 +113,28 @@ public class Table extends MyModel {
     public ArrayList<Object> viewListData() {
         ArrayList<Object> list = new ArrayList<>();
         try {
-            String query = "SELECT * FROM tables";
+           String query = "SELECT idTables, nomorMeja, kapasitas, "
+                         + "CASE "
+                         + "    WHEN EXISTS ("
+                         + "        SELECT 1 FROM reservations r "
+                         + "        WHERE r.idTables = tables.idTables "
+                         + "        AND r.statusReservasi IN ('Menunggu', 'diterima') "
+                         + "        AND r.waktuReservasi BETWEEN NOW() AND DATE_ADD(NOW(), INTERVAL 1 HOUR)"
+                         + "    ) THEN 'Dipesan' "
+                         + "    ELSE status "
+                         + "END AS status_aktif "
+                         + "FROM tables";
+            
             statement = conn.createStatement();
             result = statement.executeQuery(query);
+            
             while (result.next()) {
                 Table t = new Table();
                 t.idMeja = result.getInt("idTables");
                 t.nomorMeja = result.getInt("nomorMeja");
                 t.kapasitas = result.getInt("kapasitas");
-                t.status = result.getString("status");
+                t.status = result.getString("status_aktif"); 
+                
                 list.add(t);
             }
         } catch (Exception e) {

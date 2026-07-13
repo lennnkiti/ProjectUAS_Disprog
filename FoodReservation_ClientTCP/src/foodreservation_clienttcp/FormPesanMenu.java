@@ -362,7 +362,7 @@ public class FormPesanMenu extends javax.swing.JFrame implements Runnable {
         // TODO add your handling code here:
         int barisKiri = tDaftarMenu.getSelectedRow();
         if (barisKiri == -1) {
-            JOptionPane.showMessageDialog(this, "Pilih menu dari tabel daftar menu dulu bro!");
+            JOptionPane.showMessageDialog(this, "Silahkan pilih menu terlebih dahulu!");
             return;
         }
 
