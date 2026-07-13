@@ -67,13 +67,11 @@ public class FormKelolaMenu extends javax.swing.JFrame implements Runnable {
         jLabel5 = new javax.swing.JLabel();
         btnUbah = new javax.swing.JButton();
         btnHapus = new javax.swing.JButton();
-        jLabel6 = new javax.swing.JLabel();
-        txtStok = new javax.swing.JTextField();
         btnBack = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        jLabel1.setText("Admin");
+        jLabel1.setText("Kelola Menu Admin PriaSurabaya");
 
         tDaftarMenu.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -126,8 +124,6 @@ public class FormKelolaMenu extends javax.swing.JFrame implements Runnable {
             }
         });
 
-        jLabel6.setText("Stok : ");
-
         btnBack.setText("Kembali ke Dashboard");
         btnBack.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -140,50 +136,47 @@ public class FormKelolaMenu extends javax.swing.JFrame implements Runnable {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
+                .addGap(26, 26, 26)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 449, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addGap(195, 195, 195)
-                                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(layout.createSequentialGroup()
-                                .addGap(26, 26, 26)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                                .addComponent(jLabel2)
-                                                .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.TRAILING))
-                                            .addComponent(jLabel5)
-                                            .addComponent(jLabel6)
-                                            .addComponent(jLabel4))
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                            .addComponent(txtNamaMenu)
-                                            .addComponent(txtHarga, javax.swing.GroupLayout.DEFAULT_SIZE, 193, Short.MAX_VALUE)
-                                            .addComponent(cmbKategori, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                            .addComponent(txtID)
-                                            .addComponent(txtStok, javax.swing.GroupLayout.DEFAULT_SIZE, 193, Short.MAX_VALUE)))
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addGap(20, 20, 20)
-                                        .addComponent(btnHapus)
-                                        .addGap(63, 63, 63)
-                                        .addComponent(btnUbah)
-                                        .addGap(61, 61, 61)
-                                        .addComponent(btnTambah)))))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 62, Short.MAX_VALUE))
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(jLabel2)
+                                .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.TRAILING))
+                            .addComponent(jLabel5)
+                            .addComponent(jLabel4))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(txtNamaMenu)
+                            .addComponent(txtHarga, javax.swing.GroupLayout.DEFAULT_SIZE, 193, Short.MAX_VALUE)
+                            .addComponent(cmbKategori, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(txtID)))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(20, 20, 20)
+                        .addComponent(btnHapus)
+                        .addGap(63, 63, 63)
+                        .addComponent(btnUbah)
+                        .addGap(61, 61, 61)
+                        .addComponent(btnTambah)))
+                .addContainerGap(62, Short.MAX_VALUE))
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 443, Short.MAX_VALUE)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(btnBack)))
                 .addContainerGap())
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jLabel1)
+                .addGap(135, 135, 135))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(jLabel1)
-                .addGap(4, 4, 4)
+                .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txtID, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel5))
@@ -195,15 +188,11 @@ public class FormKelolaMenu extends javax.swing.JFrame implements Runnable {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel3)
                     .addComponent(txtHarga, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel6)
-                    .addComponent(txtStok, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 7, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(cmbKategori, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel4))
-                .addGap(18, 18, 18)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 32, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(btnHapus)
                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -224,15 +213,13 @@ public class FormKelolaMenu extends javax.swing.JFrame implements Runnable {
         String nama = txtNamaMenu.getText();
         String harga = txtHarga.getText();
         String kategori = cmbKategori.getSelectedItem().toString();
-        String stok = txtStok.getText();
-
         if (nama.isEmpty() || harga.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Nama dan Harga wajib diisi!");
             return;
         }
 
         try {
-            String payload = "ADD_MENU;" + nama + ";" + harga + ";" + kategori + ";" + stok;
+            String payload = "ADD_MENU;" + nama + ";" + harga + ";" + kategori;
             out.writeBytes(payload + "\n");
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Gagal terhubung ke Server: " + e.getMessage());
@@ -247,7 +234,6 @@ public class FormKelolaMenu extends javax.swing.JFrame implements Runnable {
             txtNamaMenu.setText(tDaftarMenu.getValueAt(row, 1).toString());
             txtHarga.setText(tDaftarMenu.getValueAt(row, 2).toString());
             cmbKategori.setSelectedItem(tDaftarMenu.getValueAt(row, 3).toString());
-            txtStok.setText(tDaftarMenu.getValueAt(row, 4).toString());
         }
     }//GEN-LAST:event_tDaftarMenuMouseClicked
 
@@ -262,10 +248,9 @@ public class FormKelolaMenu extends javax.swing.JFrame implements Runnable {
         String nama = txtNamaMenu.getText();
         String harga = txtHarga.getText();
         String kategori = cmbKategori.getSelectedItem().toString();
-        String stok = txtStok.getText();
         
         try {
-            String payload = "UPDATE_MENU;" + idMenu + ";" + nama + ";" + harga + ";" + kategori + ";" + stok;
+            String payload = "UPDATE_MENU;" + idMenu + ";" + nama + ";" + harga + ";" + kategori;
             out.writeBytes(payload + "\n");
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Gagal terhubung ke Server: " + e.getMessage());
@@ -275,7 +260,6 @@ public class FormKelolaMenu extends javax.swing.JFrame implements Runnable {
     private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
         // TODO add your handling code here:
         String idMenu = txtID.getText();
-        String stokText = txtStok.getText();
         
         if (idMenu.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Silakan klik data di tabel yang mau dihapus!");
@@ -288,8 +272,6 @@ public class FormKelolaMenu extends javax.swing.JFrame implements Runnable {
                 String payload = "DELETE_MENU;" + idMenu;
                 out.writeBytes(payload + "\n");
             }
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Format stok salah atau kosong!");
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Gagal terhubung ke Server: " + e.getMessage());
         }
@@ -325,18 +307,21 @@ public class FormKelolaMenu extends javax.swing.JFrame implements Runnable {
                     }
                     else if (response.equals("ADD_MENU_SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Menu Berhasil Ditambahkan!");
-                        txtNamaMenu.setText(""); txtHarga.setText(""); txtStok.setText("");
-                        out.writeBytes("VIEW_MENU\n"); // Tembak request refresh tabel
+                        txtNamaMenu.setText(""); 
+                        txtHarga.setText(""); 
+                        out.writeBytes("VIEW_MENU\n");
                     } 
                     else if (response.equals("UPDATE_MENU_SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Data Menu Berhasil Diubah!");
-                        txtID.setText(""); txtNamaMenu.setText(""); txtHarga.setText(""); txtStok.setText("");
-                        out.writeBytes("VIEW_MENU\n"); // Tembak request refresh tabel
+                        txtID.setText("");
+                        txtNamaMenu.setText(""); 
+                        txtHarga.setText("");
+                        out.writeBytes("VIEW_MENU\n"); 
                     } 
                     else if (response.equals("DELETE_MENU_SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Data Menu Berhasil Dihapus!");
-                        txtID.setText(""); txtNamaMenu.setText(""); txtHarga.setText(""); txtStok.setText("");
-                        out.writeBytes("VIEW_MENU\n"); // Tembak request refresh tabel
+                        txtID.setText(""); txtNamaMenu.setText(""); txtHarga.setText("");
+                        out.writeBytes("VIEW_MENU\n");
                     } 
                     else if (response.equals("KOSONG")) {
                         DefaultTableModel model = (DefaultTableModel) tDaftarMenu.getModel();
@@ -411,12 +396,10 @@ public class FormKelolaMenu extends javax.swing.JFrame implements Runnable {
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable tDaftarMenu;
     private javax.swing.JTextField txtHarga;
     private javax.swing.JTextField txtID;
     private javax.swing.JTextField txtNamaMenu;
-    private javax.swing.JTextField txtStok;
     // End of variables declaration//GEN-END:variables
 }

@@ -75,7 +75,7 @@ public class FormRegister extends javax.swing.JFrame implements Runnable {
 
         jLabel2.setText("Email : ");
 
-        jLabel3.setText("Restoran Kecelup Santan");
+        jLabel3.setText("Restoran PriaSurabaya");
 
         btnBackToLogin.setText("Back To LOGIN");
         btnBackToLogin.addActionListener(new java.awt.event.ActionListener() {

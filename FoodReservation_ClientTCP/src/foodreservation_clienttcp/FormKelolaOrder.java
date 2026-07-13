@@ -85,7 +85,7 @@ public class FormKelolaOrder extends javax.swing.JFrame implements Runnable {
 
         cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pending", "Preparing", "Ready", "Served" }));
 
-        btnKembali.setText("Kembali");
+        btnKembali.setText("KEMBALI KE DASHBOARD");
         btnKembali.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnKembaliActionPerformed(evt);
@@ -116,7 +116,7 @@ public class FormKelolaOrder extends javax.swing.JFrame implements Runnable {
                         .addGap(26, 26, 26)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createSequentialGroup()
-                                .addComponent(btnKembali)
+                                .addComponent(btnKembali, javax.swing.GroupLayout.PREFERRED_SIZE, 242, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(0, 0, Short.MAX_VALUE))
                             .addGroup(layout.createSequentialGroup()
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
@@ -147,9 +147,9 @@ public class FormKelolaOrder extends javax.swing.JFrame implements Runnable {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnUpdateStatusPesanan)
                     .addComponent(btnUpdatePembayaran))
-                .addGap(18, 18, 18)
+                .addGap(28, 28, 28)
                 .addComponent(btnKembali)
-                .addContainerGap(197, Short.MAX_VALUE))
+                .addContainerGap(187, Short.MAX_VALUE))
         );
 
         pack();
