@@ -155,7 +155,6 @@ public class FormDapur extends javax.swing.JFrame implements Runnable {
         String statusBaru = cbStatus.getSelectedItem().toString(); 
 
         try {
-            // Tembak perintah update status ke Server TCP
             String payload = "UPDATE_STATUS_PESANAN;" + idOrders + ";" + statusBaru;
             out.writeBytes(payload + "\n");
         } catch (Exception e) {
@@ -185,16 +184,15 @@ public class FormDapur extends javax.swing.JFrame implements Runnable {
                     }
                     // A. Tangkapan Jika Update Status Sukses
                     else if (response.equals("SUCCESS")) {
+                        out.writeBytes("GET_ANTREAN_DAPUR\n"); 
                         JOptionPane.showMessageDialog(this, "Status masakan berhasil diubah!");
-                        out.writeBytes("GET_ANTREAN_DAPUR\n"); // Tembak request refresh tabel otomatis
                     } 
                     else if (response.equals("REFRESH_ORDER")) {
                         out.writeBytes("GET_ANTREAN_DAPUR\n");
                     }
-                    // B. Tangkapan Jika Antrean Dapur Kosong
                     else if (response.equals("KOSONG")) {
                         DefaultTableModel model = (DefaultTableModel) tDapur.getModel();
-                        model.setRowCount(0); // Bersihkan tabel
+                        model.setRowCount(0); 
                     } 
                     
                     // C. Tangkapan Jika Error

@@ -184,8 +184,8 @@ public class FormStaff extends javax.swing.JFrame implements Runnable {
                         out.writeBytes("GET_ANTREAN_STAFF\n");
                     }
                     else if (response.equals("SUCCESS")) {
-                        JOptionPane.showMessageDialog(this, "Status pesanan berhasil diubah menjadi Served!");
                         out.writeBytes("GET_ANTREAN_STAFF\n");
+                        JOptionPane.showMessageDialog(this, "Status pesanan berhasil diubah menjadi Served!");
                     } 
                     else if (response.equals("KOSONG")) {
                         DefaultTableModel model = (DefaultTableModel) tStaff.getModel();

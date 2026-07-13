@@ -234,7 +234,6 @@ public class FormKelolaReservasi extends javax.swing.JFrame implements Runnable 
                         out.writeBytes("GET_ALL_RESERVASI\n"); 
                     }
                     else if (response.equals("SUCCESS")) {
-                        JOptionPane.showMessageDialog(this, "Reservasi berhasil dibatalkan oleh Admin. Meja dilepas!");
                         out.writeBytes("GET_ALL_RESERVASI\n"); 
                     } 
                     else if (response.equals("KOSONG")) {
@@ -256,7 +255,6 @@ public class FormKelolaReservasi extends javax.swing.JFrame implements Runnable 
                             }
                         }
                     }
-                    
                 }
             } catch (Exception e) {
                 System.out.println("Thread Kelola Reservasi ditutup.");
