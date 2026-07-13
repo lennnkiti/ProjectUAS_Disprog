@@ -81,7 +81,7 @@ public class FormKelolaReservasi extends javax.swing.JFrame implements Runnable 
                 {null, null, null, null, null, null, null}
             },
             new String [] {
-                "ID", "Username", "Nama Pemesan", "Nomor Meja", "Waktu", "Jumlah Tamu", "Status"
+                "ID", "Username", "Nama Pemesan", "Nomor Meja", "Waktu", "Status Menu", "Status Pembayaran"
             }
         ));
         jScrollPane1.setViewportView(tReservasi);

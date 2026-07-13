@@ -16,15 +16,6 @@ public class Menu extends MyModel {
     private String namaMenu;
     private int harga;
     private String kategori; 
-    private int stokMenu;
-    
-    public int getStokMenu() {
-        return stokMenu;
-    }
-
-    public void setStokMenu(int stokMenu) {
-        this.stokMenu = stokMenu;
-    }
 
 
     public int getIdMenu() {
@@ -63,23 +54,21 @@ public class Menu extends MyModel {
         super();
     }
 
-    public Menu(String namaMenu, int harga, String kategori, int stok) {
+    public Menu(String namaMenu, int harga, String kategori) {
         super();
         this.namaMenu = namaMenu;
         this.harga = harga;
         this.kategori = kategori;
-        this.stokMenu = stok;
     }
 
     @Override
     public void insertData() {
         try {
-            String query = "INSERT INTO menus (namaMenu, harga, kategori, stok) VALUES (?, ?, ?, ?)";
+            String query = "INSERT INTO menus (namaMenu, harga, kategori) VALUES (?, ?, ?)";
             PreparedStatement sql = conn.prepareStatement(query);
             sql.setString(1, this.namaMenu);
             sql.setInt(2, this.harga);
             sql.setString(3, this.kategori);
-            sql.setInt(4, this.stokMenu);
             sql.executeUpdate();
         } catch (Exception e) {
             System.out.println("Error Insert Menu: " + e.getMessage());
@@ -89,13 +78,12 @@ public class Menu extends MyModel {
     @Override
     public void updateData() {
         try {
-            String query = "UPDATE menus SET namaMenu = ?, harga = ?, kategori = ?, stok = ? WHERE idMenu = ?";
+            String query = "UPDATE menus SET namaMenu = ?, harga = ?, kategori = ? WHERE idMenu = ?";
             PreparedStatement sql = conn.prepareStatement(query);
             sql.setString(1, this.namaMenu);
             sql.setInt(2, this.harga);
             sql.setString(3, this.kategori);
-            sql.setInt(4, this.stokMenu);
-            sql.setInt(5, this.idMenu);
+            sql.setInt(4, this.idMenu);
             sql.executeUpdate();
         } catch (Exception e) {
             System.out.println("Error Update Menu: " + e.getMessage());
@@ -127,7 +115,6 @@ public class Menu extends MyModel {
                 m.namaMenu = result.getString("namaMenu");
                 m.harga = result.getInt("harga");
                 m.kategori = result.getString("kategori");
-                m.stokMenu = result.getInt("stok");
                 list.add(m);
             }
         } catch (Exception e) {

@@ -139,12 +139,11 @@
         <Component class="javax.swing.JTable" name="tDaftarMenu">
           <Properties>
             <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
-              <Table columnCount="5" rowCount="4">
+              <Table columnCount="4" rowCount="4">
                 <Column editable="true" title="ID Menu" type="java.lang.Object"/>
                 <Column editable="true" title="Nama Menu" type="java.lang.Object"/>
                 <Column editable="true" title="Harga" type="java.lang.Object"/>
                 <Column editable="true" title="Kategori" type="java.lang.Object"/>
-                <Column editable="true" title="Stok" type="java.lang.Object"/>
               </Table>
             </Property>
           </Properties>

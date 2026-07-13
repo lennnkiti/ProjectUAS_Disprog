@@ -16,7 +16,7 @@ public class Table extends MyModel {
     private int idMeja;
     private int nomorMeja;
     private int kapasitas;
-    private String status; 
+    private String status;
 
     public Table(int idMeja, int nomorMeja, int kapasitas, String status) {
         this.idMeja = idMeja;
@@ -125,7 +125,7 @@ public class Table extends MyModel {
                 list.add(t);
             }
         } catch (Exception e) {
-            throw new RuntimeException  ("Error View Table List: " + e.getMessage());
+            throw new RuntimeException("Error View Table List: " + e.getMessage());
         }
         return list;
     }

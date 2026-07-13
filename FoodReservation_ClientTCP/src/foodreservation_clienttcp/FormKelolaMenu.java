@@ -77,13 +77,13 @@ public class FormKelolaMenu extends javax.swing.JFrame implements Runnable {
 
         tDaftarMenu.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null},
-                {null, null, null, null, null}
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
             },
             new String [] {
-                "ID Menu", "Nama Menu", "Harga", "Kategori", "Stok"
+                "ID Menu", "Nama Menu", "Harga", "Kategori"
             }
         ));
         tDaftarMenu.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -283,13 +283,6 @@ public class FormKelolaMenu extends javax.swing.JFrame implements Runnable {
         }
 
         try {
-            int stok = Integer.parseInt(stokText.trim());
-
-            if (stok != 0) {
-                JOptionPane.showMessageDialog(this, "Menu tidak bisa dihapus! Hanya menu dengan stok 0 (sudah tidak tersedia) yang boleh dihapus.");
-                return; 
-            }
-
             int konfirmasi = JOptionPane.showConfirmDialog(this, "Yakin ingin menghapus menu ini?", "Konfirmasi Hapus", JOptionPane.YES_NO_OPTION);
             if (konfirmasi == JOptionPane.YES_OPTION) {
                 String payload = "DELETE_MENU;" + idMenu;

@@ -27,11 +27,10 @@ public class MenuServices {
     public String addMenu(
             @WebParam(name = "namaMenu") String namaMenu,
             @WebParam(name = "harga") int harga,
-            @WebParam(name = "kategori") String kategori,
-            @WebParam(name = "stok") int stok) {
+            @WebParam(name = "kategori") String kategori) {
 
         try {
-            com.foodreservation.model.Menu newMenu = new com.foodreservation.model.Menu(namaMenu, harga, kategori, stok);
+            com.foodreservation.model.Menu newMenu = new com.foodreservation.model.Menu(namaMenu, harga, kategori);
             newMenu.insertData();
             return "ADD_MENU_SUCCESS";
         } catch (Exception e) {
@@ -47,7 +46,7 @@ public class MenuServices {
             String hasil = "";
             for (Object obj : listMenu) {
                 com.foodreservation.model.Menu m = (com.foodreservation.model.Menu) obj;
-                hasil += m.getIdMenu() + "," + m.getNamaMenu() + "," + m.getHarga() + "," + m.getKategori() + "," + m.getStokMenu() + ";";
+                hasil += m.getIdMenu() + "," + m.getNamaMenu() + "," + m.getHarga() + "," + m.getKategori() + ";";
             }
 
             if (hasil.isEmpty()) {
@@ -64,11 +63,10 @@ public class MenuServices {
             @WebParam(name = "idMenu") int idMenu,
             @WebParam(name = "namaMenu") String namaMenu,
             @WebParam(name = "harga") int harga,
-            @WebParam(name = "kategori") String kategori,
-            @WebParam(name = "stok") int stok) {
+            @WebParam(name = "kategori") String kategori) {
 
         try {
-            com.foodreservation.model.Menu updateObj = new com.foodreservation.model.Menu(namaMenu, harga, kategori, stok);
+            com.foodreservation.model.Menu updateObj = new com.foodreservation.model.Menu(namaMenu, harga, kategori);
             updateObj.setIdMenu(idMenu);
             updateObj.updateData();
             return "UPDATE_MENU_SUCCESS";

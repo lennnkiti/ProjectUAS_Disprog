@@ -279,14 +279,13 @@ public class FormKasir extends javax.swing.JFrame implements Runnable {
                     }
                     else if (response.equals("SUCCESS")) {
                         String kembalian = txtKembalian.getText();
+                        out.writeBytes("GET_KASIR\n"); 
                         JOptionPane.showMessageDialog(this, "Pembayaran LUNAS! Kembalian: Rp " + kembalian + "\nMeja otomatis kembali tersedia.");
                         
                         txtTotal.setText("");
                         txtBayar.setText("");
                         txtKembalian.setText("");
                         ((DefaultTableModel) tDetail.getModel()).setRowCount(0);
-
-                        out.writeBytes("GET_KASIR\n"); 
                     } 
                     else if (response.equals("KOSONG")) {
                         ((DefaultTableModel) tKasir.getModel()).setRowCount(0);
