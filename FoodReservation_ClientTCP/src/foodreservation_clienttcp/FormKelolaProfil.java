@@ -28,7 +28,6 @@ public class FormKelolaProfil extends javax.swing.JFrame implements Runnable{
     public FormKelolaProfil(String username) {
         initComponents();
         this.usernameAktif = username;
-        loadDataProfil();
         try {
             clientSocket = new Socket("localhost", 12345);
             out = new DataOutputStream(clientSocket.getOutputStream());
@@ -42,27 +41,6 @@ public class FormKelolaProfil extends javax.swing.JFrame implements Runnable{
             
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Gagal koneksi ke Server TCP: " + e.getMessage());
-        }
-    }
-private void loadDataProfil() {
-        try {
-            Socket socket = new Socket("localhost", 12345);
-            DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
-            out.writeBytes("GET_PROFILE;" + usernameAktif + "\n");
-            String response = in.readLine();
-
-            if (!response.equals("NOT_FOUND") && !response.startsWith("ERROR")) {
-                String[] data = response.split(",");
-                txtNama.setText(data[0]);
-                txtEmail.setText(data[1]);
-                txtUsername.setText(data[2]);
-                txtPassword.setText(data[3]);
-            }
-            socket.close();
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal ambil profil: " + e.getMessage());
         }
     }
     /**

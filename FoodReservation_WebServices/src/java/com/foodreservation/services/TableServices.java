@@ -4,6 +4,7 @@
  */
 package com.foodreservation.services;
 
+import java.util.ArrayList;
 import javax.jws.WebService;
 import javax.jws.WebMethod;
 import javax.jws.WebParam;
@@ -41,7 +42,7 @@ public class TableServices {
     public String viewTable() {
         try {
             com.foodreservation.model.Table tableModel = new com.foodreservation.model.Table();
-            java.util.ArrayList<Object> listTable = tableModel.viewListData();
+            ArrayList<Object> listTable = tableModel.viewListData();
             
             String hasil = "";
             for (Object obj : listTable) {
