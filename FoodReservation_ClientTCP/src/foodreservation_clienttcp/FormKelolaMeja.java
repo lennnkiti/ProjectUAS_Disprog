@@ -310,19 +310,24 @@ public class FormKelolaMeja extends javax.swing.JFrame implements Runnable {
                     }
                     else if (response.equals("ADD_TABLE_SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Meja Berhasil Ditambahkan!");
-                        txtNomorMeja.setText(""); txtKapasitas.setText("");
+                        txtNomorMeja.setText(""); 
+                        txtKapasitas.setText("");
                         
                         out.writeBytes("VIEW_TABLE\n"); 
                     } 
                     else if (response.equals("UPDATE_TABLE_SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Meja Berhasil Diubah!");
-                        txtIDMeja.setText(""); txtNomorMeja.setText(""); txtKapasitas.setText("");
+                        txtIDMeja.setText("");
+                        txtNomorMeja.setText(""); 
+                        txtKapasitas.setText("");
                         
                         out.writeBytes("VIEW_TABLE\n"); 
                     } 
                     else if (response.equals("DELETE_TABLE_SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Meja Berhasil Dihapus!");
-                        txtIDMeja.setText(""); txtNomorMeja.setText(""); txtKapasitas.setText("");
+                        txtIDMeja.setText(""); 
+                        txtNomorMeja.setText(""); 
+                        txtKapasitas.setText("");
                         
                         out.writeBytes("VIEW_TABLE\n"); 
                     } 

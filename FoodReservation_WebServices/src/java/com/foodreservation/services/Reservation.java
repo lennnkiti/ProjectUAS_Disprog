@@ -34,7 +34,6 @@ public class Reservation {
             @WebParam(name = "jam") String jam,
             @WebParam(name = "jumlahOrang") String jumlahOrang) {
 
-        // Panggil model yang barusan kita buat
         com.foodreservation.model.Reservation resModel = new com.foodreservation.model.Reservation();
         return resModel.insertBooking(username, namaPemesan, tanggal, jam, jumlahOrang);
     }

@@ -267,7 +267,7 @@ public class FormKasir extends javax.swing.JFrame implements Runnable {
             int konfirmasi = JOptionPane.showConfirmDialog(this, "Yakin ingin Logout?", "Logout", JOptionPane.YES_NO_OPTION);
         if (konfirmasi == JOptionPane.YES_OPTION) {
             new FormLogin().setVisible(true);
-            t = null; // Matikan thread form ini
+            t = null; 
             this.dispose();
         }
     }//GEN-LAST:event_btnKembaliActionPerformed

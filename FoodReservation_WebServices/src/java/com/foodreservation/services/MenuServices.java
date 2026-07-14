@@ -4,6 +4,7 @@
  */
 package com.foodreservation.services;
 
+import java.util.ArrayList;
 import javax.jws.WebService;
 import javax.jws.WebMethod;
 import javax.jws.WebParam;
@@ -42,7 +43,7 @@ public class MenuServices {
     public String viewMenu() {
         try {
             com.foodreservation.model.Menu menuModel = new com.foodreservation.model.Menu();
-            java.util.ArrayList<Object> listMenu = menuModel.viewListData();
+            ArrayList<Object> listMenu = menuModel.viewListData();
             String hasil = "";
             for (Object obj : listMenu) {
                 com.foodreservation.model.Menu m = (com.foodreservation.model.Menu) obj;
@@ -93,7 +94,7 @@ public class MenuServices {
             @WebParam(name = "kategori") String kategori) {
         try {
             com.foodreservation.model.Menu menuModel = new com.foodreservation.model.Menu();
-            java.util.ArrayList<Object> listMenu = menuModel.searchData(keyword, kategori);
+            ArrayList<Object> listMenu = menuModel.searchData(keyword, kategori);
             
             String hasil = "";
             for (Object obj : listMenu) {
@@ -107,34 +108,6 @@ public class MenuServices {
             return hasil;
         } catch (Exception e) {
             return "ERROR: " + e.getMessage();
-        }
-    }
-
-    @WebMethod(operationName = "getDaftarMenu")
-    public String getDaftarMenu() {
-        StringBuilder result = new StringBuilder();
-        try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            java.sql.Connection conn = java.sql.DriverManager.getConnection("jdbc:mysql://localhost:3306/foodreservation_uas", "root", "");
-            
-            String query = "SELECT idMenu, namaMenu, harga, kategori FROM menus";
-            java.sql.PreparedStatement ps = conn.prepareStatement(query);
-            java.sql.ResultSet rs = ps.executeQuery();
-
-            while (rs.next()) {
-                result.append(rs.getInt("idMenu")).append(",")
-                        .append(rs.getString("namaMenu")).append(",")
-                        .append(rs.getInt("harga")).append(",")
-                        .append(rs.getString("kategori")).append(";");
-            }
-            conn.close();
-
-            if (result.length() == 0) {
-                return "KOSONG";
-            }
-            return result.toString();
-        } catch (Exception e) {
-            return "ERROR_GET_MENU: " + e.getMessage();
         }
     }
 }

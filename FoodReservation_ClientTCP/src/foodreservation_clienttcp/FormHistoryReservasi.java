@@ -176,14 +176,16 @@ public class FormHistoryReservasi extends javax.swing.JFrame implements Runnable
                 String response = in.readLine();
                 
                 if (response != null) {
-                    
-                    if (response.equals("SUCCESS")) {
+                    if (response.equals("REFRESH_RESERVASI") || response.equals("REFRESH_ORDER")) {
+                        out.writeBytes("HISTORY_RESERVASI;" + usernameAktif + "\n");
+                    }
+                    else if (response.equals("SUCCESS")) {
                         JOptionPane.showMessageDialog(this, "Reservasi sukses dibatalkan!");
                         out.writeBytes("HISTORY_RESERVASI;" + usernameAktif + "\n");
                     } 
                     else if (response.equals("KOSONG")) {
                         DefaultTableModel model = (DefaultTableModel) tHistory.getModel();
-                        model.setRowCount(0); // Bersihkan tabel
+                        model.setRowCount(0); 
                     } 
                     else if (response.startsWith("ERROR")) {
                         JOptionPane.showMessageDialog(this, "Sistem membalas: " + response);
